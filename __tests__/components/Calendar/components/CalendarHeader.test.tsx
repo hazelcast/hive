@@ -38,8 +38,8 @@ describe('CalendarHeader', () => {
     await renderAndCheckA11Y(<CalendarHeader {...props} />)
 
     expect(screen.queryByTestId('date-picker-header')).toBeInTheDocument()
-    expect(screen.getByLabelText('Previous month')).toHaveClass('variantGhost')
-    expect(screen.getByLabelText('Next month')).toHaveClass('variantGhost')
+    expect(screen.getByLabelText('Previous month')).toHaveClass('variantPlain')
+    expect(screen.getByLabelText('Next month')).toHaveClass('variantPlain')
   })
 
   it('Decrease month handler is called when "Previous" is pressed', async () => {
