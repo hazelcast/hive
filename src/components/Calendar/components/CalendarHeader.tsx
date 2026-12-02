@@ -26,6 +26,7 @@ export const CalendarHeader: FC<CalendarHeaderProps> = ({ date, decreaseMonth, i
     <div data-test="date-picker-header" className={styles.headerContainer}>
       <IconButton
         data-test="date-picker-header-icon-previous"
+        variant="ghost"
         icon={ChevronLeft}
         ariaLabel="Previous month"
         iconColor={styleConstants.colorPrimary}
@@ -34,6 +35,7 @@ export const CalendarHeader: FC<CalendarHeaderProps> = ({ date, decreaseMonth, i
       <div className={styles.headerMonthAndYear}>{format(date, 'MMMM y')}</div>
       <IconButton
         data-test="date-picker-header-icon-next"
+        variant="ghost"
         icon={ChevronRight}
         ariaLabel="Next month"
         iconColor={styleConstants.colorPrimary}
