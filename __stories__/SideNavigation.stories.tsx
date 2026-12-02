@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
+import { expect, within } from 'storybook/test'
 import { Activity, Database, Home, Layers, Menu, Settings, Terminal, Trash2 } from 'react-feather'
 
 import { AppSidebarFavorites, AppSidebarItem, AppSidebarMenuItemCounter, AppSidebarSection } from '../src/components/AppSidebar'
@@ -34,7 +35,7 @@ const McItems = () => (
   <>
     <AppSidebarFavorites>{({ items }) => items.map((item) => <AppSidebarItem key={item} title={item} />)}</AppSidebarFavorites>
     <AppSidebarSection id="cluster" title="Cluster" ariaLabel="Cluster" icon={Layers} active>
-      <SideNavigationItem label="Members" nested badge={3} leadingAction={<AppSidebarFavoriteButton id="members" />} />
+      <SideNavigationItem label="Members" nested active badge={3} leadingAction={<AppSidebarFavoriteButton id="members" />} />
       <AppSidebarItem title="Clients" adornment={<AppSidebarMenuItemCounter>12</AppSidebarMenuItemCounter>} />
       <AppSidebarItem title="Pause" />
       <AppSidebarItem title="Delete" icon={Trash2} iconAriaLabel="Delete" color="danger" />
@@ -248,6 +249,7 @@ export const ExpandableSection: Story = {
         <SideNavigationExpandableSection
           label="Cluster"
           icon={Layers}
+          active
           defaultExpanded
           classNames={{
             root: styles.styledExpandableSection,
@@ -255,12 +257,37 @@ export const ExpandableSection: Story = {
             content: styles.styledExpandableContent,
           }}
         >
-          <SideNavigationItem label="Members" icon={Home} href="#members" nested />
+          <SideNavigationItem label="Members" icon={Home} href="#members" nested active />
           <SideNavigationItem label="Metrics" icon={Activity} href="#metrics" nested />
         </SideNavigationExpandableSection>
       </SideNavigation>
     </div>
   ),
+}
+
+export const HighlightedHierarchy: Story = {
+  render: function HighlightedHierarchyRender() {
+    const [open, setOpen] = useState(true)
+    return (
+      <div className={styles.frame}>
+        <SideNavigation ariaLabel="Main navigation" open={open} onOpenChange={setOpen}>
+          <SideNavigationExpandableSection label="Cluster" icon={Layers} active defaultExpanded>
+            <SideNavigationItem label="Dashboard" href="#dashboard" nested active />
+            <SideNavigationItem label="Clients" href="#clients" nested />
+          </SideNavigationExpandableSection>
+        </SideNavigation>
+      </div>
+    )
+  },
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const parent = canvas.getByRole('button', { name: 'Cluster' }).getBoundingClientRect()
+    const child = canvas.getByRole('link', { name: 'Dashboard' }).getBoundingClientRect()
+    const rootStyle = getComputedStyle(canvasElement.ownerDocument.documentElement)
+    const grid = parseFloat(rootStyle.getPropertyValue('--hive-grid')) * parseFloat(rootStyle.fontSize)
+    expect(child.top - parent.bottom).toBeGreaterThanOrEqual(grid)
+    expect(child.left - parent.left).toBeGreaterThanOrEqual(grid * 6)
+  },
 }
 
 export const PageTemplate: Story = {

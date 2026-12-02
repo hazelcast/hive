@@ -7,6 +7,10 @@ import { DocsTabs } from '../.storybook/DocsTabs'
 
 ThemeSwitcher selects Light, Dark or System. System follows the operating system, including changes made while the app is open.
 
+For Management Center's no-fill top navigation, pass `variant="plain"` explicitly.
+The trigger stays transparent on hover and while its menu is open; menu-option feedback and keyboard focus remain visible.
+The default variant retains hover feedback for Cloud and other consumers.
+
 <DocsTabs
   tabs={[
     {
@@ -17,6 +21,8 @@ ThemeSwitcher selects Light, Dark or System. System follows the operating system
           <Canvas of={Stories.Playground} />
           <h2>Preferences</h2>
           <Canvas of={Stories.Preferences} />
+          <h2>Plain navigation trigger</h2>
+          <Canvas of={Stories.Plain} />
           <h2>Disabled</h2>
           <Canvas of={Stories.Disabled} />
           <Controls of={Stories.Playground} />

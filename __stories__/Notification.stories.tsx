@@ -1,7 +1,8 @@
 import React, { ReactNode } from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
+import { expect } from 'storybook/test'
 
-import { Notification } from '../src'
+import { Alert, Notification } from '../src'
 import { Notification as LegacyNotification } from '../src/old'
 
 import s from './Button.stories.module.scss'
@@ -65,6 +66,47 @@ export const Playground: Story = {
         story: 'Switch **type** and edit the message in the Controls panel to preview each intent.',
       },
     },
+  },
+}
+
+export const ErrorContrast: Story = {
+  render: () => (
+    <Stack>
+      <Notification type="error">A majority of the CP members are not accessible.</Notification>
+      <Alert type="critical" title="Connection failed" content="Unable to connect to the cluster." closeToast={noOp} />
+    </Stack>
+  ),
+  play: ({ canvasElement }) => {
+    const document = canvasElement.ownerDocument
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    if (!context) throw new Error('A canvas context is required to measure rendered colour contrast')
+    const luminance = (color: string) => {
+      context.fillStyle = color
+      context.fillRect(0, 0, 1, 1)
+      const [red, green, blue] = context.getImageData(0, 0, 1, 1).data
+      return [red, green, blue]
+        .map((channel) => {
+          const value = channel / 255
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+        })
+        .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0)
+    }
+    const originalScheme = document.documentElement.style.colorScheme
+    try {
+      for (const scheme of ['light', 'dark']) {
+        document.documentElement.style.colorScheme = scheme
+        for (const element of canvasElement.querySelectorAll('[data-test="notification"], [data-test="alert"]')) {
+          const style = getComputedStyle(element)
+          const foreground = luminance(style.color)
+          const background = luminance(style.backgroundColor)
+          expect((Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    } finally {
+      document.documentElement.style.colorScheme = originalScheme
+    }
   },
 }
 

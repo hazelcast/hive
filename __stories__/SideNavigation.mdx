@@ -13,6 +13,9 @@ The application supplies the footer content. In Management Center, the client pr
 
 Use `nested` on `SideNavigationItem` for expanded-row indentation. Pass a button or link to `leadingAction` for a separate, keyboard-reachable action such as a Favorites star. The action is omitted in the collapsed rail. `data-test` targets the primary control, not the leading action.
 
+Expanded sections keep a one-grid gap between the parent control and child rows.
+Nested item backgrounds are inset by six grid units, keeping active parent and child highlights visually separate without changing label alignment.
+
 Use `SideNavigationExpandableSection` for a section with a disclosure control. It supports controlled `expanded`/`onExpandedChange` state or uncontrolled `defaultExpanded` state. When the rail is collapsed, its content is hidden and inert, and its disclosure reports `aria-expanded="false"`. The component generates a unique content ID for `aria-controls`; clients can keep persisted expansion state in their own storage.
 
 `SideNavigation.classNames` exposes stable styling hooks for `mobileTrigger`, `mobileBackdrop`, `mobilePanel`, and `mobileCloseButton`. Continue to use `className` for the sidebar root and `mobileDialogClassName` for positioning the dialog. Do not select private CSS-module class names or `data-test` attributes from client styles.
@@ -29,6 +32,7 @@ Use `SideNavigationExpandableSection` for a section with a disclosure control. I
         <h2>Expandable sections and favorites</h2>
         <p>Use <code>SideNavigationExpandableSection</code> for controlled or uncontrolled collapsible groups. Existing <code>AppSidebarSection</code>, <code>AppSidebarItem</code>, favorites and counters can still be composed inside the modern shell. Set <code>hideFooterWhenCollapsed</code> to hide a footer in the collapsed rail. The legacy <code>AppSidebar</code> remains available without opting into modern styling.</p>
         <Canvas of={Stories.ExpandableSection} />
+        <Canvas of={Stories.HighlightedHierarchy} />
         <Canvas of={Stories.ManagementCenterComposition} />
         <h2>Collapsed</h2>
         <p>Desktop navigation can be collapsed while keeping item names available to assistive technology.</p>
