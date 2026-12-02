@@ -3,6 +3,7 @@ import { Meta, StoryObj } from '@storybook/react-webpack5'
 import cn from 'classnames'
 
 import { Calendar, CalendarProps } from '../src/components/Calendar/Calendar'
+import { TextField } from '../src/components/TextField'
 
 import utilsStyles from './utils.module.scss'
 import storyStyles from './Calendar.stories.module.scss'
@@ -66,5 +67,19 @@ export const OpenWithTime: Story = {
     ...Open.args,
     ...WithTime.args,
     containerClassName: storyStyles.openWithTime,
+  },
+}
+
+export const OverlappingTextField: Story = {
+  render: () => (
+    <div style={{ position: 'relative', width: 420, height: 440 }}>
+      <Calendar date={new Date(2022, 11, 20)} onDateChange={() => undefined} inputLabel="Choose date" open />
+      <div style={{ marginTop: 48 }}>
+        <TextField name="duration" label="Duration" value="1h" onChange={() => undefined} clearable />
+      </div>
+    </div>
+  ),
+  parameters: {
+    docs: { description: { story: 'The calendar must cover neighboring text-field borders, including their focus rings.' } },
   },
 }

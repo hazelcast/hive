@@ -5,8 +5,24 @@ import { axe } from 'jest-axe'
 
 import { ThemeSwitcher } from '../../src/components/ThemeSwitcher'
 import { ThemePreference } from '../../src/utils/colorScheme'
+import styles from '../../src/components/ThemeSwitcher.module.css'
 
 describe('ThemeSwitcher', () => {
+  it('supports a plain trigger while retaining menu selection and focus return', async () => {
+    const user = userEvent.setup()
+    const onChange = jest.fn()
+    render(<ThemeSwitcher value="light" variant="plain" onChange={onChange} />)
+    const trigger = screen.getByRole('button', { name: 'Color theme: Light' })
+    expect(trigger).toHaveClass(styles.plainTrigger)
+
+    await user.click(trigger)
+    await user.click(screen.getByRole('menuitemradio', { name: 'Dark' }))
+
+    expect(onChange).toHaveBeenCalledWith('dark')
+    expect(trigger).toHaveFocus()
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
   it('has no detected accessibility violations while open', async () => {
     const user = userEvent.setup()
     render(<ThemeSwitcher value="system" onChange={jest.fn()} />)

@@ -1,5 +1,6 @@
 import React, { ReactNode, useState } from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
+import { expect, userEvent, within } from 'storybook/test'
 import { Form, Formik } from 'formik'
 import { Aperture, Search, Check, X } from 'react-feather'
 
@@ -104,6 +105,54 @@ export const Playground: Story = {
           'Tweak any prop in the Controls panel on the right. Type into **label** for the visible label, **placeholder** for the hint, or **error** to render the error state.',
       },
     },
+  },
+}
+
+export const OverlappingOverlay: Story = {
+  render: () => (
+    <div style={{ position: 'relative', width: 360, height: 180 }}>
+      <TextField name="overlay-field" label="Cluster name" value="production-eu" onChange={() => undefined} clearable />
+      <div
+        data-test="field-overlapping-overlay"
+        style={{
+          position: 'absolute',
+          zIndex: 1,
+          top: 36,
+          left: 120,
+          width: 240,
+          height: 100,
+          padding: 16,
+          boxSizing: 'border-box',
+          background: 'var(--hive-color-neutral-lighter-v4)',
+          border: '1px solid var(--hive-color-border-v4)',
+        }}
+      >
+        Chart legend overlay
+      </div>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: { story: 'A positioned overlay must cover the text-field border and focus ring without a consumer stacking fix.' },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const document = canvasElement.ownerDocument
+    const input = within(canvasElement).getByRole('textbox', { name: 'Cluster name' })
+    const border = input.nextElementSibling
+    const overlay = canvasElement.querySelector('[data-test="field-overlapping-overlay"]')
+    if (!(border instanceof HTMLElement) || !(overlay instanceof HTMLElement)) throw new Error('Missing overlap reproduction elements')
+    await userEvent.click(input)
+    const originalPointerEvents = border.style.pointerEvents
+    try {
+      border.style.pointerEvents = 'auto'
+      const bounds = border.getBoundingClientRect()
+      const topElement = document.elementFromPoint(overlay.getBoundingClientRect().left + 20, bounds.bottom - 0.5)
+      expect(topElement === overlay || overlay.contains(topElement)).toBe(true)
+    } finally {
+      border.style.pointerEvents = originalPointerEvents
+    }
+    expect(input).toHaveFocus()
   },
 }
 
