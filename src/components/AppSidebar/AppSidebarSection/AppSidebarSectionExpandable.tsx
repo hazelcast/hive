@@ -72,7 +72,7 @@ export const AppSidebarSectionExpandable = ({
   }, [getIsActive, getSetOpen])
 
   return (
-    <section ref={rootEl} data-test={`sidebar-menu-section-${kebabCase(id)}`}>
+    <section ref={rootEl} className={styles.expandable} data-test={`sidebar-menu-section-${kebabCase(id)}`}>
       <AppSidebarItem
         title={title}
         aria-label={ariaLabel}

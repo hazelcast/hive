@@ -2,7 +2,7 @@ import React, { ReactNode } from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { Clipboard } from 'react-feather'
 
-import { Alert } from '../src'
+import { Alert, Link } from '../src'
 import { Alert as LegacyAlert } from '../src/old'
 import { AlertAction, AlertActionButton, AlertActionLink } from '../src/components/Alert'
 
@@ -137,6 +137,25 @@ export const WithActions = () => (
   </div>
 )
 WithActions.tags = ['!dev']
+
+export const ContentLink = () => (
+  <div className={s.section}>
+    <Caption>A link inside alert content inherits the message typography and intent color.</Caption>
+    <Stack>
+      <Alert
+        type="info"
+        content={
+          <>
+            CP subsystem is disabled
+            <br />
+            <Link href="#">Find out more about the CP Subsystem</Link>
+          </>
+        }
+      />
+    </Stack>
+  </div>
+)
+ContentLink.tags = ['!dev']
 
 export const WithoutCloseButton = () => (
   <div className={s.section}>

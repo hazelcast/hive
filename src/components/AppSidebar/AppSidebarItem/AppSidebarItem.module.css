@@ -90,6 +90,11 @@
     color: inherit;
   }
 
+  .adornment {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
   &.collapsed {
     .content {
       gap: 0;

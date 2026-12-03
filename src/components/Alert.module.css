@@ -69,6 +69,11 @@
   line-height: var(--hive-line-height-body-normal);
 }
 
+.alert .body a {
+  color: inherit;
+  font: inherit;
+}
+
 .success {
   --alert-color: var(--hive-color-success-text-v4);
 }

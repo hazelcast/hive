@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { expect, within } from 'storybook/test'
-import { Activity, Database, Home, Layers, Menu, Settings, Terminal, Trash2 } from 'react-feather'
+import { Activity, AlertTriangle, Database, Home, Layers, Menu, Settings, Terminal, Trash2 } from 'react-feather'
 
 import { AppSidebarFavorites, AppSidebarItem, AppSidebarMenuItemCounter, AppSidebarSection } from '../src/components/AppSidebar'
 import {
@@ -13,7 +13,6 @@ import {
   SideNavigationSection,
 } from '../src/components/SideNavigation'
 import { IconButton } from '../src/components/IconButton'
-import { AppSidebarFavoriteButton } from '../src/components/AppSidebar/AppSidebarFavoriteButton'
 import styles from './SideNavigation.stories.module.css'
 
 const CloudItems = ({ onNavigate }: { onNavigate?: () => void }) => (
@@ -35,7 +34,18 @@ const McItems = () => (
   <>
     <AppSidebarFavorites>{({ items }) => items.map((item) => <AppSidebarItem key={item} title={item} />)}</AppSidebarFavorites>
     <AppSidebarSection id="cluster" title="Cluster" ariaLabel="Cluster" icon={Layers} active>
-      <SideNavigationItem label="Members" nested active badge={3} leadingAction={<AppSidebarFavoriteButton id="members" />} />
+      <AppSidebarItem title="Dashboard" active />
+      <AppSidebarItem id="clients" title="Clients" active adornment={<AppSidebarMenuItemCounter>3</AppSidebarMenuItemCounter>} />
+      <AppSidebarItem title="Client Filtering" adornment="OFF" />
+      <AppSidebarItem
+        title="Members"
+        adornment={
+          <>
+            <AlertTriangle size={16} aria-hidden />
+            <AppSidebarMenuItemCounter>3</AppSidebarMenuItemCounter>
+          </>
+        }
+      />
       <AppSidebarItem title="Clients" adornment={<AppSidebarMenuItemCounter>12</AppSidebarMenuItemCounter>} />
       <AppSidebarItem title="Pause" />
       <AppSidebarItem title="Delete" icon={Trash2} iconAriaLabel="Delete" color="danger" />
