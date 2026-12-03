@@ -54,7 +54,7 @@
   }
 
   .favorite {
-    left: calc(var(--hive-grid) * 3);
+    left: 0;
     width: calc(var(--hive-grid) * 5);
     height: calc(var(--hive-grid) * 5);
     background: transparent;
