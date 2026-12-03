@@ -2,6 +2,7 @@
   --side-navigation-item-state-background: color-mix(in oklab, var(--hive-color-brand-v4) 20%, var(--hive-color-neutral-white-v4));
   display: flex;
   flex-direction: column;
+  gap: var(--hive-grid);
 }
 
 .section {

@@ -178,6 +178,21 @@ export const ManagementCenterComposition: Story = {
       </SideNavigation>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const favorites = canvas.getByRole('button', { name: 'favorites' }).getBoundingClientRect()
+    const cluster = canvas.getByRole('button', { name: 'Cluster' }).getBoundingClientRect()
+    const rootStyle = getComputedStyle(canvasElement.ownerDocument.documentElement)
+    const grid = parseFloat(rootStyle.getPropertyValue('--hive-grid')) * parseFloat(rootStyle.fontSize)
+    expect(cluster.top - favorites.bottom).toBeGreaterThanOrEqual(grid)
+
+    const clients = canvas.getAllByRole('button', { name: 'Clients', exact: true })[0]
+    if (!clients) throw new Error('Expected a favoritable Clients item')
+    clients.focus()
+    const favorite = clients.parentElement?.querySelector<HTMLButtonElement>('[aria-label="Favorite Item"]')
+    if (!favorite) throw new Error('Expected the Clients item to show its favorite button')
+    expect(clients.getBoundingClientRect().left - favorite.getBoundingClientRect().right).toBeGreaterThanOrEqual(grid * 2)
+  },
 }
 
 const LinkAdapter = ({ href, ...props }: SideNavigationLinkProps) => <a href={href} {...props} />
