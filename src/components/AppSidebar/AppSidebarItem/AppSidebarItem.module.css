@@ -54,7 +54,7 @@
   }
 
   .favorite {
-    left: 0;
+    left: calc(var(--hive-grid) * 3);
     width: calc(var(--hive-grid) * 5);
     height: calc(var(--hive-grid) * 5);
     background: transparent;
@@ -88,6 +88,11 @@
     width: var(--hive-icon-size-small);
     height: var(--hive-icon-size-small);
     color: inherit;
+  }
+
+  .adornment {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   &.collapsed {
