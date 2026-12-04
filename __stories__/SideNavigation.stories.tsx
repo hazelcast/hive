@@ -195,6 +195,8 @@ export const ManagementCenterComposition: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
+    const expandSidebar = canvas.queryByRole('button', { name: 'Expand sidebar' })
+    if (expandSidebar) await userEvent.click(expandSidebar)
     const favorites = canvas.getByRole('button', { name: 'favorites' }).getBoundingClientRect()
     const cluster = canvas.getByRole('button', { name: 'Cluster' }).getBoundingClientRect()
     const rootStyle = getComputedStyle(canvasElement.ownerDocument.documentElement)
@@ -226,6 +228,7 @@ export const ManagementCenterComposition: Story = {
     if (!toggleIcon) throw new Error('Expected the sidebar toggle icon')
     const togglePosition = toggleIcon.getBoundingClientRect()
     await userEvent.click(canvas.getByRole('button', { name: 'Collapse sidebar' }))
+    expect(canvas.getByRole('button', { name: 'Cluster' })).toHaveAttribute('title', 'Cluster')
     const collapsedSectionIcon = canvas.getByRole('img', { name: 'Cluster' }).getBoundingClientRect()
     const collapsedToggleIcon = canvas.getByRole('button', { name: 'Expand sidebar' }).querySelector('svg')
     if (!collapsedToggleIcon) throw new Error('Expected the collapsed sidebar toggle icon')
@@ -233,6 +236,7 @@ export const ManagementCenterComposition: Story = {
     expect(collapsedToggleIcon.getBoundingClientRect().left).toBe(togglePosition.left)
     expect(collapsedToggleIcon.getBoundingClientRect().top).toBe(togglePosition.top)
     await userEvent.click(canvas.getByRole('button', { name: 'Expand sidebar' }))
+    expect(canvas.getByRole('button', { name: 'Cluster' })).not.toHaveAttribute('title')
     expect(canvas.getByRole('img', { name: 'Cluster' }).getBoundingClientRect().left).toBe(sectionIcon.left)
   },
 }

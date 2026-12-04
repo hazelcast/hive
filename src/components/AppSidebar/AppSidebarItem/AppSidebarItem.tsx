@@ -4,7 +4,6 @@ import { Icon as FeatherIcon } from 'react-feather'
 
 import { DataTestProp } from '../../../helpers/types'
 import { Icon } from '../../Icon'
-import { Tooltip } from '../../Tooltip'
 import { Button } from '../../Button'
 import { appSidebarContext } from '../appSidebarContext'
 import { AppSidebarFavoriteButton } from '../AppSidebarFavoriteButton'
@@ -48,23 +47,19 @@ export const AppSidebarItem = ({
   'aria-label': ariaLabel,
   'data-test': dataTest,
 }: AppSidebarItemProps) => {
-  const { isOpen, variant } = useContext(appSidebarContext)
+  const { isOpen } = useContext(appSidebarContext)
   const ctx = useContext(appSidebarSectionContext)
 
-  const item = (
-    <div
-      className={cn(styles.root, { [styles.collapsed]: !isOpen, [styles.nested]: !!ctx, [styles.modern]: variant === 'modern' })}
-      data-test={dataTest}
-    >
-      {id && ctx && variant !== 'modern' && <AppSidebarFavoriteButton id={id} className={styles.favorite} />}
+  return (
+    <div className={cn(styles.root, { [styles.collapsed]: !isOpen, [styles.nested]: !!ctx })} data-test={dataTest}>
       <Button
         variant="ghost"
         color="secondary"
         active={active}
         aria-expanded={expanded}
         aria-controls={ariaControls}
-        aria-label={variant === 'modern' ? (ariaLabel ?? title) : undefined}
-        title={variant === 'modern' && !isOpen ? (ariaLabel ?? title) : undefined}
+        aria-label={ariaLabel ?? title}
+        title={!isOpen ? (ariaLabel ?? title) : undefined}
         truncate={false}
         onClick={onClick}
         outline="inset"
@@ -91,15 +86,7 @@ export const AppSidebarItem = ({
           )}
         </>
       </Button>
-      {id && ctx && variant === 'modern' && <AppSidebarFavoriteButton id={id} className={styles.favorite} />}
+      {id && ctx && <AppSidebarFavoriteButton id={id} className={styles.favorite} />}
     </div>
-  )
-
-  return variant === 'modern' ? (
-    item
-  ) : (
-    <Tooltip arrow={false} side="right" align="start" color="dark" open={isOpen ? false : undefined} content={iconAriaLabel}>
-      {item}
-    </Tooltip>
   )
 }

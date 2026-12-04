@@ -17,7 +17,7 @@ export interface SideNavigationClassNames {
   mobileCloseButton?: string
 }
 
-export interface SideNavigationProps extends Omit<AppSidebarProps, 'variant' | 'hideToggle'> {
+export interface SideNavigationProps extends Omit<AppSidebarProps, 'hideToggle'> {
   ariaLabel: string
   classNames?: SideNavigationClassNames
   id?: string
@@ -66,12 +66,7 @@ export const SideNavigation = ({
     </nav>
   )
 
-  if (!mobile)
-    return (
-      <AppSidebarWithStorageNamespace {...sidebarProps} variant="modern">
-        {content}
-      </AppSidebarWithStorageNamespace>
-    )
+  if (!mobile) return <AppSidebarWithStorageNamespace {...sidebarProps}>{content}</AppSidebarWithStorageNamespace>
 
   return (
     <>
@@ -95,13 +90,7 @@ export const SideNavigation = ({
       >
         <DialogBackdrop transition className={cn(styles.backdrop, classNames?.mobileBackdrop)} />
         <DialogPanel transition id={navigationId} className={cn(styles.panel, classNames?.mobilePanel)}>
-          <AppSidebarWithStorageNamespace
-            {...sidebarProps}
-            className={cn(styles.mobileSidebar, sidebarProps.className)}
-            variant="modern"
-            open
-            hideToggle
-          >
+          <AppSidebarWithStorageNamespace {...sidebarProps} className={cn(styles.mobileSidebar, sidebarProps.className)} open hideToggle>
             <div className={styles.mobileHeader}>
               <button
                 ref={closeRef}
