@@ -220,7 +220,13 @@ export const ManagementCenterComposition: Story = {
     if (!clusterText) throw new Error('Expected the Cluster label text')
     const range = canvasElement.ownerDocument.createRange()
     range.selectNode(clusterText)
-    expect(canvas.getByText('Dashboard').getBoundingClientRect().left - range.getBoundingClientRect().left).toBeGreaterThanOrEqual(grid * 6)
+    expect(canvas.getByText('Dashboard').getBoundingClientRect().left - range.getBoundingClientRect().left).toBe(grid * 3)
+    for (const label of ['Dashboard', 'Client Filtering', 'Members']) {
+      const text = canvas.getByText(label, { exact: true })
+      const row = text.closest('button')
+      if (!row) throw new Error(`Expected the ${label} row`)
+      expect(text.getBoundingClientRect().left - row.getBoundingClientRect().left).toBe(grid * 3)
+    }
     const filtering = canvas.getByText('Client Filtering')
     expect(filtering.scrollWidth).toBeLessThanOrEqual(filtering.clientWidth)
     expect(filtering.getBoundingClientRect().height).toBeLessThanOrEqual(grid * 6)
@@ -319,9 +325,11 @@ export const ThemeAndStatusCoverage: Story = {
       const expanded = within(canvas.getByRole('navigation', { name: `${scheme} expanded navigation` }))
       const dashboard = expanded.getByRole('button', { name: 'Dashboard' }).getBoundingClientRect()
       for (const label of ['Clients', ...statusExamples.map(({ label }) => label), 'Available', 'Unavailable']) {
-        const row = expanded.getByText(label, { exact: true }).closest('button')
+        const text = expanded.getByText(label, { exact: true })
+        const row = text.closest('button')
         if (!row) throw new Error(`Expected the ${label} navigation row`)
         expect(row.getBoundingClientRect().left).toBe(dashboard.left)
+        expect(text.getBoundingClientRect().left - row.getBoundingClientRect().left).toBe(12)
       }
       for (const { label } of statusExamples) {
         const icon = expanded.getByRole('img', { name: `${label} status` })

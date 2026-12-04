@@ -51,7 +51,7 @@ export const AppSidebarItem = ({
   const ctx = useContext(appSidebarSectionContext)
 
   return (
-    <div className={cn(styles.root, { [styles.collapsed]: !isOpen, [styles.nested]: !!ctx })} data-test={dataTest}>
+    <div className={cn(styles.root, styles.item, { [styles.collapsed]: !isOpen, [styles.nested]: !!ctx })} data-test={dataTest}>
       <Button
         variant="ghost"
         color="secondary"

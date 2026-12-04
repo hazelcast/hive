@@ -1,4 +1,4 @@
-[class].root {
+.root.item {
   position: relative;
   color: var(--hive-color-text-v4);
   display: flex;
@@ -8,7 +8,12 @@
     padding-left: calc(var(--hive-grid) * 10);
 
     .button {
-      padding-left: calc(var(--hive-grid) * 6);
+      padding-left: calc(var(--hive-grid) * 3);
+    }
+
+    .label {
+      /* Preserve intrinsic row width and badge positions as the label inset decreases. */
+      margin-inline-end: calc(var(--hive-grid) * 3);
     }
   }
 
@@ -118,6 +123,10 @@
       gap: 0;
       font-size: 0;
       justify-content: center;
+    }
+
+    .label {
+      margin-inline-end: 0;
     }
 
     .favorite {
