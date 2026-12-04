@@ -63,6 +63,10 @@ For a footer that should disappear in the collapsed rail, set `hideFooterWhenCol
 
 Children of `SideNavigationExpandableSection` are indented automatically, including wrapped items and `AppSidebarItem` children. Use `nested` only for standalone items that need the same indentation. Favorite actions occupy the section-icon column without overlapping the indented row; collapsed row backgrounds center their icons.
 
+Expanded modern sidebars and mobile drawers grow to fit single-line labels and badges instead of wrapping navigation text, preserving at least 12px between labels and trailing badges. The desktop minimum remains 224px and the mobile minimum remains 256px, limited by the available container or viewport width. At that limit, labels truncate with an ellipsis rather than wrapping. The collapsed rail remains 64px. See the **Flexible Width** examples for long native and compatibility labels.
+
+Section icons keep the same horizontal position when toggling the rail. The sidebar separator no longer consumes layout width, and the toggle keeps a fixed height rather than shrinking when the expanded content overflows.
+
 Status icons must use semantic foreground tokens, not raw palette colors or inherited menu text. For example:
 
 ```tsx

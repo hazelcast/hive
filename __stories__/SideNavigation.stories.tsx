@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
-import { expect, within } from 'storybook/test'
+import { expect, userEvent, within } from 'storybook/test'
 import {
   Activity,
   AlertCircle,
@@ -222,6 +222,18 @@ export const ManagementCenterComposition: Story = {
     const filtering = canvas.getByText('Client Filtering')
     expect(filtering.scrollWidth).toBeLessThanOrEqual(filtering.clientWidth)
     expect(filtering.getBoundingClientRect().height).toBeLessThanOrEqual(grid * 6)
+    const toggleIcon = canvas.getByRole('button', { name: 'Collapse sidebar' }).querySelector('svg')
+    if (!toggleIcon) throw new Error('Expected the sidebar toggle icon')
+    const togglePosition = toggleIcon.getBoundingClientRect()
+    await userEvent.click(canvas.getByRole('button', { name: 'Collapse sidebar' }))
+    const collapsedSectionIcon = canvas.getByRole('img', { name: 'Cluster' }).getBoundingClientRect()
+    const collapsedToggleIcon = canvas.getByRole('button', { name: 'Expand sidebar' }).querySelector('svg')
+    if (!collapsedToggleIcon) throw new Error('Expected the collapsed sidebar toggle icon')
+    expect(collapsedSectionIcon.left).toBe(sectionIcon.left)
+    expect(collapsedToggleIcon.getBoundingClientRect().left).toBe(togglePosition.left)
+    expect(collapsedToggleIcon.getBoundingClientRect().top).toBe(togglePosition.top)
+    await userEvent.click(canvas.getByRole('button', { name: 'Expand sidebar' }))
+    expect(canvas.getByRole('img', { name: 'Cluster' }).getBoundingClientRect().left).toBe(sectionIcon.left)
   },
 }
 
@@ -323,6 +335,7 @@ export const ThemeAndStatusCoverage: Story = {
       if (!favorite || !sectionIcon) throw new Error('Expected the favorite and section icons')
       expect(Math.abs(favorite.left + favorite.width / 2 - (sectionIcon.left + sectionIcon.width / 2))).toBeLessThanOrEqual(0.5)
       const collapsed = within(canvas.getByRole('navigation', { name: `${scheme} collapsed navigation` }))
+      expect(collapsed.getByRole('button', { name: 'Cluster' }).closest('aside')?.getBoundingClientRect().width).toBe(64)
       for (const label of ['Cluster', 'Storage']) {
         const row = collapsed.getByRole('button', { name: label })
         const icon = row.querySelector('svg')?.getBoundingClientRect()
@@ -333,6 +346,64 @@ export const ThemeAndStatusCoverage: Story = {
       }
     }
   },
+}
+
+export const FlexibleWidth: Story = {
+  args: { initialMobileOpen: true },
+  render: ({ mobile, initialMobileOpen }) => (
+    <div className={styles.frame}>
+      <SideNavigation ariaLabel="Flexible width navigation" open mobile={mobile} initialMobileOpen={initialMobileOpen}>
+        <SideNavigationExpandableSection label="Cluster configuration and monitoring" icon={Layers} defaultExpanded>
+          <SideNavigationItem label="Client connection and authentication settings" badge="OFF" />
+          <SideNavigationItem label="Unavailable cluster configuration settings" disabled disabledTooltip="Select a cluster first" />
+          <AppSidebarItem title="Flake ID generator configuration" adornment={<AppSidebarMenuItemCounter>12</AppSidebarMenuItemCounter>} />
+        </SideNavigationExpandableSection>
+      </SideNavigation>
+    </div>
+  ),
+  play: ({ canvasElement, args }) => {
+    const canvas = within(args.mobile ? canvasElement.ownerDocument.body : canvasElement)
+    const navigation = canvas.getByRole('navigation', { name: 'Flexible width navigation' })
+    const sidebar = navigation.closest('aside')
+    if (!sidebar?.parentElement) throw new Error('Expected the flexible sidebar and its container')
+    const container = sidebar.parentElement
+    const containerStyle = getComputedStyle(container)
+    const availableWidth = Math.min(
+      canvasElement.ownerDocument.documentElement.clientWidth,
+      container.getBoundingClientRect().width - parseFloat(containerStyle.borderLeftWidth) - parseFloat(containerStyle.borderRightWidth),
+    )
+    const sidebarWidth = sidebar.getBoundingClientRect().width
+    expect(sidebarWidth).toBeGreaterThanOrEqual(Math.min(256, availableWidth))
+    expect(sidebarWidth).toBeLessThanOrEqual(availableWidth)
+    for (const label of [
+      'Cluster configuration and monitoring',
+      'Client connection and authentication settings',
+      'Unavailable cluster configuration settings',
+      'Flake ID generator configuration',
+    ]) {
+      const text = within(navigation).getByText(label)
+      expect(getComputedStyle(text).whiteSpace).toBe('nowrap')
+      if (sidebarWidth < availableWidth - 1) expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth)
+      else expect(getComputedStyle(text).textOverflow).toBe('ellipsis')
+      const row = text.closest('button, [aria-disabled="true"]')
+      if (!row) throw new Error(`Expected the ${label} row`)
+      expect(row.getBoundingClientRect().height).toBe(32)
+      expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth)
+    }
+    for (const [label, badge] of [
+      ['Client connection and authentication settings', 'OFF'],
+      ['Flake ID generator configuration', '12'],
+    ]) {
+      const gap =
+        within(navigation).getByText(badge).getBoundingClientRect().left - within(navigation).getByText(label).getBoundingClientRect().right
+      expect(gap).toBeGreaterThanOrEqual(12)
+    }
+  },
+}
+
+export const FlexibleMobileDrawer: Story = {
+  ...FlexibleWidth,
+  args: { mobile: true, initialMobileOpen: true },
 }
 
 const LinkAdapter = ({ href, ...props }: SideNavigationLinkProps) => <a href={href} {...props} />

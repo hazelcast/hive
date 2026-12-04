@@ -21,6 +21,9 @@
     padding: calc(var(--hive-grid) * 2) calc(var(--hive-grid) * 3) var(--hive-grid);
     color: var(--hive-color-text-secondary-v4);
     text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 

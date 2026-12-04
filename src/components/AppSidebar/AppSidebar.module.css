@@ -66,8 +66,10 @@
   --hive-color-brand-accent: color-mix(in oklab, var(--hive-color-brand-v4) 20%, var(--hive-color-neutral-white-v4));
   --hive-color-brand-text: var(--hive-color-text-v4);
 
-  width: calc(var(--hive-grid) * 56);
-  border-right: var(--hive-border-width) solid var(--hive-color-neutral-v4);
+  width: max-content;
+  min-width: min(calc(var(--hive-grid) * 56), 100%);
+  max-width: 100%;
+  box-shadow: inset calc(var(--hive-border-width) * -1) 0 var(--hive-color-neutral-v4);
   transition: width var(--hive-duration-navigation) ease-in-out;
 
   .toggle {
@@ -76,6 +78,8 @@
     right: auto;
     width: calc(100% - var(--hive-grid) * 6);
     height: calc(var(--hive-grid) * 8);
+    flex-shrink: 0;
+    border: 0;
     margin: calc(var(--hive-grid) * 2) calc(var(--hive-grid) * 3);
     justify-content: flex-start;
     padding-left: calc(var(--hive-grid) * 3);
@@ -99,6 +103,7 @@
 
   &.collapsed {
     width: calc(var(--hive-grid) * 16);
+    min-width: 0;
 
     .toggle {
       padding: 0;

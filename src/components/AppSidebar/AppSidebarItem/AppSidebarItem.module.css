@@ -56,7 +56,7 @@
       padding-left: calc(var(--hive-grid) * 6);
 
       .content {
-        gap: var(--hive-grid);
+        gap: calc(var(--hive-grid) * 3);
       }
     }
   }
@@ -88,6 +88,7 @@
     color: var(--hive-color-text-secondary-v4);
     font-size: var(--hive-font-size-body-small);
     font-weight: var(--hive-font-weight-text-medium);
+    white-space: nowrap;
   }
 
   .button .content {
