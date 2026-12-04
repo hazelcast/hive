@@ -51,48 +51,55 @@ export const AppSidebarItem = ({
   const { isOpen, variant } = useContext(appSidebarContext)
   const ctx = useContext(appSidebarSectionContext)
 
-  return (
-    <Tooltip arrow={false} side="right" align="start" color="dark" open={isOpen ? false : undefined} content={iconAriaLabel}>
-      <div
-        className={cn(styles.root, { [styles.collapsed]: !isOpen, [styles.nested]: !!ctx, [styles.modern]: variant === 'modern' })}
-        data-test={dataTest}
+  const item = (
+    <div
+      className={cn(styles.root, { [styles.collapsed]: !isOpen, [styles.nested]: !!ctx, [styles.modern]: variant === 'modern' })}
+      data-test={dataTest}
+    >
+      {id && ctx && variant !== 'modern' && <AppSidebarFavoriteButton id={id} className={styles.favorite} />}
+      <Button
+        variant="ghost"
+        color="secondary"
+        active={active}
+        aria-expanded={expanded}
+        aria-controls={ariaControls}
+        aria-label={variant === 'modern' ? (ariaLabel ?? title) : undefined}
+        title={variant === 'modern' && !isOpen ? (ariaLabel ?? title) : undefined}
+        truncate={false}
+        onClick={onClick}
+        outline="inset"
+        disabled={disabled as boolean}
+        disabledTooltip={disabledTooltip}
+        bodyClassName={styles.content}
+        data-test="sidebar-menu-item-title"
+        className={cn(styles.button, { [styles.active]: active, [styles.danger]: color === 'danger' }, className)}
       >
-        {id && ctx && variant !== 'modern' && <AppSidebarFavoriteButton id={id} className={styles.favorite} />}
-        <Button
-          variant="ghost"
-          color="secondary"
-          active={active}
-          aria-expanded={expanded}
-          aria-controls={ariaControls}
-          aria-label={variant === 'modern' ? (ariaLabel ?? title) : undefined}
-          truncate={false}
-          onClick={onClick}
-          outline="inset"
-          disabled={disabled as boolean}
-          disabledTooltip={disabledTooltip}
-          bodyClassName={styles.content}
-          data-test="sidebar-menu-item-title"
-          className={cn(styles.button, { [styles.active]: active, [styles.danger]: color === 'danger' }, className)}
-        >
-          <>
-            {icon && <Icon size="medium" icon={icon} ariaLabel={iconAriaLabel} className={styles.icon} />}
-            <span className={styles.label}>{title}</span>
-            {(adornment || available !== undefined) && (
-              <div className={cn(styles.adornment, adornmentClassName)}>
-                {adornment}
-                {available !== undefined && (
-                  <span
-                    className={cn(styles.status, { [styles.available]: available })}
-                    role="img"
-                    aria-label={available ? 'Available' : 'Unavailable'}
-                  />
-                )}
-              </div>
-            )}
-          </>
-        </Button>
-        {id && ctx && variant === 'modern' && <AppSidebarFavoriteButton id={id} className={styles.favorite} />}
-      </div>
+        <>
+          {icon && <Icon size="medium" icon={icon} ariaLabel={iconAriaLabel} className={styles.icon} />}
+          <span className={styles.label}>{title}</span>
+          {(adornment || available !== undefined) && (
+            <div className={cn(styles.adornment, adornmentClassName)}>
+              {adornment}
+              {available !== undefined && (
+                <span
+                  className={cn(styles.status, { [styles.available]: available })}
+                  role="img"
+                  aria-label={available ? 'Available' : 'Unavailable'}
+                />
+              )}
+            </div>
+          )}
+        </>
+      </Button>
+      {id && ctx && variant === 'modern' && <AppSidebarFavoriteButton id={id} className={styles.favorite} />}
+    </div>
+  )
+
+  return variant === 'modern' ? (
+    item
+  ) : (
+    <Tooltip arrow={false} side="right" align="start" color="dark" open={isOpen ? false : undefined} content={iconAriaLabel}>
+      {item}
     </Tooltip>
   )
 }

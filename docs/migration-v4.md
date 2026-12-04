@@ -67,6 +67,8 @@ Expanded modern sidebars and mobile drawers grow to fit single-line labels and b
 
 Section icons keep the same horizontal position when toggling the rail. The sidebar separator no longer consumes layout width, and the toggle keeps a fixed height rather than shrinking when the expanded content overflows.
 
+Modern `AppSidebarItem` buttons, including section toggles, use a native `title` only while the sidebar is collapsed. The title matches the accessible label (`aria-label` or, by default, the item title). They no longer mount the outer Radix tooltip, avoiding controlled/uncontrolled warnings when collapsing or expanding. Accessible labels and legacy sidebar tooltips are unchanged.
+
 Status icons must use semantic foreground tokens, not raw palette colors or inherited menu text. For example:
 
 ```tsx
