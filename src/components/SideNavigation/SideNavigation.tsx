@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, Icon as FeatherIcon, Menu, X } from 'react-feat
 
 import { AppSidebarProps, AppSidebarWithStorageNamespace } from '../AppSidebar/AppSidebar'
 import { appSidebarContext } from '../AppSidebar/appSidebarContext'
+import { appSidebarSectionContext } from '../AppSidebar/AppSidebarSection/appSidebarSectionContext'
 import { IconButton } from '../IconButton'
 import { Tooltip } from '../Tooltip'
 import styles from './SideNavigation.module.css'
@@ -204,7 +205,7 @@ export const SideNavigationExpandableSection = ({
         aria-hidden={!isExpanded}
         className={cn(styles.expandableContent, classNames?.content)}
       >
-        {children}
+        <appSidebarSectionContext.Provider value={{}}>{children}</appSidebarSectionContext.Provider>
       </div>
     </section>
   )
@@ -271,6 +272,7 @@ export const SideNavigationItem = ({
   'data-test': dataTest,
 }: SideNavigationItemProps) => {
   const { isOpen } = useContext(appSidebarContext)
+  const section = useContext(appSidebarSectionContext)
   if (!visible) return null
   const showLeadingAction = isOpen && Boolean(leadingAction)
   const textLabel = ariaLabel ?? (typeof label === 'string' ? label : undefined)
@@ -289,7 +291,7 @@ export const SideNavigationItem = ({
       [styles.disabled]: disabled,
       [styles.collapsed]: !isOpen,
       [styles.hasIcon]: !!ItemIcon,
-      [styles.indented]: isOpen && (nested || showLeadingAction),
+      [styles.indented]: isOpen && (nested || !!section || showLeadingAction),
     },
     className,
   )

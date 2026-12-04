@@ -7,6 +7,27 @@
   border: var(--hive-border-width) solid var(--hive-color-neutral-v4);
 }
 
+.themeExamples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--hive-grid) * 6);
+}
+
+.themeExample {
+  background: var(--hive-color-neutral-white-v4);
+  color: var(--hive-color-text-v4);
+
+  h3 {
+    padding: calc(var(--hive-grid) * 3);
+    margin: 0;
+  }
+}
+
+.themeSidebars {
+  display: flex;
+  height: calc(var(--hive-grid) * 125);
+}
+
 .mobileFrame {
   width: calc(var(--hive-grid) * 80);
   max-width: 100%;

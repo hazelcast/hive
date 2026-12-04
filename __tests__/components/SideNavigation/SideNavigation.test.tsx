@@ -28,6 +28,46 @@ describe('SideNavigation', () => {
 
   beforeEach(() => localStorage.clear())
 
+  it('exposes availability without relying on the status-dot color', () => {
+    render(
+      <SideNavigation ariaLabel="Main navigation" open>
+        <AppSidebarItem title="First member" available />
+        <AppSidebarItem title="Second member" available={false} />
+      </SideNavigation>,
+    )
+    expect(screen.getByRole('img', { name: 'Available' })).toBeVisible()
+    expect(screen.getByRole('img', { name: 'Unavailable' })).toBeVisible()
+  })
+
+  it('indents all expandable children automatically, including wrapped and disabled items', () => {
+    const { rerender } = render(
+      <SideNavigation ariaLabel="Main navigation" open>
+        <SideNavigationExpandableSection label="Cluster" defaultExpanded>
+          <SideNavigationItem label="Dashboard" />
+          <div>
+            <SideNavigationItem label="Clients" href="/clients" />
+          </div>
+          <SideNavigationItem label="Settings" disabled />
+        </SideNavigationExpandableSection>
+        <SideNavigationItem label="Top level" />
+      </SideNavigation>,
+    )
+    for (const label of ['Dashboard', 'Clients', 'Settings']) {
+      expect(screen.getByText(label).closest('button, a, [aria-disabled]')).toHaveClass(styles.indented)
+    }
+    expect(screen.getByRole('button', { name: 'Cluster' })).not.toHaveClass(styles.indented)
+    expect(screen.getByRole('button', { name: 'Top level' })).not.toHaveClass(styles.indented)
+
+    rerender(
+      <SideNavigation ariaLabel="Main navigation" open={false}>
+        <SideNavigationExpandableSection label="Cluster" defaultExpanded>
+          <SideNavigationItem label="Dashboard" />
+        </SideNavigationExpandableSection>
+      </SideNavigation>,
+    )
+    expect(screen.getByText('Dashboard').closest('button')).not.toHaveClass(styles.indented)
+  })
+
   it('keeps the leading action independent of the primary row and hides it in the collapsed rail', async () => {
     const user = userEvent.setup()
     const onNavigate = jest.fn()

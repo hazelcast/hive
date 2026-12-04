@@ -75,9 +75,10 @@
 }
 
 .item.item.item.indented {
-  margin-inline-start: calc(var(--hive-grid) * 6);
-  width: calc(100% - var(--hive-grid) * 6);
-  padding-inline-start: calc(var(--hive-grid) * 5);
+  margin-inline-start: calc(var(--hive-grid) * 10);
+  width: calc(100% - var(--hive-grid) * 10);
+  padding-inline-start: calc(var(--hive-grid) * 6);
+  gap: var(--hive-grid);
 }
 
 .row {
@@ -86,7 +87,7 @@
 
 .leadingAction {
   position: absolute;
-  inset-inline-start: calc(var(--hive-grid) * 2);
+  inset-inline-start: calc(var(--hive-grid) * 1.5);
   inset-block-start: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -149,10 +150,17 @@
 
 .badge {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--hive-grid) * 2);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
-.collapsed {
+.item.item.item.collapsed {
   gap: 0;
+  padding: 0;
+  justify-content: center;
 
   &.hasIcon .label {
     position: absolute;

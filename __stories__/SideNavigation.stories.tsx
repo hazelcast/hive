@@ -1,7 +1,21 @@
 import React, { useState } from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { expect, within } from 'storybook/test'
-import { Activity, AlertTriangle, Database, Home, Layers, Menu, Settings, Terminal, Trash2 } from 'react-feather'
+import {
+  Activity,
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle,
+  Database,
+  Home,
+  Info,
+  Layers,
+  Menu,
+  Settings,
+  Star,
+  Terminal,
+  Trash2,
+} from 'react-feather'
 
 import { AppSidebarFavorites, AppSidebarItem, AppSidebarMenuItemCounter, AppSidebarSection } from '../src/components/AppSidebar'
 import {
@@ -13,6 +27,7 @@ import {
   SideNavigationSection,
 } from '../src/components/SideNavigation'
 import { IconButton } from '../src/components/IconButton'
+import { Icon } from '../src/components/Icon'
 import styles from './SideNavigation.stories.module.css'
 
 const CloudItems = ({ onNavigate }: { onNavigate?: () => void }) => (
@@ -41,7 +56,7 @@ const McItems = () => (
         title="Members"
         adornment={
           <>
-            <AlertTriangle size={16} aria-hidden />
+            <Icon icon={AlertTriangle} size="small" color="var(--hive-color-warning-text-v4)" ariaLabel="Members require attention" />
             <AppSidebarMenuItemCounter>3</AppSidebarMenuItemCounter>
           </>
         }
@@ -192,6 +207,131 @@ export const ManagementCenterComposition: Story = {
     const favorite = clients.parentElement?.querySelector<HTMLButtonElement>('[aria-label="Favorite Item"]')
     if (!favorite) throw new Error('Expected the Clients item to show its favorite button')
     expect(clients.getBoundingClientRect().left - favorite.getBoundingClientRect().right).toBeGreaterThanOrEqual(grid * 2)
+    const star = favorite.querySelector('svg')?.getBoundingClientRect()
+    const sectionIcon = canvas.getByRole('img', { name: 'Cluster' }).getBoundingClientRect()
+    if (!star) throw new Error('Expected the favorite star icon')
+    expect(Math.abs(star.left + star.width / 2 - (sectionIcon.left + sectionIcon.width / 2))).toBeLessThanOrEqual(0.5)
+
+    const dashboard = canvas.getByRole('button', { name: 'Dashboard' })
+    expect(dashboard.getBoundingClientRect().left).toBe(clients.getBoundingClientRect().left)
+    const clusterText = Array.from(canvas.getByText('Cluster').childNodes).find((node) => node.textContent === 'Cluster')
+    if (!clusterText) throw new Error('Expected the Cluster label text')
+    const range = canvasElement.ownerDocument.createRange()
+    range.selectNode(clusterText)
+    expect(canvas.getByText('Dashboard').getBoundingClientRect().left - range.getBoundingClientRect().left).toBeGreaterThanOrEqual(grid * 6)
+    const filtering = canvas.getByText('Client Filtering')
+    expect(filtering.scrollWidth).toBeLessThanOrEqual(filtering.clientWidth)
+    expect(filtering.getBoundingClientRect().height).toBeLessThanOrEqual(grid * 6)
+  },
+}
+
+const statusExamples = [
+  { label: 'Warning', icon: AlertTriangle, color: 'var(--hive-color-warning-text-v4)' },
+  { label: 'Error', icon: AlertCircle, color: 'var(--hive-color-error-text-v4)' },
+  { label: 'Success', icon: CheckCircle, color: 'var(--hive-color-success-text-v4)' },
+  { label: 'Information', icon: Info, color: 'var(--hive-color-info-text-v4)' },
+]
+
+const iconContrast = (icon: Element, foreground: string) => {
+  const context = icon.ownerDocument.createElement('canvas').getContext('2d')
+  if (!context) throw new Error('Canvas is required to verify status-icon contrast')
+  const ancestors: Element[] = []
+  for (let ancestor = icon.parentElement; ancestor; ancestor = ancestor.parentElement) ancestors.unshift(ancestor)
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, 1, 1)
+  for (const ancestor of ancestors) {
+    context.fillStyle = getComputedStyle(ancestor).backgroundColor
+    context.fillRect(0, 0, 1, 1)
+  }
+  const luminance = () => {
+    const [red, green, blue] = Array.from(context.getImageData(0, 0, 1, 1).data).map((channel) => {
+      const value = channel / 255
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    })
+    return red * 0.2126 + green * 0.7152 + blue * 0.0722
+  }
+  const background = luminance()
+  context.fillStyle = foreground
+  context.fillRect(0, 0, 1, 1)
+  const color = luminance()
+  return (Math.max(background, color) + 0.05) / (Math.min(background, color) + 0.05)
+}
+
+export const ThemeAndStatusCoverage: Story = {
+  render: () => (
+    <div className={styles.themeExamples}>
+      {(['light', 'dark'] as const).map((scheme) => (
+        <div key={scheme} className={styles.themeExample} style={{ colorScheme: scheme }}>
+          <h3>{scheme} theme</h3>
+          <div className={styles.themeSidebars}>
+            <SideNavigation ariaLabel={`${scheme} expanded navigation`} open storageKey={`sidebar-status-${scheme}`}>
+              <SideNavigationExpandableSection label="Cluster" icon={Layers} active defaultExpanded>
+                <SideNavigationItem label="Dashboard" active />
+                <SideNavigationItem
+                  label="Clients"
+                  badge="3"
+                  leadingAction={<IconButton icon={Star} ariaLabel="Favorite Clients" variant="ghost" />}
+                />
+                {statusExamples.map(({ label, icon, color }) => (
+                  <SideNavigationItem
+                    key={label}
+                    label={label}
+                    active={label === 'Warning'}
+                    badge={<Icon icon={icon} color={color} size="small" ariaLabel={`${label} status`} />}
+                  />
+                ))}
+                <AppSidebarItem title="Available" available />
+                <AppSidebarItem title="Unavailable" available={false} />
+              </SideNavigationExpandableSection>
+            </SideNavigation>
+            <SideNavigation ariaLabel={`${scheme} collapsed navigation`} open={false}>
+              <AppSidebarSection id={`collapsed-cluster-${scheme}`} title="Cluster" ariaLabel="Cluster" icon={Layers} active>
+                <AppSidebarItem title="Dashboard" />
+              </AppSidebarSection>
+              <SideNavigationExpandableSection label="Storage" icon={Database} active>
+                <SideNavigationItem label="Maps" />
+              </SideNavigationExpandableSection>
+            </SideNavigation>
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    for (const scheme of ['light', 'dark']) {
+      const expanded = within(canvas.getByRole('navigation', { name: `${scheme} expanded navigation` }))
+      const dashboard = expanded.getByRole('button', { name: 'Dashboard' }).getBoundingClientRect()
+      for (const label of ['Clients', ...statusExamples.map(({ label }) => label), 'Available', 'Unavailable']) {
+        const row = expanded.getByText(label, { exact: true }).closest('button')
+        if (!row) throw new Error(`Expected the ${label} navigation row`)
+        expect(row.getBoundingClientRect().left).toBe(dashboard.left)
+      }
+      for (const { label } of statusExamples) {
+        const icon = expanded.getByRole('img', { name: `${label} status` })
+        expect(iconContrast(icon, getComputedStyle(icon).stroke)).toBeGreaterThanOrEqual(3)
+      }
+      for (const label of ['Available', 'Unavailable']) {
+        const icon = expanded.getByRole('img', { name: label })
+        expect(iconContrast(icon, getComputedStyle(icon).backgroundColor)).toBeGreaterThanOrEqual(3)
+      }
+      const clients = expanded.getByText('Clients').closest('button')
+      if (!clients) throw new Error('Expected the Clients row')
+      clients.focus()
+      const favorite = expanded.getByRole('button', { name: 'Favorite Clients' }).querySelector('svg')?.getBoundingClientRect()
+      const sectionIcon = expanded.getByRole('button', { name: 'Cluster' }).querySelector('svg')?.getBoundingClientRect()
+      if (!favorite || !sectionIcon) throw new Error('Expected the favorite and section icons')
+      expect(Math.abs(favorite.left + favorite.width / 2 - (sectionIcon.left + sectionIcon.width / 2))).toBeLessThanOrEqual(0.5)
+      const collapsed = within(canvas.getByRole('navigation', { name: `${scheme} collapsed navigation` }))
+      for (const label of ['Cluster', 'Storage']) {
+        const row = collapsed.getByRole('button', { name: label })
+        const icon = row.querySelector('svg')?.getBoundingClientRect()
+        if (!icon) throw new Error(`Expected the ${label} section icon`)
+        const box = row.getBoundingClientRect()
+        expect(Math.abs(icon.left + icon.width / 2 - (box.left + box.width / 2))).toBeLessThanOrEqual(0.5)
+        expect(Math.abs(icon.top + icon.height / 2 - (box.top + box.height / 2))).toBeLessThanOrEqual(0.5)
+      }
+    }
   },
 }
 
