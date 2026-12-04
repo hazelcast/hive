@@ -81,8 +81,12 @@
 .item.item.item.indented {
   margin-inline-start: calc(var(--hive-grid) * 10);
   width: calc(100% - var(--hive-grid) * 10);
-  padding-inline-start: calc(var(--hive-grid) * 6);
+  padding-inline-start: calc(var(--hive-grid) * 3);
   gap: calc(var(--hive-grid) * 3);
+
+  .label {
+    margin-inline-end: calc(var(--hive-grid) * 3);
+  }
 }
 
 .row {

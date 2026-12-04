@@ -11,7 +11,6 @@ export interface AppSidebarContext {
   isOpen: boolean
   storageKey: string
   namespaceStorage: boolean
-  variant?: 'legacy' | 'modern'
   open: () => void
   close: () => void
   toggle: () => void

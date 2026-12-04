@@ -1,6 +1,6 @@
 import React, { ReactNode, useCallback } from 'react'
 import cn from 'classnames'
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'react-feather'
+import { ChevronLeft, ChevronRight } from 'react-feather'
 
 import { DataTestProp } from '../../helpers/types'
 import { IconButton } from '../IconButton'
@@ -16,7 +16,6 @@ export interface AppSidebarProps extends DataTestProp {
   open?: boolean
   initialOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  variant?: 'legacy' | 'modern'
   hideToggle?: boolean
   footer?: ReactNode
   footerVariant?: 'default' | 'subtle'
@@ -38,7 +37,6 @@ const AppSidebarContent = ({
   open: controlledOpen,
   initialOpen = true,
   onOpenChange,
-  variant = 'legacy',
   namespaceStorage = false,
   hideToggle = false,
   footer,
@@ -46,10 +44,8 @@ const AppSidebarContent = ({
   hideFooterWhenCollapsed = false,
   'data-test': dataTest,
 }: AppSidebarInternalProps) => {
-  const usePersistedSidebarStorageState = createPersistedState<boolean>(storageKey, { preserveFalsyValues: variant === 'modern' })
-  const usePersistedFavoritesState = createPersistedState<string[]>(
-    sidebarStorageKey(storageKey, 'favorites', undefined, variant === 'modern' && namespaceStorage),
-  )
+  const usePersistedSidebarStorageState = createPersistedState<boolean>(storageKey, { preserveFalsyValues: true })
+  const usePersistedFavoritesState = createPersistedState<string[]>(sidebarStorageKey(storageKey, 'favorites', undefined, namespaceStorage))
 
   const [storedFavorites, setStoredFavorites] = usePersistedFavoritesState([])
   const [isOpen, setIsOpen] = usePersistedSidebarStorageState(initialOpen)
@@ -71,19 +67,14 @@ const AppSidebarContent = ({
   const open = useCallback(() => setOpen(true), [setOpen])
   const close = useCallback(() => setOpen(false), [setOpen])
   const isCollapsed = !currentOpen
-  const expandedIcon = variant === 'modern' ? ChevronLeft : ChevronsLeft
-  const collapsedIcon = variant === 'modern' ? ChevronRight : ChevronsRight
 
   return (
-    <aside
-      data-test={dataTest}
-      className={cn(styles.root, { [styles.collapsed]: isCollapsed, [styles.modern]: variant === 'modern' }, className)}
-    >
+    <aside data-test={dataTest} className={cn(styles.root, { [styles.collapsed]: isCollapsed }, className)}>
       {!hideToggle && (
         <IconButton
           variant="ghost"
           ariaLabel={!isCollapsed ? 'Collapse sidebar' : 'Expand sidebar'}
-          icon={isCollapsed ? collapsedIcon : expandedIcon}
+          icon={isCollapsed ? ChevronRight : ChevronLeft}
           onClick={toggle}
           className={styles.toggle}
         />
@@ -94,8 +85,7 @@ const AppSidebarContent = ({
           close,
           isOpen: !isCollapsed,
           storageKey,
-          namespaceStorage: variant === 'modern' && namespaceStorage,
-          variant,
+          namespaceStorage,
           toggle,
           favorites,
           setFavorites,

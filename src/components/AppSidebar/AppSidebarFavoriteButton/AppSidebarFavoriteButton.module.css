@@ -3,12 +3,12 @@
   top: 50%;
   z-index: 1;
   left: calc(var(--hive-grid) * 3);
-  color: var(--hive-color-brand-text);
+  color: var(--hive-color-text-v4);
   transform: translateY(-50%);
 
   &.isFilled {
     svg {
-      fill: var(--hive-color-brand-text);
+      fill: var(--hive-color-text-v4);
     }
   }
 }

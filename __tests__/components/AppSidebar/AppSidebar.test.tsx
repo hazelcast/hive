@@ -1,8 +1,12 @@
+/**
+ * @jest-environment-options {"customExportConditions": ["browser", "development"]}
+ */
 import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { Home } from 'react-feather'
 
 import { AppSidebarItem, AppSidebarSection } from '../../../src/components/AppSidebar'
+import { AppSidebarWithStorageNamespace } from '../../../src/components/AppSidebar/AppSidebar'
 import { SideNavigation } from '../../../src/components/SideNavigation'
 
 describe('SideNavigation sidebar frame', () => {
@@ -26,6 +30,52 @@ describe('SideNavigation sidebar frame', () => {
 
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument()
+  })
+
+  it.each([true, false])('uses collapsed-only native titles without warnings, initially open: %s', (initialOpen) => {
+    render(
+      <SideNavigation ariaLabel="Main" initialOpen={initialOpen}>
+        <AppSidebarSection id="storage" title="Storage" ariaLabel="Storage destinations" icon={Home} active={false}>
+          <AppSidebarItem title="Maps" />
+        </AppSidebarSection>
+        <AppSidebarItem title="Overview" icon={Home} iconAriaLabel="Overview" />
+      </SideNavigation>,
+    )
+
+    let open = initialOpen
+    for (let toggle = 0; toggle < 3; toggle++) {
+      for (const label of ['Storage destinations', 'Overview']) {
+        const button = screen.getByRole('button', { name: label })
+        expect(button).toHaveAttribute('aria-label', label)
+        if (open) expect(button).not.toHaveAttribute('title')
+        else expect(button).toHaveAttribute('title', label)
+      }
+      fireEvent.click(screen.getByRole('button', { name: open ? 'Collapse sidebar' : 'Expand sidebar' }))
+      open = !open
+    }
+
+    expect(console.warn).not.toHaveBeenCalled()
+    expect(console.error).not.toHaveBeenCalled()
+  })
+
+  it.each([true, false])('uses the same native title behavior in the default sidebar, initially open: %s', (initialOpen) => {
+    render(
+      <AppSidebarWithStorageNamespace initialOpen={initialOpen}>
+        <AppSidebarItem title="Storage" icon={Home} iconAriaLabel="Storage" />
+      </AppSidebarWithStorageNamespace>,
+    )
+
+    const button = screen.getByTestId('sidebar-menu-item-title')
+    let open = initialOpen
+    for (let toggle = 0; toggle < 3; toggle++) {
+      if (open) expect(button).not.toHaveAttribute('title')
+      else expect(button).toHaveAttribute('title', 'Storage')
+      fireEvent.click(screen.getByRole('button', { name: open ? 'Collapse sidebar' : 'Expand sidebar' }))
+      open = !open
+    }
+
+    expect(console.warn).not.toHaveBeenCalled()
+    expect(console.error).not.toHaveBeenCalled()
   })
 
   it('marks destructive AppSidebarItems with the danger style', () => {
@@ -65,7 +115,7 @@ describe('SideNavigation sidebar frame', () => {
     expect(localStorage.getItem('isOpen::Storage')).toBe('false')
   })
 
-  it('uses global favorites and section keys with a custom legacy storageKey', () => {
+  it('uses global favorites and section keys with a custom storageKey', () => {
     localStorage.setItem('sideBarFavorites', JSON.stringify(['maps']))
     localStorage.setItem('isOpen::Storage', 'true')
     render(
@@ -99,7 +149,7 @@ describe('SideNavigation sidebar frame', () => {
     expect(localStorage.getItem('sideBarFavorites')).toBe('["maps"]')
   })
 
-  it('uses global favorites and sections for modern navigation by default', () => {
+  it('uses global favorites and sections for navigation by default', () => {
     localStorage.setItem('sideBarFavorites', '["maps"]')
     localStorage.setItem('isOpen::Storage', 'true')
     render(
@@ -113,7 +163,7 @@ describe('SideNavigation sidebar frame', () => {
     expect(screen.getByRole('button', { name: 'Favorite Item' })).toHaveClass('isFilled')
   })
 
-  it('isolates favorites and sections when modern navigation opts into namespacing', () => {
+  it('isolates favorites and sections when navigation opts into namespacing', () => {
     localStorage.setItem('sideBarFavorites', JSON.stringify(['maps']))
     localStorage.setItem('isOpen::Storage', 'true')
     const sidebar = (storageKey: string) => (

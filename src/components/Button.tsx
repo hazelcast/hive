@@ -68,7 +68,7 @@ export type ButtonCommonProps = {
   truncate?: boolean
   fullWidth?: boolean
 } & (ButtonDisabledProps | ButtonNotDisabledProps) &
-  Pick<HTMLAttributes<HTMLAnchorElement | HTMLButtonElement>, 'className' | 'onClick' | 'tabIndex' | 'style'>
+  Pick<HTMLAttributes<HTMLAnchorElement | HTMLButtonElement>, 'className' | 'onClick' | 'tabIndex' | 'style' | 'title'>
 
 export type ButtonTypeAnchorProps = {
   component: 'a'

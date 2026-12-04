@@ -492,7 +492,7 @@ describe('SideNavigation', () => {
     expect(screen.getByLabelText('SQL')).toHaveAttribute('title', 'SQL')
   })
 
-  it('places the modern favorite control after its item in keyboard order', async () => {
+  it('places the favorite control after its item in keyboard order', async () => {
     const user = userEvent.setup()
     render(
       <SideNavigation ariaLabel="Main">
