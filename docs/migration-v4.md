@@ -61,6 +61,20 @@ Components that changed in a breaking way. Old version available at `@hazelcast/
 
 For a footer that should disappear in the collapsed rail, set `hideFooterWhenCollapsed`. For external desktop or mobile controls, give `SideNavigation` a stable `id` and use it for the control's `aria-controls`, with `aria-expanded` reflecting the controlled state. For a mobile drawer below a header, use `mobileDialogClassName` to set its top offset with the same CSS token-based height as the header. The drawer remains modal, so the header is not interactive while it is open. See the SideNavigation Storybook documentation for router adapters and examples.
 
+Children of `SideNavigationExpandableSection` are indented automatically, including wrapped items and `AppSidebarItem` children. Use `nested` only for standalone items that need the same indentation. Favorite actions occupy the section-icon column without overlapping the indented row; collapsed row backgrounds center their icons.
+
+Expanded modern sidebars and mobile drawers grow to fit single-line labels and badges instead of wrapping navigation text, preserving at least 12px between labels and trailing badges. The desktop minimum remains 224px and the mobile minimum remains 256px, limited by the available container or viewport width. At that limit, labels truncate with an ellipsis rather than wrapping. The collapsed rail remains 64px. See the **Flexible Width** examples for long native and compatibility labels.
+
+Section icons keep the same horizontal position when toggling the rail. The sidebar separator no longer consumes layout width, and the toggle keeps a fixed height rather than shrinking when the expanded content overflows.
+
+Status icons must use semantic foreground tokens, not raw palette colors or inherited menu text. For example:
+
+```tsx
+<Icon icon={AlertTriangle} size="small" color="var(--hive-color-warning-text-v4)" ariaLabel="Members require attention" />
+```
+
+Use `--hive-color-error-text-v4`, `--hive-color-success-text-v4`, and `--hive-color-info-text-v4` for error, success, and information respectively. These tokens adapt to light and dark schemes. Give meaningful icons an accessible label (or hide them when adjacent text already conveys the same status); color alone must not convey status. The **Theme and Status Coverage** story shows all four states and both collapsed and expanded navigation in both schemes.
+
 ### `TopNavigation` (optional migration from `AppHeader`)
 
 `AppHeader` and its deep import remain unchanged. `TopNavigation` is a separate, opt-in layout exported from `@hazelcast/ui`. It does not implement cluster selection, navigation, authentication, account menus or product routes; supply existing consumer components in its slots.

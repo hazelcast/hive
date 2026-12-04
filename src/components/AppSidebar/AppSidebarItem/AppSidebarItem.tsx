@@ -76,11 +76,17 @@ export const AppSidebarItem = ({
         >
           <>
             {icon && <Icon size="medium" icon={icon} ariaLabel={iconAriaLabel} className={styles.icon} />}
-            {title}
+            <span className={styles.label}>{title}</span>
             {(adornment || available !== undefined) && (
               <div className={cn(styles.adornment, adornmentClassName)}>
                 {adornment}
-                {available !== undefined && <span className={cn(styles.status, { [styles.available]: available })} />}
+                {available !== undefined && (
+                  <span
+                    className={cn(styles.status, { [styles.available]: available })}
+                    role="img"
+                    aria-label={available ? 'Available' : 'Unavailable'}
+                  />
+                )}
               </div>
             )}
           </>
