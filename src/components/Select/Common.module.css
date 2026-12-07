@@ -33,3 +33,11 @@
   color: var(--hive-color-text-secondary-v4);
   margin-left: calc(var(--hive-grid) * 2);
 }
+
+.nativeOptionLabel {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

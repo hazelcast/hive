@@ -56,6 +56,8 @@ export {
   CheckableSelectField,
   CheckableSelectFieldFormik,
 } from './components/Select/index'
+export type { SelectFieldProps, SelectFieldExtraProps, SelectFieldCoreStaticProps } from './components/Select/SelectField'
+export type { SelectFieldOption } from './components/Select/helpers'
 export { SimpleTable } from './components/SimpleTable'
 export { SideNavigation, SideNavigationExpandableSection, SideNavigationItem, SideNavigationSection } from './components/SideNavigation'
 export type {
