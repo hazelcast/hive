@@ -55,6 +55,26 @@ grep -r "@hazelcast/ui/old" src --include="*.tsx" --include="*.ts"
 
 Components that changed in a breaking way. Old version available at `@hazelcast/ui/old`.
 
+### Select option tooltips
+
+`SelectField` retains its truncation-only tooltip by default. To use native titles for menu options and disable the selected value's Hive tooltip, without importing select internals or `react-select`, use:
+
+```tsx
+import { SelectField } from '@hazelcast/ui'
+
+;<SelectField
+  name="cluster"
+  label="Select cluster"
+  options={options}
+  value={value}
+  onChange={setValue}
+  optionTooltip="native"
+  singleValueTooltipVisible={false}
+/>
+```
+
+Native option titles contain the option label and appear whether or not it is truncated. `SelectFieldOption` and `SelectFieldProps` are also available as type imports from `@hazelcast/ui`.
+
 ### Side navigation integration
 
 `SideNavigation` uses one shared sidebar implementation with `AppSidebarItem`, `AppSidebarSection`, and favorites. The internal legacy/modern variant split has been removed; items, sections, and favorite buttons always use the current sidebar design. The public `SideNavigation` API is unchanged. For a Cloud navigation that defaults to collapsed, use `initialOpen={false}` and choose an application-specific `storageKey`. Persisted values override `initialOpen`, including a stored `false`. The default key is `SideBarMenu`; reuse it only when its existing preference should carry over. Favorites and section states use the existing shared keys by default, even with a custom `storageKey`. Set `namespaceStorage` to isolate them by key; existing values are not migrated automatically. Migrating or clearing an old key is the consumer's choice.

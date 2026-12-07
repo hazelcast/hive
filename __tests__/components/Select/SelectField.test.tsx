@@ -2,12 +2,12 @@ import React from 'react'
 import { useUID } from 'react-uid'
 import { renderAndCheckA11Y } from '../../../src/test-helpers'
 import { Options } from 'react-select'
-import { screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Aperture } from 'react-feather'
 
-import { SelectField } from '../../../src/components/Select/SelectField'
+import { SelectField, SelectFieldOption, SelectFieldProps } from '../../../src'
 import { errorId } from '../../../src/components/Error'
-import { SelectFieldOption } from '../../../src/components/Select/helpers'
 
 import styles from '../../src/Select/SelectField.module.css'
 
@@ -34,6 +34,56 @@ const selectedValue = selectedOption.value
 describe('SelectField', () => {
   beforeEach(() => {
     useUIDMock.mockImplementation(() => selectId)
+  })
+
+  it('uses native titles for options without overriding other select behavior', async () => {
+    const onChange = jest.fn()
+    const nativeOptions: SelectFieldOption<string>[] = [
+      { value: 'cluster-a', label: 'Cluster A', trailingNote: 'Running' },
+      { value: 'cluster-b', label: 'Cluster B' },
+    ]
+    const props: SelectFieldProps<string> = {
+      name: 'cluster',
+      label: 'Select cluster',
+      options: nativeOptions,
+      value: 'cluster-a',
+      onChange,
+      optionTooltip: 'native',
+      singleValueTooltipVisible: false,
+      isSearchable: false,
+      menuPortalTarget: 'self',
+      formatOptionLabel: (option) => <strong>{option.label}</strong>,
+    }
+    const { container } = render(<SelectField {...props} />)
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'select' }))
+    const firstOption = screen.getByRole('option', { name: 'Cluster A Running' })
+    expect(firstOption).toHaveAttribute('title', 'Cluster A')
+    expect(within(firstOption).getByText('Cluster A').tagName).toBe('STRONG')
+    expect(container.querySelector('.hz-select-field__indicator-separator')).not.toBeInTheDocument()
+    expect(container.querySelector('.hz-select-field__single-value .hz-select-field__value-container')).not.toBeInTheDocument()
+
+    const secondOption = screen.getByRole('option', { name: 'Cluster B' })
+    expect(secondOption).toHaveAttribute('title', 'Cluster B')
+    await userEvent.click(secondOption)
+    expect(onChange).toHaveBeenCalledWith('cluster-b')
+  })
+
+  it('keeps the existing truncation tooltip when native titles are not requested', () => {
+    render(
+      <SelectField
+        name={selectName}
+        label={selectLabel}
+        options={options}
+        value={selectedValue}
+        onChange={jest.fn()}
+        menuIsOpen
+        menuPortalTarget="self"
+      />,
+    )
+
+    expect(screen.getByRole('option', { name: 'Darth Vader' })).not.toHaveAttribute('title')
+    expect(screen.getByRole('option', { name: 'Darth Vader' }).querySelector('.hz-select-field__value-container')).toBeInTheDocument()
   })
 
   it('Renders child components with correct props', async () => {
