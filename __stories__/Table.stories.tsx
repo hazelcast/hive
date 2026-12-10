@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { logger } from '../src'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
+import { expect, userEvent, within } from 'storybook/test'
 
 import { PaginationChangeProps, Table, TableProps } from '../src/components/Table/Table'
 import { getColumns, Person } from '../__tests__/components/Table/utils'
@@ -70,6 +71,64 @@ export const WithClickableAnchorRows: Story = {
       logger.log(`You just clicked (or pressed) row: ${row.original.name}. You can use row info to generate href!`)
       return `#${row.id}`
     },
+  },
+}
+
+export const RowStripingOnSurfaces: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 24 }}>
+      {(['light', 'dark'] as const).map((scheme) => (
+        <div
+          key={scheme}
+          data-testid={`${scheme}-surface`}
+          style={{
+            colorScheme: scheme,
+            backgroundColor: scheme === 'dark' ? 'var(--hive-color-neutral-white-v4-dark-mode)' : 'white',
+            padding: 16,
+          }}
+        >
+          <div data-testid={`${scheme}-regular`}>
+            <Table
+              columns={getColumns({})}
+              data={smallDataSet.slice(0, 3)}
+              disableSortBy
+              hidePagination
+              onRowClick={() => {}}
+              onCopy={() => {}}
+            />
+          </div>
+          <div data-testid={`${scheme}-linked`} style={{ marginTop: 16 }}>
+            <Table columns={getColumns({})} data={smallDataSet.slice(0, 3)} disableSortBy hidePagination getHref={(row) => `#${row.id}`} />
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement)
+
+    for (const scheme of ['light', 'dark'] as const) {
+      for (const kind of ['regular', 'linked'] as const) {
+        const surface = canvas.getByTestId(`${scheme}-surface`)
+        const table = within(surface).getByTestId(`${scheme}-${kind}`)
+        const content = table.querySelector('[data-test="table-content"]')!
+        const rows = content.querySelectorAll('[data-test="table-cell-row"]')
+        const oddCell = rows[0].querySelector('[data-test="table-cell"]')!
+        const evenCell = rows[1].querySelector('[data-test="table-cell"]')!
+        const base = getComputedStyle(content).backgroundColor
+        const oddBackground = base === 'rgba(0, 0, 0, 0)' ? getComputedStyle(surface).backgroundColor : base
+        const evenBackground = getComputedStyle(evenCell).backgroundColor
+
+        await expect(getComputedStyle(oddCell).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+        await expect(evenBackground).not.toBe(oddBackground)
+
+        if (kind === 'regular') {
+          await userEvent.click(evenCell)
+          await expect(getComputedStyle(evenCell).backgroundColor).not.toBe(evenBackground)
+          await expect(getComputedStyle(evenCell).backgroundColor).not.toBe(oddBackground)
+        }
+      }
+    }
   },
 }
 
