@@ -58,6 +58,7 @@ export const Overlay: FC<OverlayProps> = ({
   closable = true,
   closeText = 'Cancel',
   ariaHideApp = false,
+  overlayClassName,
   ...rest
 }) => {
   useIsomorphicLayoutEffect(() => {
@@ -72,6 +73,11 @@ export const Overlay: FC<OverlayProps> = ({
     <ReactModal
       data-test={dataTest}
       portalClassName={styles.portal}
+      overlayClassName={
+        typeof overlayClassName === 'object'
+          ? { ...overlayClassName, base: cn(styles.backdrop, overlayClassName.base) }
+          : cn(styles.backdrop, overlayClassName)
+      }
       className={cn(styles.modal, className)}
       contentLabel={title}
       onRequestClose={onClose}

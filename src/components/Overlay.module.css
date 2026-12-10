@@ -10,6 +10,13 @@
   pointer-events: none;
 }
 
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: light-dark(rgb(255 255 255 / 75%), var(--hive-color-overlay-background-v4-dark-mode));
+  pointer-events: all;
+}
+
 .modal {
   background: color-mix(in srgb, var(--hive-color-overlay-background-v4) 90%, transparent);
   width: 100vw;
