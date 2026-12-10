@@ -2,7 +2,7 @@ import React from 'react'
 import { render } from '@testing-library/react'
 import ReactModal from 'react-modal'
 import { Settings } from 'react-feather'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import cn from 'classnames'
 import userEvent from '@testing-library/user-event'
 
@@ -55,6 +55,33 @@ describe('Overlay', () => {
     )
 
     expect(screen.getByTestId('overlay-wrapper')).toHaveClass(cn(styles.wrapper, styles.fullscreen))
+  })
+
+  it('uses the backdrop class and preserves custom overlay and content styles', () => {
+    render(
+      <Overlay isOpen title={title} overlayClassName="custom-backdrop" style={{ overlay: { opacity: 0.8 }, content: { color: 'red' } }} />,
+    )
+
+    const dialog = screen.getByRole('dialog', { name: title })
+    expect(dialog.parentElement).toHaveClass(styles.backdrop, 'custom-backdrop')
+    expect(dialog.parentElement).toHaveStyle({ opacity: '0.8' })
+    expect(dialog).toHaveStyle({ color: 'red' })
+  })
+
+  it('preserves custom backdrop transition classes and styles', async () => {
+    render(
+      <Overlay
+        isOpen
+        title={title}
+        overlayClassName={{ base: 'custom-base', afterOpen: 'custom-open', beforeClose: 'custom-close' }}
+        style={{ overlay: { backgroundColor: 'red' } }}
+      />,
+    )
+
+    const backdrop = screen.getByRole('dialog', { name: title }).parentElement
+    expect(backdrop).toHaveClass(styles.backdrop, 'custom-base')
+    await waitFor(() => expect(backdrop).toHaveClass('custom-open'))
+    expect(backdrop).toHaveStyle({ backgroundColor: 'red' })
   })
 
   it('Does not render anything when isOpen is false', () => {
