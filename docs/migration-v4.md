@@ -1109,6 +1109,8 @@ Render `ThemeBootstrap` in the document head and call the hook once near the app
 
 Requires Chrome/Edge 123+, Safari 17.5+, Firefox 120+. v3 (non-`-v4`) tokens are light-only.
 
+In dark mode, `Table` uses `--hive-color-neutral-lighter-v4` as its body surface so alternating rows remain visible on different container backgrounds. Light-mode table backgrounds are unchanged. Consumers with custom table backgrounds or stripe overrides should review them when upgrading; `SimpleTable` uses separate styling.
+
 ## Management Center Consumer Note
 
 The following translations apply only when migrating Management Center call sites that use its former `HiveControls` adapter. They are not Hive aliases or required mappings for other consumers; Hive's public APIs remain `Button`/`IconButton` `color` and `variant` props. Keep any necessary translation in the consuming application rather than adding MC-specific compatibility props to Hive.

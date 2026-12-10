@@ -1,5 +1,6 @@
 .content {
   position: relative;
+  background-color: light-dark(transparent, var(--hive-color-neutral-lighter-v4));
 }
 
 .subRowWrapper {
