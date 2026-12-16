@@ -27,12 +27,16 @@
   color: var(--alert-color);
 }
 
-.withoutTitle {
-  align-items: center;
-}
-
 .withoutTitle .icon {
   margin-top: 0;
+}
+
+.withoutTitle .rightSide {
+  padding-top: calc((var(--hive-icon-size-medium) - var(--hive-font-size-body-small) * var(--hive-line-height-body-normal)) / 2);
+}
+
+.withoutTitle .closeButton {
+  margin-top: calc((var(--hive-icon-size-medium) - 1rem) / 2);
 }
 
 .rightSide {

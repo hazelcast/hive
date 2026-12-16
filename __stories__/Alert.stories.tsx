@@ -172,7 +172,7 @@ WithoutCloseButton.tags = ['!dev']
 export const WithoutTitle = () => (
   <div className={s.section}>
     <Caption>
-      Omit <strong>title</strong> for a compact, single-row message. The icon, content, and close button are centred vertically.
+      Omit <strong>title</strong> for a compact message. The icon and close button align with the first line of the content.
     </Caption>
     <Stack>
       <Alert type="success" content="Your changes have been saved successfully." closeToast={noOp} />
