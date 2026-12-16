@@ -28,6 +28,12 @@ Alert is an inline, in-page message that draws attention to the state of a task 
 
         <Canvas of={AlertStories.WithoutCloseButton} />
 
+        <h2>Without a title</h2>
+
+        <p>For a short, self-explanatory message, omit the title. The alert collapses to a single row with the icon, content, and close button centred vertically.</p>
+
+        <Canvas of={AlertStories.WithoutTitle} />
+
         <h2>Legacy v3</h2>
 
         <p>The v3 Alert is preserved for gradual migration. Import from <code>@hazelcast/ui/old</code>. New code should use the Alert above.</p>
@@ -74,6 +80,7 @@ Alert is an inline, in-page message that draws attention to the state of a task 
 
         <ul>
           <li>Lead with the outcome in the <strong>title</strong>; keep the <strong>content</strong> to one or two short sentences.</li>
+          <li>Skip the <strong>title</strong> when a single sentence says it all, such as a field hint or a load error.</li>
           <li>For errors, say what went wrong and what to do next.</li>
           <li>Keep actions to one primary path — a button and, at most, one supporting link.</li>
         </ul>

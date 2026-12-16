@@ -169,6 +169,27 @@ export const WithoutCloseButton = () => (
 )
 WithoutCloseButton.tags = ['!dev']
 
+export const WithoutTitle = () => (
+  <div className={s.section}>
+    <Caption>
+      Omit <strong>title</strong> for a compact, single-row message. The icon, content, and close button are centred vertically.
+    </Caption>
+    <Stack>
+      <Alert type="success" content="Your changes have been saved successfully." closeToast={noOp} />
+      <Alert type="info" content="The maximum allowed file size is 100MiB." />
+      <Alert type="warning" content="You cannot modify custom classes on a paused cluster." closeToast={noOp} />
+      <Alert type="critical" content="Could not load payment methods, please try again later." />
+      <Alert
+        type="info"
+        content="Customize your budget by setting parameters specific to your use case. You'll receive alerts when you are nearing your spend budget. When you reach your specified limit we will continue charging you unless you stop the cluster."
+        actions={[linkAction]}
+        closeToast={noOp}
+      />
+    </Stack>
+  </div>
+)
+WithoutTitle.tags = ['!dev']
+
 export const LegacyV3 = () => (
   <div className={s.section}>
     <Caption>

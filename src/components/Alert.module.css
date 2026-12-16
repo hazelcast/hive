@@ -27,6 +27,14 @@
   color: var(--alert-color);
 }
 
+.withoutTitle {
+  align-items: center;
+}
+
+.withoutTitle .icon {
+  margin-top: 0;
+}
+
 .rightSide {
   flex-grow: 1;
   display: flex;
