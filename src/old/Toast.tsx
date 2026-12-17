@@ -1,40 +1,18 @@
 import React, { FC, ReactNode, useCallback } from 'react'
 import cn from 'classnames'
-import { AlertTriangle, CheckCircle, AlertCircle, Info, Icon as IconType, X } from 'react-feather'
+import { X } from 'react-feather'
 import useKey from 'react-use/lib/useKey'
 
 import { DataTestProp } from '../helpers/types'
 import { escKeyFilterPredicate } from '../utils/keyboard'
 import { IconButton } from './IconButton'
 import { Icon } from '../components/Icon'
+import { ToastIcon, ToastType } from '../components/Toast/ToastIcon'
 
 import styles from './ToastLegacy.module.scss'
 
-export type ToastType = 'success' | 'info' | 'warning' | 'critical'
-
-export type ToastIconDescriptor = {
-  icon: IconType
-  ariaLabel: string
-}
-
-export const ToastIcon: { [key in ToastType]: ToastIconDescriptor } = {
-  success: {
-    icon: CheckCircle,
-    ariaLabel: 'Check circle icon',
-  },
-  info: {
-    icon: Info,
-    ariaLabel: 'Info circle icon',
-  },
-  warning: {
-    icon: AlertTriangle,
-    ariaLabel: 'Warning triangle icon',
-  },
-  critical: {
-    icon: AlertCircle,
-    ariaLabel: 'Info critical circle icon',
-  },
-}
+export { ToastIcon }
+export type { ToastType, ToastIconDescriptor } from '../components/Toast/ToastIcon'
 
 export type ToastProps = {
   type: ToastType
