@@ -46,6 +46,22 @@ describe('Alert', () => {
     expect(screen.queryByTestId('alert-actions')).not.toBeInTheDocument()
   })
 
+  it('Renders Alert without title in a single row with the close button', async () => {
+    await renderAndCheckA11Y(<Alert type="info" content={content} closeToast={noOp} />)
+
+    const alert = screen.getByTestId('alert')
+    expect(alert).toHaveClass(styles.withoutTitle)
+    expect(screen.queryByTestId('alert-title')).not.toBeInTheDocument()
+    expect(screen.getByTestId('alert-content')).toHaveTextContent(content)
+    expect(alert.lastElementChild).toBe(screen.getByTestId('alert-close'))
+  })
+
+  it('Does not mark Alert with title as title-less', async () => {
+    await renderAndCheckA11Y(<Alert type="info" title={title} content={content} />)
+
+    expect(screen.getByTestId('alert')).not.toHaveClass(styles.withoutTitle)
+  })
+
   it('Correct props are passed to an underlying Link Action component', async () => {
     await renderAndCheckA11Y(<Alert type="success" title={title} content={content} actions={[AlertAction2]} />)
 

@@ -77,6 +77,12 @@ export const Alert: FC<AlertProps> = ({
 
   useKey(escKeyFilterPredicate, closeByEsc, { options: { once: true } }, [closeByEsc, dismissableByEscKey])
 
+  const closeButton = !!closeToast && (
+    <button type="button" data-test="alert-close" className={styles.closeButton} onClick={closeToast} aria-label="Close icon">
+      <X size={16} aria-hidden />
+    </button>
+  )
+
   return (
     <div
       data-test="alert"
@@ -87,24 +93,21 @@ export const Alert: FC<AlertProps> = ({
           [styles.info]: type === 'info',
           [styles.warning]: type === 'warning',
           [styles.critical]: type === 'critical',
+          [styles.withoutTitle]: !title,
         },
         className,
       )}
     >
       <Icon data-test="alert-icon" ariaLabel={ariaLabel} icon={icon} className={styles.icon} />
       <div className={styles.rightSide}>
-        <div className={styles.header}>
-          {title && (
+        {title && (
+          <div className={styles.header}>
             <div data-test="alert-title" className={cn(styles.title, titleClassName)}>
               {title}
             </div>
-          )}
-          {!!closeToast && (
-            <button type="button" data-test="alert-close" className={styles.closeButton} onClick={closeToast} aria-label="Close icon">
-              <X size={16} aria-hidden />
-            </button>
-          )}
-        </div>
+            {closeButton}
+          </div>
+        )}
         <div data-test="alert-body" className={cn(styles.body, bodyClassName)}>
           {content && <div data-test="alert-content">{content}</div>}
           {actions?.length ? (
@@ -155,6 +158,7 @@ export const Alert: FC<AlertProps> = ({
           ) : null}
         </div>
       </div>
+      {!title && closeButton}
     </div>
   )
 }
