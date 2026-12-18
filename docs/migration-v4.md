@@ -83,6 +83,8 @@ For a footer that should disappear in the collapsed rail, set `hideFooterWhenCol
 
 Use `ResponsiveNavigationProvider` with a breakpoint and `useResponsiveNavigation()` to share viewport and mobile drawer state with the application header. Set `--side-navigation-panel-width` and `--side-navigation-backdrop-background` on `mobileDialogClassName` to customize the drawer.
 
+Adjacent static navigation sections have 12px of separation, while items within each section retain their 4px gap.
+
 Children of `SideNavigationExpandableSection` are indented automatically, including wrapped items and `AppSidebarItem` children. Use `nested` only for standalone items that need the same indentation. Child labels sit 12px inside their row highlight instead of 24px, while highlight positions, dimensions, and trailing badge positions remain unchanged. Favorite actions occupy the section-icon column without overlapping the indented row; collapsed row backgrounds center their icons.
 
 Expanded sidebars and mobile drawers grow to fit single-line labels and badges instead of wrapping navigation text, preserving at least 12px between labels and trailing badges. The desktop minimum remains 224px and the mobile minimum remains 256px, limited by the available container or viewport width. At that limit, labels truncate with an ellipsis rather than wrapping. The collapsed rail remains 64px. The optional `viewportPinned` desktop layout instead uses a 64px rail and 256px expanded width.
