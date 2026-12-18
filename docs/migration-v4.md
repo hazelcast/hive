@@ -104,7 +104,7 @@ The shared sidebar frame animates between measured pixel widths so both content-
 />
 ```
 
-Favorites remain application-owned and optional; no favorite state is added by default. Playground demonstrates persistent pin/unpin actions with pushpin icons and a flat Favorites section. Disable its `showFavorites` control to test the plain navigation. Omitting `trailingAction` preserves the existing item layout.
+Favorites remain application-owned and optional; no favorite state is added by default. Playground demonstrates persistent pin/unpin actions with pushpin icons and a flat Favorites section. Its pushpin artwork is right-aligned so the visible mark, not just its SVG box, aligns with the right edge of counts. Disable its `showFavorites` control to test the plain navigation. Omitting `trailingAction` preserves the existing item layout.
 
 Playground's `sections` object control edits section titles and destination labels, icons, badges, active/disabled/visible states, and allows items to be added or removed. Use its pencil toggle for JSON editing; changes apply when leaving the editor. Footer text, storage keys, class hooks and test attributes are editable controls rather than hard-coded values. React children and controlled-state callbacks are excluded from Controls; `sections` and the interactive state controls provide their editable example equivalents.
 

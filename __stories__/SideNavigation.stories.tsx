@@ -20,7 +20,8 @@ const Pin: FeatherIcon = ({ color = 'currentColor', size = 24, ...props }) => (
   <svg
     width={size}
     height={size}
-    viewBox="0 0 24 24"
+    viewBox="5 0 14 24"
+    preserveAspectRatio="xMaxYMid meet"
     fill="none"
     stroke={color}
     strokeWidth={2}
