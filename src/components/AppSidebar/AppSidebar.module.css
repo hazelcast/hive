@@ -131,7 +131,7 @@
   }
 
   &:hover {
-    background: var(--hive-color-brand-accent);
+    color: var(--hive-color-text-v4);
   }
 
   &:focus-visible {

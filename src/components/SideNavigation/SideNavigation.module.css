@@ -128,7 +128,8 @@
   }
 
   > .badge {
-    grid-column: 4;
+    grid-column: 3;
+    justify-self: end;
     margin-left: 0;
   }
 
@@ -139,7 +140,7 @@
 
 .rowWithTrailingAction {
   display: grid;
-  grid-template-columns: max-content minmax(max-content, 1fr) calc(var(--hive-grid) * 7) max-content;
+  grid-template-columns: max-content minmax(max-content, 1fr) max-content;
   column-gap: calc(var(--hive-grid) * 3);
   align-items: center;
 }
@@ -165,16 +166,12 @@
   }
 }
 
-.rowWithoutBadge > .trailingAction {
-  grid-column: 4;
-  margin-inline-end: calc(var(--hive-grid) * 1.5);
-}
-
 .trailingAction {
   position: relative;
   grid-column: 3;
   grid-row: 1;
-  justify-self: center;
+  justify-self: end;
+  margin-inline-end: calc(var(--hive-grid) * 1.5);
 
   > :is(button, a[href]) {
     animation: sideNavigationFadeIn 500ms ease-in forwards;
@@ -185,6 +182,24 @@
   .row:not(:hover, :focus-within) :is(.leadingAction, .trailingAction) {
     opacity: 0;
     pointer-events: none;
+  }
+
+  .rowWithTrailingAction:is(:hover, :focus-within) .badge {
+    opacity: 0;
+  }
+}
+
+@media (hover: none) {
+  .rowWithTrailingAction:not(.rowWithoutBadge) {
+    grid-template-columns: max-content minmax(max-content, 1fr) calc(var(--hive-grid) * 7) max-content;
+
+    .item.item.item.withTrailingAction > .badge {
+      grid-column: 4;
+    }
+
+    > .trailingAction {
+      margin-inline-end: 0;
+    }
   }
 }
 
@@ -247,9 +262,14 @@
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--hive-grid) * 2);
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+.badgeContent {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--hive-grid) * 2);
   animation: sideNavigationFadeIn 500ms ease-in forwards;
 }
 
@@ -315,7 +335,7 @@
   }
 
   .labelExpanded,
-  .badge,
+  .badgeContent,
   .trailingAction > :is(button, a[href]) {
     animation: none;
   }

@@ -298,7 +298,11 @@ export const SideNavigationItem = ({
     <>
       {ItemIcon && <ItemIcon className={styles.icon} aria-hidden="true" />}
       <span className={cn(styles.label, { [styles.labelExpanded]: isOpen && !!ItemIcon })}>{label}</span>
-      {badge != null && <span className={styles.badge}>{badge}</span>}
+      {badge != null && (
+        <span className={styles.badge}>
+          <span className={styles.badgeContent}>{badge}</span>
+        </span>
+      )}
     </>
   )
   const itemClassName = cn(
