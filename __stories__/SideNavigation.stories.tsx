@@ -1,53 +1,149 @@
 import React, { ComponentType, useState } from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
-import { userEvent, waitFor } from 'storybook/test'
-import { Activity, Database, Home, Layers, Menu, Monitor, Settings, Terminal, Trash2, Users } from 'react-feather'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
+import { Activity, Database, Home, Icon as FeatherIcon, Layers, Menu, Monitor, Settings, Terminal, Trash2, Users } from 'react-feather'
 
 import {
   SideNavigation,
   SideNavigationItem,
+  SideNavigationItemProps,
   SideNavigationLinkProps,
   SideNavigationProps,
   SideNavigationSection,
 } from '../src/components/SideNavigation'
 import { IconButton } from '../src/components/IconButton'
 import { ResponsiveNavigationProvider, useResponsiveNavigation } from '../src/components/ResponsiveNavigation'
+import { createPersistedState } from '../src/hooks'
 import styles from './SideNavigation.stories.module.css'
+
+const Pin: FeatherIcon = ({ color = 'currentColor', size = 24, ...props }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <path d="M8 3h8l-1 7 3 4v2H6v-2l3-4-1-7Z" />
+    <path d="M12 16v5" />
+  </svg>
+)
+
+const navigationIcons = {
+  home: Home,
+  layers: Layers,
+  users: Users,
+  monitor: Monitor,
+  activity: Activity,
+  database: Database,
+  terminal: Terminal,
+  settings: Settings,
+  trash: Trash2,
+}
+
+type NavigationDestination = Pick<SideNavigationItemProps, 'badge' | 'active' | 'color' | 'disabled' | 'visible'> & {
+  id: string
+  label: string
+  icon: keyof typeof navigationIcons
+}
+type NavigationSection = { label: string; items: NavigationDestination[] }
+
+const navigationSections: NavigationSection[] = [
+  {
+    label: 'Cluster',
+    items: [
+      { id: 'overview', label: 'Overview', icon: 'home', active: true },
+      { id: 'clusters', label: 'Clusters', icon: 'layers', badge: 3 },
+      { id: 'members', label: 'Members', icon: 'users', badge: 3 },
+      { id: 'clients', label: 'Clients', icon: 'monitor', badge: 12 },
+      { id: 'metrics', label: 'Metrics', icon: 'activity' },
+    ],
+  },
+  {
+    label: 'Storage',
+    items: [
+      { id: 'maps', label: 'Maps', icon: 'database', badge: 3 },
+      { id: 'queues', label: 'Queues', icon: 'layers' },
+      { id: 'flake-id-generators', label: 'Flake ID Generators', icon: 'activity', badge: 12 },
+    ],
+  },
+  {
+    label: 'Tools',
+    items: [
+      { id: 'sql', label: 'SQL', icon: 'terminal' },
+      { id: 'settings', label: 'Settings', icon: 'settings' },
+      { id: 'delete', label: 'Delete', icon: 'trash', color: 'danger' },
+    ],
+  },
+]
 
 const NavigationItems = ({
   onNavigate,
   linkAdapter,
+  favorites,
+  onFavoriteChange,
+  sections = navigationSections,
 }: {
   onNavigate?: () => void
   linkAdapter?: ComponentType<SideNavigationLinkProps>
-}) => (
-  <>
-    <SideNavigationSection label="Cluster">
-      <SideNavigationItem label="Overview" icon={Home} href="#overview" active as={linkAdapter} onClick={onNavigate} />
-      <SideNavigationItem label="Clusters" icon={Layers} href="#clusters" badge={3} onClick={onNavigate} />
-      <SideNavigationItem label="Members" icon={Users} href="#members" badge={3} onClick={onNavigate} />
-      <SideNavigationItem label="Clients" icon={Monitor} href="#clients" badge={12} onClick={onNavigate} />
-      <SideNavigationItem label="Metrics" icon={Activity} href="#metrics" onClick={onNavigate} />
-    </SideNavigationSection>
-    <SideNavigationSection label="Storage">
-      <SideNavigationItem label="Maps" icon={Database} href="#maps" badge={3} onClick={onNavigate} />
-      <SideNavigationItem label="Queues" icon={Layers} href="#queues" onClick={onNavigate} />
-      <SideNavigationItem label="Flake ID Generators" icon={Activity} href="#flake-id-generators" badge={12} onClick={onNavigate} />
-    </SideNavigationSection>
-    <SideNavigationSection label="Tools">
-      <SideNavigationItem label="SQL" icon={Terminal} href="#sql" onClick={onNavigate} />
-      <SideNavigationItem label="Settings" icon={Settings} href="#settings" onClick={onNavigate} />
-      <SideNavigationItem label="Delete" icon={Trash2} href="#delete" color="danger" onClick={onNavigate} />
-    </SideNavigationSection>
-  </>
-)
+  favorites?: string[]
+  onFavoriteChange?: (id: string) => void
+  sections?: NavigationSection[]
+}) => {
+  const favoriteItems = sections.flatMap(({ items }) => items).filter(({ id }) => favorites?.includes(id))
+  const renderItem = ({ id, icon, ...item }: NavigationDestination) => {
+    const Icon = navigationIcons[icon]
+    if (!Icon) throw new Error(`Unknown navigation icon "${icon}". Use one of: ${Object.keys(navigationIcons).join(', ')}`)
+    return (
+      <SideNavigationItem
+        key={id}
+        {...item}
+        icon={Icon}
+        href={`#${id}`}
+        as={id === 'overview' ? linkAdapter : undefined}
+        onClick={onNavigate}
+        trailingAction={
+          onFavoriteChange &&
+          !item.disabled && (
+            <IconButton
+              icon={Pin}
+              variant="ghost"
+              color="secondary"
+              ariaLabel={`${favorites?.includes(id) ? 'Unpin' : 'Pin'} ${item.label}`}
+              iconClassName={favorites?.includes(id) ? styles.favoritePin : undefined}
+              onClick={() => onFavoriteChange(id)}
+            />
+          )
+        }
+      />
+    )
+  }
+  return (
+    <>
+      {favoriteItems.length > 0 && <SideNavigationSection label="Favorites">{favoriteItems.map(renderItem)}</SideNavigationSection>}
+      {sections.map(({ label, items }) => (
+        <SideNavigationSection key={label} label={label}>
+          {items.map(renderItem)}
+        </SideNavigationSection>
+      ))}
+    </>
+  )
+}
 
-type PlaygroundArgs = SideNavigationProps
+type PlaygroundArgs = SideNavigationProps & { showFavorites?: boolean; sections?: NavigationSection[] }
 
 export default {
   title: 'Components/SideNavigation',
   component: SideNavigation,
-  parameters: { layout: 'centered', docs: { canvas: { sourceState: 'hidden' } } },
+  parameters: {
+    layout: 'centered',
+    docs: { canvas: { sourceState: 'hidden' } },
+    controls: { exclude: ['children', 'open', 'onOpenChange', 'mobileOpen', 'onMobileOpenChange'] },
+  },
   argTypes: {
     ariaLabel: {
       control: 'text',
@@ -64,19 +160,35 @@ export default {
     initialOpen: { control: 'boolean', description: 'Initial uncontrolled desktop expansion.', table: { category: 'State' } },
     initialMobileOpen: { control: 'boolean', description: 'Initial uncontrolled drawer state.', table: { category: 'State' } },
     showMobileTrigger: { control: 'boolean', table: { category: 'Layout' } },
-    mobileDialogClassName: { control: false, description: 'Class for positioning the drawer and backdrop.', table: { category: 'Layout' } },
+    showFavorites: {
+      control: 'boolean',
+      description: 'Optional application-owned favorites, with persistent pin/unpin controls.',
+      table: { category: 'Example' },
+    },
+    mobileDialogClassName: {
+      control: 'text',
+      description: 'Class for positioning the drawer and backdrop.',
+      table: { category: 'Layout' },
+    },
     hideFooterWhenCollapsed: { control: 'boolean', table: { category: 'Layout' } },
     open: { control: false, description: 'Controlled desktop expansion.', table: { category: 'State' } },
     onOpenChange: { control: false, table: { category: 'Events' } },
     mobileOpen: { control: false, description: 'Controlled mobile drawer state.', table: { category: 'State' } },
     onMobileOpenChange: { control: false, table: { category: 'Events' } },
     children: { control: false },
-    footer: { control: false },
+    footer: { control: 'text', description: 'Footer text. Clear it to remove the footer.', table: { category: 'Content' } },
     footerVariant: { control: 'inline-radio', options: ['default', 'subtle'], table: { category: 'Layout' } },
-    className: { control: false },
-    classNames: { control: false, description: 'Stable class hooks for styling navigation slots.', table: { category: 'Layout' } },
-    storageKey: { control: false },
-    'data-test': { control: false },
+    sections: {
+      control: 'object',
+      description:
+        'Edit section labels and add/remove items. Each item has id, label, icon, and optional badge, active, color, disabled, visible. Icons: home, layers, users, monitor, activity, database, terminal, settings, trash.',
+      table: { category: 'Content' },
+    },
+    className: { control: 'text', table: { category: 'Styling' } },
+    classNames: { control: 'object', description: 'Stable class hooks for styling navigation slots.', table: { category: 'Styling' } },
+    storageKey: { control: 'text', table: { category: 'State' } },
+    namespaceStorage: { control: 'boolean', table: { category: 'State' } },
+    'data-test': { control: 'text', table: { category: 'Accessibility' } },
   },
   args: {
     ariaLabel: 'Main navigation',
@@ -86,6 +198,15 @@ export default {
     showMobileTrigger: true,
     footerVariant: 'subtle',
     hideFooterWhenCollapsed: true,
+    showFavorites: true,
+    sections: navigationSections,
+    footer: 'Version 5.13.0-SNAPSHOT',
+    className: '',
+    classNames: {},
+    mobileDialogClassName: '',
+    storageKey: 'side-navigation-playground',
+    namespaceStorage: false,
+    'data-test': 'side-navigation-preview',
   },
 } satisfies Meta<PlaygroundArgs>
 
@@ -95,7 +216,7 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
   if (args.mobile) return
   const sidebar = canvasElement.querySelector('aside')
   if (!sidebar) throw new Error('Expected desktop navigation')
-  const getIcons = () => Array.from(sidebar.querySelectorAll('button > span svg, nav a > svg'))
+  const getIcons = () => Array.from(sidebar.querySelectorAll(':scope > button svg, nav a > svg'))
   const icons = getIcons()
   if (!icons.length) throw new Error('Expected navigation icons')
   const positions = icons.map((icon) => icon.getBoundingClientRect())
@@ -144,21 +265,29 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
   }
 }
 
-const PlaygroundExample = (args: PlaygroundArgs) => {
+const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs) => {
   const [open, setOpen] = useState(args.initialOpen ?? true)
   const [mobileOpen, setMobileOpen] = useState(args.initialMobileOpen ?? false)
+  const useFavoriteItems = createPersistedState<string[]>(`${args.storageKey ?? 'side-navigation-playground'}:favorites`)
+  const [favorites, setFavorites] = useFavoriteItems([])
+  const toggleFavorite = (id: string) =>
+    setFavorites((items) => (items.includes(id) ? items.filter((item) => item !== id) : [...items, id]))
   return (
     <div className={styles.frame}>
       <SideNavigation
         {...args}
-        footer="Version 5.13.0-SNAPSHOT"
         open={open}
         onOpenChange={setOpen}
         mobileOpen={args.mobile ? mobileOpen : undefined}
         onMobileOpenChange={args.mobile ? setMobileOpen : undefined}
-        storageKey="side-navigation-playground"
+        storageKey={args.storageKey ?? 'side-navigation-playground'}
       >
-        <NavigationItems onNavigate={() => setMobileOpen(false)} />
+        <NavigationItems
+          onNavigate={() => setMobileOpen(false)}
+          favorites={showFavorites ? favorites : undefined}
+          onFavoriteChange={showFavorites ? toggleFavorite : undefined}
+          sections={sections}
+        />
       </SideNavigation>
     </div>
   )
@@ -167,6 +296,25 @@ const PlaygroundExample = (args: PlaygroundArgs) => {
 export const Playground: Story = {
   render: (args) => <PlaygroundExample key={`${args.mobile}-${args.initialOpen}-${args.initialMobileOpen}`} {...args} />,
   play: verifyNavigationTransition,
+}
+
+export const OptionalFavorites: Story = {
+  args: { storageKey: 'side-navigation-favorites-example', showFavorites: true },
+  render: (args) => <PlaygroundExample {...args} />,
+  play: async ({ canvasElement, args }) => {
+    if (args.mobile || args.showFavorites === false) return
+    const canvas = within(canvasElement)
+    const expand = canvas.queryByRole('button', { name: 'Expand sidebar' })
+    if (expand) await userEvent.click(expand)
+    const cluster = within(canvas.getByRole('region', { name: 'Cluster' }))
+    const remove = cluster.queryByRole('button', { name: 'Unpin Overview' })
+    if (remove) await userEvent.click(remove)
+    await userEvent.click(cluster.getByRole('button', { name: 'Pin Overview' }))
+    const favorites = within(await canvas.findByRole('region', { name: 'Favorites' }))
+    await expect(favorites.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '#overview')
+    await userEvent.click(favorites.getByRole('button', { name: 'Unpin Overview' }))
+    await expect(cluster.getByRole('button', { name: 'Pin Overview' })).toBeInTheDocument()
+  },
 }
 
 export const UnifiedComposition: Story = {

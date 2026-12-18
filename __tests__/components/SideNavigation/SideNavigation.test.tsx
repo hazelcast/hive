@@ -170,6 +170,55 @@ describe('SideNavigation', () => {
     expect(screen.getByTestId('sidebar-menu-item-title')).not.toHaveClass(styles.indented)
   })
 
+  it('supports an optional trailing favorite action without indenting or activating the destination', async () => {
+    const user = userEvent.setup()
+    const onNavigate = jest.fn()
+    const FavoriteItem = () => {
+      const [favorite, setFavorite] = useState(false)
+      return (
+        <SideNavigationItem
+          label="Members"
+          href="#members"
+          icon={Home}
+          badge={3}
+          onClick={onNavigate}
+          trailingAction={
+            <button aria-pressed={favorite} onClick={() => setFavorite(!favorite)}>
+              Favorite Members
+            </button>
+          }
+        />
+      )
+    }
+    const { rerender } = render(
+      <SideNavigation ariaLabel="Main navigation" open>
+        <FavoriteItem />
+      </SideNavigation>,
+    )
+    const link = screen.getByRole('link', { name: 'Members 3' })
+    const favorite = screen.getByRole('button', { name: 'Favorite Members' })
+    expect(link).not.toContainElement(favorite)
+    expect(link).not.toHaveClass(styles.indented)
+    link.focus()
+    await user.tab()
+    expect(favorite).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(favorite).toHaveAttribute('aria-pressed', 'true')
+    expect(onNavigate).not.toHaveBeenCalled()
+    await user.click(favorite)
+    expect(favorite).toHaveAttribute('aria-pressed', 'false')
+    await user.click(link)
+    expect(onNavigate).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <SideNavigation ariaLabel="Main navigation" open={false}>
+        <FavoriteItem />
+      </SideNavigation>,
+    )
+    expect(screen.queryByRole('button', { name: 'Favorite Members' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Members/ })).not.toHaveClass(styles.indented)
+  })
+
   it('exposes stable class hooks for the mobile drawer internals', async () => {
     render(
       <SideNavigation

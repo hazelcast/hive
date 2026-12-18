@@ -93,6 +93,21 @@ Section and item icons keep the same horizontal position throughout the rail tra
 
 The shared sidebar frame animates between measured pixel widths so both content-sized and viewport-pinned navigation expand and collapse smoothly. Interrupted toggles start from the current animated width, and reduced-motion preferences disable the width animation.
 
+`SideNavigationItem` also accepts an optional `trailingAction` for an independent action such as a favorites pin. The action remains outside the destination link, is available to keyboard and touch users while expanded, and is hidden in the collapsed rail. Unlike `leadingAction`, it does not indent or move the destination icon. Space is reserved after the label and badge so the action cannot overlap them.
+
+```tsx
+<SideNavigationItem
+  label="Members"
+  icon={Users}
+  href="/members"
+  trailingAction={<button onClick={() => toggleFavorite('members')}>Pin Members</button>}
+/>
+```
+
+Favorites remain application-owned and optional; no favorite state is added by default. Playground demonstrates persistent pin/unpin actions with pushpin icons and a flat Favorites section. Disable its `showFavorites` control to test the plain navigation. Omitting `trailingAction` preserves the existing item layout.
+
+Playground's `sections` object control edits section titles and destination labels, icons, badges, active/disabled/visible states, and allows items to be added or removed. Footer text, storage keys, class hooks and test attributes are editable controls rather than hard-coded values. React children and controlled-state callbacks are excluded from Controls; `sections` and the interactive state controls provide their editable example equivalents.
+
 `AppSidebarItem` buttons, including section toggles, use a native `title` only while the sidebar is collapsed. The title uses `aria-label` when supplied, otherwise the item title. This replaces the outer Radix tooltip, avoiding controlled/uncontrolled warnings when collapsing or expanding. Buttons keep their item or custom accessible label; disabled-reason tooltips are unaffected.
 
 Status icons must use semantic foreground tokens, not raw palette colors or inherited menu text. For example:

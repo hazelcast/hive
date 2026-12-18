@@ -1,3 +1,7 @@
+.favoritePin {
+  fill: currentColor;
+}
+
 .frame {
   box-sizing: border-box;
   display: flex;

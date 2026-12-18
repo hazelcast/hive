@@ -113,9 +113,13 @@
   position: relative;
 }
 
-.leadingAction {
+.item.item.item.withTrailingAction {
+  padding-inline-end: calc(var(--hive-grid) * 11);
+}
+
+.leadingAction,
+.trailingAction {
   position: absolute;
-  inset-inline-start: calc(var(--hive-grid) * 1.5);
   inset-block-start: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -128,6 +132,14 @@
     background: transparent;
     border-color: transparent;
   }
+}
+
+.leadingAction {
+  inset-inline-start: calc(var(--hive-grid) * 1.5);
+}
+
+.trailingAction {
+  inset-inline-end: calc(var(--hive-grid) * 1.5);
 }
 
 @media (hover: hover) {

@@ -231,6 +231,7 @@ export interface SideNavigationItemProps {
   badge?: ReactNode
   nested?: boolean
   leadingAction?: ReactNode
+  trailingAction?: ReactNode
   active?: boolean
   color?: 'default' | 'danger'
   disabled?: boolean
@@ -269,6 +270,7 @@ export const SideNavigationItem = ({
   badge,
   nested,
   leadingAction,
+  trailingAction,
   active,
   color = 'default',
   disabled,
@@ -288,6 +290,7 @@ export const SideNavigationItem = ({
   const section = useContext(appSidebarSectionContext)
   if (!visible) return null
   const showLeadingAction = isOpen && Boolean(leadingAction)
+  const showTrailingAction = isOpen && Boolean(trailingAction)
   const textLabel = ariaLabel ?? (typeof label === 'string' ? label : undefined)
   const content = (
     <>
@@ -305,14 +308,16 @@ export const SideNavigationItem = ({
       [styles.collapsed]: !isOpen,
       [styles.hasIcon]: !!ItemIcon,
       [styles.indented]: isOpen && (nested || !!section || showLeadingAction),
+      [styles.withTrailingAction]: showTrailingAction,
     },
     className,
   )
   const renderRow = (item: ReactNode) =>
-    showLeadingAction ? (
+    showLeadingAction || showTrailingAction ? (
       <div className={styles.row}>
         {item}
-        <div className={styles.leadingAction}>{leadingAction}</div>
+        {showLeadingAction && <div className={styles.leadingAction}>{leadingAction}</div>}
+        {showTrailingAction && <div className={styles.trailingAction}>{trailingAction}</div>}
       </div>
     ) : (
       item
