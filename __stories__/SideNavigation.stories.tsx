@@ -181,7 +181,7 @@ export default {
     sections: {
       control: 'object',
       description:
-        'Edit section labels and add/remove items. Each item has id, label, icon, and optional badge, active, color, disabled, visible. Icons: home, layers, users, monitor, activity, database, terminal, settings, trash.',
+        'Edit section labels and add/remove items. JSON edits apply when leaving the editor. Each item has id, label, icon, and optional badge, active, color, disabled, visible. Icons: home, layers, users, monitor, activity, database, terminal, settings, trash.',
       table: { category: 'Content' },
     },
     className: { control: 'text', table: { category: 'Styling' } },
@@ -222,6 +222,20 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
   const positions = icons.map((icon) => icon.getBoundingClientRect())
   const view = canvasElement.ownerDocument.defaultView
   if (!view) throw new Error('Expected a browser window')
+  const verifyLabelsFit = () => {
+    if (sidebar.querySelector('button')?.getAttribute('aria-label') !== 'Collapse sidebar') return
+    for (const label of sidebar.querySelectorAll('nav a > span:first-of-type')) {
+      if (label.scrollWidth > label.clientWidth + 1 || view.getComputedStyle(label).whiteSpace !== 'nowrap') {
+        throw new Error('Expanded navigation labels must fit without truncating or wrapping')
+      }
+    }
+    for (const content of sidebar.querySelectorAll('nav a > span, nav button')) {
+      if (content.getBoundingClientRect().right > sidebar.getBoundingClientRect().right + 0.5) {
+        throw new Error('Navigation labels and trailing controls must fit inside the sidebar')
+      }
+    }
+  }
+  verifyLabelsFit()
 
   for (let cycle = 0; cycle < 2; cycle++) {
     const toggle = sidebar.querySelector('button')
@@ -262,6 +276,7 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
     if (!view.matchMedia('(prefers-reduced-motion: reduce)').matches && widths.size < 5) {
       throw new Error('Expected intermediate navigation widths, not a snapped transition')
     }
+    verifyLabelsFit()
   }
 }
 
@@ -295,7 +310,17 @@ const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs)
 
 export const Playground: Story = {
   render: (args) => <PlaygroundExample key={`${args.mobile}-${args.initialOpen}-${args.initialMobileOpen}`} {...args} />,
+}
+
+export const TransitionRegression: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: Playground.render,
   play: verifyNavigationTransition,
+}
+
+export const PinnedFavoritesRegression: Story = {
+  ...TransitionRegression,
+  args: { viewportPinned: true, initialOpen: true, storageKey: 'side-navigation-pinned-favorites-regression', showFavorites: true },
 }
 
 export const OptionalFavorites: Story = {

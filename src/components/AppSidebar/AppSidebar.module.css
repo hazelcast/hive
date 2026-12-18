@@ -74,8 +74,8 @@
 
 .root.viewportPinned {
   --sidebar-expanded-width: calc(var(--hive-grid) * 64);
-  width: var(--sidebar-expanded-width);
-  min-width: 0;
+  width: max-content;
+  min-width: min(var(--sidebar-expanded-width), 100%);
   .wrapper {
     flex: 1;
     height: auto;
@@ -83,6 +83,7 @@
   }
   &.collapsed {
     width: calc(var(--hive-grid) * 16);
+    min-width: 0;
   }
 }
 

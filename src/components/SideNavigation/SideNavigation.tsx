@@ -314,7 +314,7 @@ export const SideNavigationItem = ({
   )
   const renderRow = (item: ReactNode) =>
     showLeadingAction || showTrailingAction ? (
-      <div className={cn(styles.row, { [styles.rowWithTrailingAction]: showTrailingAction })}>
+      <div className={cn(styles.row, { [styles.rowWithTrailingAction]: showTrailingAction, [styles.rowWithoutBadge]: badge == null })}>
         {item}
         {showLeadingAction && <div className={styles.leadingAction}>{leadingAction}</div>}
         {showTrailingAction && <div className={styles.trailingAction}>{trailingAction}</div>}

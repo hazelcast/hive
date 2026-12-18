@@ -139,7 +139,7 @@
 
 .rowWithTrailingAction {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) calc(var(--hive-grid) * 7) max-content;
+  grid-template-columns: max-content minmax(max-content, 1fr) calc(var(--hive-grid) * 7) max-content;
   column-gap: calc(var(--hive-grid) * 3);
   align-items: center;
 }
@@ -163,6 +163,11 @@
     background: transparent;
     border-color: transparent;
   }
+}
+
+.rowWithoutBadge > .trailingAction {
+  grid-column: 4;
+  margin-inline-end: calc(var(--hive-grid) * 1.5);
 }
 
 .trailingAction {
@@ -233,6 +238,8 @@
 }
 
 .labelExpanded {
+  min-width: max-content;
+  text-overflow: clip;
   animation: sideNavigationFadeIn 500ms ease-in forwards;
 }
 
