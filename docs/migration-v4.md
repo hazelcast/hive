@@ -33,7 +33,7 @@ grep -r "@hazelcast/ui/old" src --include="*.tsx" --include="*.ts"
 | Updated  | `IconButton`                                                | HIVE 4.0 rebrand; `kind` → `variant`; `size` is `sm`/`md`/`lg`; `padding` removed; SCSS → CSS                                                                                                                                   | ✅              |
 | New      | `ButtonGroup`                                               | Group of joined `Button`s sharing border-radius and shadow                                                                                                                                                                      | n/a             |
 | New      | `SideNavigation`                                            | Composable desktop navigation and mobile drawer; one shared sidebar implementation with `AppSidebar` items and sections                                                                                                         | n/a             |
-| New      | `TopNavigation`                                             | Composable v4 header; existing `AppHeader` remains unchanged                                                                                                                                                                    | n/a             |
+| Removed  | `TopNavigation`                                             | Removed along with its type export; migrate header content and controls to an application-owned layout                                                                                                                          | ❌              |
 | Updated  | `Toggle`                                                    | HIVE 4.0 pill switch; SCSS → CSS; no ON/OFF label                                                                                                                                                                               | ✅              |
 | Updated  | `TextField`                                                 | HIVE 4.0 rebrand; 36px height; 8px radius; `--hive-*` tokens; SCSS → CSS                                                                                                                                                        | ✅              |
 | Updated  | `TextArea`                                                  | HIVE 4.0 rebrand; 8px radius; white surface; neutral border, purple focus ring, error border; `--hive-*` tokens; SCSS → CSS                                                                                                     | ✅              |
@@ -97,38 +97,11 @@ Status icons must use semantic foreground tokens, not raw palette colors or inhe
 
 Use `--hive-color-error-text-v4`, `--hive-color-success-text-v4`, and `--hive-color-info-text-v4` for error, success, and information respectively. These tokens adapt to light and dark schemes. Give meaningful icons an accessible label (or hide them when adjacent text already conveys the same status); color alone must not convey status. The **Theme and Status Coverage** story shows all four states and both collapsed and expanded navigation in both schemes.
 
-### `TopNavigation` (optional migration from `AppHeader`)
+### `TopNavigation` removal
 
-`AppHeader` and its deep import remain unchanged. `TopNavigation` is a separate, opt-in layout exported from `@hazelcast/ui`. It does not implement cluster selection, navigation, authentication, account menus or product routes; supply existing consumer components in its slots.
+`TopNavigation` and `TopNavigationProps` have been removed from `@hazelcast/ui`; there is no `/old` fallback. Move any branding, navigation, actions, responsive layout and menu behavior previously passed to its props into an application-owned header or page layout. `AppHeader` remains unchanged.
 
-```tsx
-import { TopNavigation } from '@hazelcast/ui'
-
-;<TopNavigation
-  layout="grouped"
-  logo={
-    <HomeLink>
-      <FullLogo />
-    </HomeLink>
-  }
-  mobileLogo={
-    <HomeLink>
-      <CompactLogo />
-    </HomeLink>
-  }
-  name="Cloud"
-  mobile={isMobile}
-  mobileMenu={{ label: menuOpen ? 'Close menu' : 'Open menu', expanded: menuOpen, controls: 'sidebar', onClick: toggleMenu }}
-  navigation={<ClusterSelector />}
-  actions={<AccountActions />}
-/>
-```
-
-`logo` is required; `mobileLogo`, `name`, `navigation`, `children`, `actions`, `mobile`, `mobileMenu`, `className`, `navigationClassName`, `actionsClassName`, and `data-test` are optional. `children` follows `navigation` in the leading group. The optional menu trigger is controlled by the consumer and appears only in mobile mode. Its `label` and `onClick` are required; `expanded` and `controls` describe the consumer-owned sidebar. A separate mobile logo is optional: without one the supplied logo remains visible in both layouts.
-
-`layout` defaults to `spaced`; `grouped` uses a tighter brand group and additional desktop navigation spacing. `mobile` defaults to `false`; applications choose their own breakpoint and update the prop when their layout changes. Product controls must supply their own responsive sizing and accessible interactions. At narrow widths, a header with many fixed-size actions can leave little room for the navigation slot; consumers should provide an appropriate compact or overflow treatment. Menus and their focus management remain the application's responsibility.
-
-For existing MC integrations, move the linked branded image to `logo`/`mobileLogo`, the product and instance names to `name`, the cluster selector to `navigation`, the cluster-connections link to `children`, and documentation/support/account controls to `actions`. Preserve the existing permission checks, cluster navigation and menu logic in the consumer. Cloud can supply its linked logos, cluster dropdown or Home link, mobile sidebar handler and account/actions in the same slots. These are integration instructions, not changes to either application.
+For a mobile `SideNavigation` drawer, keep a mounted, accessible trigger in the application layout, give the sidebar a stable `id`, and connect the trigger with `aria-controls` and `aria-expanded`. Control the drawer with `mobileOpen` and `onMobileOpenChange`; preserve routing, permissions and focus behavior in the application. Review and update Management Center and Cloud integrations when adopting this change.
 
 <!-- Template:
 ### `<ComponentName>`
