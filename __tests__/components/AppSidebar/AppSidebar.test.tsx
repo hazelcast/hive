@@ -88,7 +88,7 @@ describe('SideNavigation sidebar frame', () => {
     expect(screen.getByRole('button', { name: 'Delete' })).toHaveClass('danger')
   })
 
-  it.each([true, false])('reserves hidden footer space in desktop navigation (pinned: %s)', (viewportPinned) => {
+  it.each([true, false])('keeps hidden desktop footer content mounted but inaccessible (pinned: %s)', (viewportPinned) => {
     const { rerender } = render(<SideNavigation ariaLabel="Main" viewportPinned={viewportPinned} open={false} footer="Footer" />)
     expect(screen.getByText('Footer')).toBeInTheDocument()
     rerender(<SideNavigation ariaLabel="Main" viewportPinned={viewportPinned} open={false} footer="Footer" hideFooterWhenCollapsed />)

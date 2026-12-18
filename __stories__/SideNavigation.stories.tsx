@@ -229,11 +229,24 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
   const positions = icons.map((icon) => icon.getBoundingClientRect())
   const view = canvasElement.ownerDocument.defaultView
   if (!view) throw new Error('Expected a browser window')
-  let footerHeight = sidebar.querySelector('footer')?.getBoundingClientRect().height
+  let footerHeight = sidebar.querySelector('footer')?.scrollHeight
   const scrollId = sidebar.querySelector('button[aria-label^="Scroll navigation"]')?.getAttribute('aria-controls')
   const scroller = scrollId ? canvasElement.ownerDocument.getElementById(scrollId) : null
-  const viewportHeight = scroller?.clientHeight
+  const initialScrollTop = scroller?.scrollTop ?? 0
+  const viewportSpace = scroller
+    ? scroller.getBoundingClientRect().height + (sidebar.querySelector('footer')?.getBoundingClientRect().height ?? 0)
+    : undefined
+  const getLayoutAnimations = () => [...sidebar.getAnimations(), ...(sidebar.querySelector('footer')?.getAnimations() ?? [])]
   const verifyNavigationFits = () => {
+    if (sidebar.querySelector('button')?.getAttribute('aria-label') === 'Expand sidebar' && args.hideFooterWhenCollapsed) {
+      if ((sidebar.querySelector('footer')?.getBoundingClientRect().height ?? 0) > 0.5) {
+        throw new Error('Hidden footer must not reserve vertical space')
+      }
+      const arrow = sidebar.querySelector('button[aria-label^="Scroll navigation"]')
+      if (scroller && arrow && Math.abs(scroller.getBoundingClientRect().bottom - arrow.getBoundingClientRect().top) > 0.5) {
+        throw new Error('Collapsed navigation must extend down to the scroll arrow without a gap')
+      }
+    }
     for (const item of sidebar.querySelectorAll('nav a')) {
       const bounds = item.getBoundingClientRect()
       const row = item.parentElement?.getBoundingClientRect()
@@ -267,20 +280,28 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
     let frame: number
     const sample = () => {
       widths.add(Math.round(sidebar.getBoundingClientRect().width))
-      const currentFooterHeight = sidebar.querySelector('footer')?.getBoundingClientRect().height
+      const footer = sidebar.querySelector('footer')
+      const currentFooterHeight = footer?.scrollHeight
       if (currentFooterHeight !== undefined) {
         footerHeight ??= currentFooterHeight
         layoutMovement = Math.max(layoutMovement, Math.abs(currentFooterHeight - footerHeight))
       }
-      if (scroller && viewportHeight !== undefined) {
-        layoutMovement = Math.max(layoutMovement, Math.abs(scroller.clientHeight - viewportHeight))
+      if (scroller && viewportSpace !== undefined) {
+        const currentSpace = scroller.getBoundingClientRect().height + (footer?.getBoundingClientRect().height ?? 0)
+        layoutMovement = Math.max(layoutMovement, Math.abs(currentSpace - viewportSpace))
       }
       const currentIcons = getIcons()
       iconsChanged ||= currentIcons.length !== positions.length
       for (const [index, icon] of currentIcons.entries()) {
         const current = icon.getBoundingClientRect()
         const initial = positions[index]
-        if (initial) movement = Math.max(movement, Math.abs(current.x - initial.x), Math.abs(current.y - initial.y))
+        if (initial) {
+          movement = Math.max(
+            movement,
+            Math.abs(current.x - initial.x),
+            Math.abs(current.y + (scroller?.scrollTop ?? 0) - initial.y - initialScrollTop),
+          )
+        }
       }
       frame = view.requestAnimationFrame(sample)
     }
@@ -292,12 +313,12 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
           throw new Error('Expected the navigation to toggle')
         }
       })
-      await Promise.all(sidebar.getAnimations().map((animation) => animation.finished))
+      await Promise.all(getLayoutAnimations().map((animation) => animation.finished))
     } finally {
       view.cancelAnimationFrame(frame)
     }
     if (iconsChanged || movement > 0.5) throw new Error('Navigation icons moved during the sidebar transition')
-    if (layoutMovement > 0.5) throw new Error('Footer and scroll viewport heights must remain stable during the sidebar transition')
+    if (layoutMovement > 0.5) throw new Error('Footer content must not reflow or leave unused space during the sidebar transition')
     if (Math.abs(sidebar.getBoundingClientRect().width - initialWidth) < 1) {
       throw new Error('Expected the navigation width to change')
     }
@@ -315,7 +336,7 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
     const toggle = sidebar.querySelector('button')
     if (!toggle) throw new Error('Expected a navigation toggle')
     const pauseAt = async (progress: number) => {
-      const animations = sidebar.getAnimations()
+      const animations = getLayoutAnimations()
       for (const animation of animations) animation.pause()
       await Promise.all(animations.map((animation) => animation.ready))
       for (const animation of animations) {
@@ -396,7 +417,15 @@ export const OverflowRegression: Story = {
     await userEvent.click(button)
     await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation up'))
     await verifyNavigationTransition(context)
+    if (scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1) {
+      await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation down'))
+      await userEvent.click(button)
+      await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation up'))
+    }
     expect(scroller.scrollTop + scroller.clientHeight).toBeGreaterThanOrEqual(scroller.scrollHeight - 1)
+    expect(canvas.getByRole('link', { name: 'Delete' }).getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      scroller.getBoundingClientRect().bottom + 0.5,
+    )
     await userEvent.click(button)
     await waitFor(() => expect(scroller.scrollTop).toBeLessThanOrEqual(1))
     expect(button).toHaveAccessibleName('Scroll navigation down')

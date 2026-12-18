@@ -25,7 +25,7 @@ export interface AppSidebarProps extends DataTestProp {
 type AppSidebarInternalProps = AppSidebarProps & {
   namespaceStorage?: boolean
   viewportPinned?: boolean
-  reserveCollapsedFooter?: boolean
+  stableFooter?: boolean
   showScrollIndicator?: boolean
 }
 
@@ -48,7 +48,7 @@ const AppSidebarContent = ({
   footerVariant = 'default',
   hideFooterWhenCollapsed = false,
   viewportPinned = false,
-  reserveCollapsedFooter = false,
+  stableFooter = false,
   showScrollIndicator = false,
   'data-test': dataTest,
 }: AppSidebarInternalProps) => {
@@ -65,8 +65,8 @@ const AppSidebarContent = ({
 
   const currentOpen = controlledOpen ?? isOpen
   const isCollapsed = !currentOpen
-  const reserveFooterSpace = reserveCollapsedFooter && hideFooterWhenCollapsed
-  const hiddenFooter = Boolean(footer) && reserveFooterSpace && isCollapsed
+  const keepHiddenFooter = stableFooter && hideFooterWhenCollapsed
+  const hiddenFooter = Boolean(footer) && keepHiddenFooter && isCollapsed
   const scrollRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const scrollEndRef = useRef<HTMLSpanElement>(null)
@@ -148,18 +148,18 @@ const AppSidebarContent = ({
       </div>
     </div>
   )
-  const sidebarFooter = footer && (!hideFooterWhenCollapsed || !isCollapsed || reserveFooterSpace) && (
+  const sidebarFooter = footer && (!hideFooterWhenCollapsed || !isCollapsed || keepHiddenFooter) && (
     <footer
       key="footer"
       className={cn(styles.footer, {
         [styles.subtleFooter]: footerVariant === 'subtle',
-        [styles.reservedFooter]: reserveCollapsedFooter,
+        [styles.stableFooter]: stableFooter,
         [styles.hiddenFooter]: hiddenFooter,
       })}
       aria-hidden={hiddenFooter || undefined}
       inert={hiddenFooter || undefined}
     >
-      {reserveCollapsedFooter ? <div className={styles.footerContent}>{footer}</div> : footer}
+      {stableFooter ? <div className={styles.footerContent}>{footer}</div> : footer}
     </footer>
   )
 
