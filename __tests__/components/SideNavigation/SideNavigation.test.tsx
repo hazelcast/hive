@@ -33,9 +33,39 @@ describe('SideNavigation', () => {
     { open: false, reducedMotion: true },
   ])('indicates and scrolls overflowing items (open: $open, reduced motion: $reducedMotion)', async ({ open, reducedMotion }) => {
     const resizeCallbacks: (() => void)[] = []
+    const intersectionCallbacks: ((visible: boolean) => void)[] = []
     const resizeObserver = jest.spyOn(window, 'ResizeObserver').mockImplementation((callback) => {
       const observer: ResizeObserver = { observe: jest.fn(), unobserve: jest.fn(), disconnect: jest.fn() }
       resizeCallbacks.push(() => callback([], observer))
+      return observer
+    })
+    const intersectionObserver = jest.spyOn(window, 'IntersectionObserver').mockImplementation((callback, options) => {
+      const observer: IntersectionObserver = {
+        root: options?.root ?? null,
+        rootMargin: '0px',
+        thresholds: [1],
+        observe: jest.fn((target: Element) => {
+          intersectionCallbacks.push((visible) =>
+            callback(
+              [
+                {
+                  target,
+                  isIntersecting: visible,
+                  intersectionRatio: visible ? 1 : 0,
+                  boundingClientRect: target.getBoundingClientRect(),
+                  intersectionRect: target.getBoundingClientRect(),
+                  rootBounds: null,
+                  time: 0,
+                },
+              ],
+              observer,
+            ),
+          )
+        }),
+        unobserve: jest.fn(),
+        disconnect: jest.fn(),
+        takeRecords: () => [],
+      }
       return observer
     })
     const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia')
@@ -52,32 +82,32 @@ describe('SideNavigation', () => {
       expect(screen.queryByRole('button', { name: 'Scroll navigation down' })).not.toBeInTheDocument()
       const content = screen.getByRole('navigation').parentElement!
       const scroller = content.parentElement!
-      const region = scroller.parentElement!
       let contentHeight = 500
-      let regionHeight = 228
+      let viewportHeight = 200
       const scrollTo = jest.fn()
       Object.defineProperty(content, 'scrollHeight', { configurable: true, get: () => contentHeight })
-      Object.defineProperty(region, 'clientHeight', { configurable: true, get: () => regionHeight })
       Object.defineProperties(scroller, {
-        clientHeight: { configurable: true, value: 200 },
+        clientHeight: { configurable: true, get: () => viewportHeight },
         scrollHeight: { configurable: true, get: () => contentHeight },
         scrollTo: { configurable: true, value: scrollTo },
       })
       const resize = () => act(() => resizeCallbacks.forEach((callback) => callback()))
+      const intersect = (visible: boolean) => act(() => intersectionCallbacks.forEach((callback) => callback(visible)))
       resize()
+      intersect(false)
       const cue = screen.getByRole('button', { name: 'Scroll navigation down' })
       expect(cue).toHaveAttribute('aria-controls', scroller.id)
       await userEvent.click(cue)
       expect(scrollTo).toHaveBeenLastCalledWith({ top: 500, behavior: reducedMotion ? 'auto' : 'smooth' })
 
-      fireEvent.scroll(scroller, { target: { scrollTop: 300 } })
+      intersect(true)
       expect(cue).toHaveAccessibleName('Scroll navigation up')
       await userEvent.click(cue)
       expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })
-      fireEvent.scroll(scroller, { target: { scrollTop: 100 } })
+      intersect(false)
       expect(cue).toHaveAccessibleName('Scroll navigation down')
 
-      regionHeight = 600
+      viewportHeight = 600
       resize()
       expect(screen.queryByRole('button', { name: 'Scroll navigation down' })).not.toBeInTheDocument()
       contentHeight = 900
@@ -89,9 +119,23 @@ describe('SideNavigation', () => {
     } finally {
       result.unmount()
       resizeObserver.mockRestore()
+      intersectionObserver.mockRestore()
       if (originalMatchMedia) Object.defineProperty(window, 'matchMedia', originalMatchMedia)
       else Reflect.deleteProperty(window, 'matchMedia')
     }
+  })
+
+  it('can disable the overflow control', () => {
+    const observer = jest.spyOn(window, 'IntersectionObserver')
+    render(
+      <SideNavigation ariaLabel="Main navigation" showScrollIndicator={false}>
+        <SideNavigationItem label="Overview" icon={Home} href="/" />
+      </SideNavigation>,
+    )
+    expect(screen.getByRole('link', { name: 'Overview' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: /Scroll navigation/ })).not.toBeInTheDocument()
+    expect(observer).not.toHaveBeenCalled()
+    observer.mockRestore()
   })
 
   it('pins desktop navigation to the viewport and keeps the existing parent-sized default', () => {

@@ -17,18 +17,20 @@ const defaultValue: ResponsiveNavigationValue = { isMobile: false, mobileOpen: f
 const ResponsiveNavigationContext = createContext<ResponsiveNavigationValue>(defaultValue)
 
 const useIsBelowBreakpoint = (breakpoint: number) => {
-  const query = `(max-width: ${breakpoint - 1}px)`
+  const media = useMemo(
+    () => (typeof window === 'undefined' ? undefined : window.matchMedia?.(`(max-width: ${breakpoint - 1}px)`)),
+    [breakpoint],
+  )
   const subscribe = useCallback(
     (onChange: () => void) => {
-      const media = window.matchMedia?.(query)
       media?.addEventListener('change', onChange)
       return () => media?.removeEventListener('change', onChange)
     },
-    [query],
+    [media],
   )
   return useSyncExternalStore(
     subscribe,
-    () => window.matchMedia?.(query).matches ?? false,
+    () => media?.matches ?? false,
     () => false,
   )
 }

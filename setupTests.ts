@@ -84,6 +84,16 @@ window.ResizeObserver = class MockResizeObserver {
   disconnect = jest.fn()
 }
 
+window.IntersectionObserver = class MockIntersectionObserver {
+  root = null
+  rootMargin = '0px'
+  thresholds = [1]
+  observe = jest.fn()
+  unobserve = jest.fn()
+  disconnect = jest.fn()
+  takeRecords = jest.fn(() => [])
+}
+
 export const queryByLabel = queryHelpers.queryByAttribute.bind(null, 'aria-label') as (
   element: HTMLElement | Document,
   label: string,

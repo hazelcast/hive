@@ -6,6 +6,10 @@
   --hive-color-brand-text: var(--hive-color-text-v4);
 
   width: max-content;
+  interpolate-size: allow-keywords;
+  transition:
+    width var(--hive-duration-navigation) ease-in-out,
+    min-width var(--hive-duration-navigation) ease-in-out;
   min-width: min(calc(var(--hive-grid) * 56), 100%);
   max-width: 100%;
   height: 100%;
@@ -98,6 +102,10 @@
   min-height: 0;
   width: 100%;
 
+  .content {
+    position: relative;
+  }
+
   .wrapper {
     flex: 1;
     min-height: 0;
@@ -108,6 +116,21 @@
       display: none;
     }
   }
+}
+
+.scrollEnd {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.scrollIcon {
+  width: var(--hive-icon-size-small);
+  height: var(--hive-icon-size-small);
+  stroke-width: var(--hive-icon-stroke-width);
 }
 
 .scrollIndicator {
@@ -128,12 +151,6 @@
   background: transparent;
   color: var(--hive-color-text-secondary-v4);
   cursor: pointer;
-
-  svg {
-    width: var(--hive-icon-size-small);
-    height: var(--hive-icon-size-small);
-    stroke-width: var(--hive-icon-stroke-width);
-  }
 
   &:hover {
     color: var(--hive-color-text-v4);
@@ -181,4 +198,10 @@
 
 .hiddenFooter + .scrollIndicator {
   margin-block-start: calc(var(--hive-grid) * -7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
 }

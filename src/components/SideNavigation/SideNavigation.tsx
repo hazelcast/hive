@@ -3,7 +3,6 @@ import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react'
 import cn from 'classnames'
 import { ChevronDown, ChevronUp, Icon as FeatherIcon, Menu, X } from 'react-feather'
 
-import sidebarStyles from '../AppSidebar/AppSidebar.module.css'
 import { AppSidebarProps, AppSidebarWithStorageNamespace } from '../AppSidebar/AppSidebar'
 import { appSidebarContext } from '../AppSidebar/appSidebarContext'
 import { appSidebarSectionContext } from '../AppSidebar/AppSidebarSection/appSidebarSectionContext'
@@ -28,6 +27,7 @@ export interface SideNavigationProps extends Omit<AppSidebarProps, 'hideToggle'>
   initialMobileOpen?: boolean
   onMobileOpenChange?: (open: boolean) => void
   showMobileTrigger?: boolean
+  showScrollIndicator?: boolean
   mobileDialogClassName?: string
   namespaceStorage?: boolean
 }
@@ -43,6 +43,7 @@ export const SideNavigation = ({
   initialMobileOpen = false,
   onMobileOpenChange,
   showMobileTrigger = true,
+  showScrollIndicator = true,
   mobileDialogClassName,
   children,
   ...sidebarProps
@@ -74,8 +75,9 @@ export const SideNavigation = ({
     return (
       <AppSidebarWithStorageNamespace
         {...sidebarProps}
-        showScrollIndicator
-        className={cn({ [styles.pinned]: viewportPinned, [sidebarStyles.viewportPinned]: viewportPinned }, sidebarProps.className)}
+        showScrollIndicator={showScrollIndicator}
+        viewportPinned={viewportPinned}
+        className={cn({ [styles.pinned]: viewportPinned }, sidebarProps.className)}
         initialOpen={initialOpen}
         reserveCollapsedFooter={viewportPinned}
       >
@@ -107,7 +109,7 @@ export const SideNavigation = ({
         <DialogPanel transition id={navigationId} className={cn(styles.panel, classNames?.mobilePanel)}>
           <AppSidebarWithStorageNamespace
             {...sidebarProps}
-            showScrollIndicator
+            showScrollIndicator={showScrollIndicator}
             className={cn(styles.mobileSidebar, sidebarProps.className)}
             open
             hideToggle
