@@ -55,33 +55,34 @@ describe('SideNavigation', () => {
       const region = scroller.parentElement!
       let contentHeight = 500
       let regionHeight = 228
-      const scrollBy = jest.fn()
+      const scrollTo = jest.fn()
       Object.defineProperty(content, 'scrollHeight', { configurable: true, get: () => contentHeight })
       Object.defineProperty(region, 'clientHeight', { configurable: true, get: () => regionHeight })
       Object.defineProperties(scroller, {
         clientHeight: { configurable: true, value: 200 },
         scrollHeight: { configurable: true, get: () => contentHeight },
-        scrollBy: { configurable: true, value: scrollBy },
+        scrollTo: { configurable: true, value: scrollTo },
       })
       const resize = () => act(() => resizeCallbacks.forEach((callback) => callback()))
       resize()
       const cue = screen.getByRole('button', { name: 'Scroll navigation down' })
       expect(cue).toHaveAttribute('aria-controls', scroller.id)
       await userEvent.click(cue)
-      expect(scrollBy).toHaveBeenCalledWith({ top: 150, behavior: reducedMotion ? 'auto' : 'smooth' })
+      expect(scrollTo).toHaveBeenLastCalledWith({ top: 500, behavior: reducedMotion ? 'auto' : 'smooth' })
 
       fireEvent.scroll(scroller, { target: { scrollTop: 300 } })
-      expect(cue).toHaveAttribute('aria-disabled', 'true')
-      expect(cue).toHaveAttribute('tabindex', '-1')
+      expect(cue).toHaveAccessibleName('Scroll navigation up')
+      await userEvent.click(cue)
+      expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })
       fireEvent.scroll(scroller, { target: { scrollTop: 100 } })
-      expect(cue).toHaveAttribute('aria-disabled', 'false')
+      expect(cue).toHaveAccessibleName('Scroll navigation down')
 
       regionHeight = 600
       resize()
       expect(screen.queryByRole('button', { name: 'Scroll navigation down' })).not.toBeInTheDocument()
       contentHeight = 900
       resize()
-      expect(screen.getByRole('button', { name: 'Scroll navigation down' })).toHaveAttribute('aria-disabled', 'false')
+      expect(screen.getByRole('button', { name: 'Scroll navigation down' })).toBeInTheDocument()
       contentHeight = 0
       resize()
       expect(screen.queryByRole('button', { name: 'Scroll navigation down' })).not.toBeInTheDocument()

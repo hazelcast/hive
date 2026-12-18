@@ -140,15 +140,6 @@
   }
 }
 
-.scrollMoreUnavailable {
-  visibility: hidden;
-  cursor: default;
-
-  &:focus-visible {
-    visibility: visible;
-  }
-}
-
 .root .footer.subtleFooter {
   box-sizing: border-box;
   align-self: stretch;
@@ -177,4 +168,12 @@
 
 .root .footer.hiddenFooter {
   visibility: hidden;
+
+  &:has(+ .scrollIndicator) {
+    min-height: calc(var(--hive-grid) * 7);
+  }
+}
+
+.hiddenFooter + .scrollIndicator {
+  margin-block-start: calc(var(--hive-grid) * -7);
 }

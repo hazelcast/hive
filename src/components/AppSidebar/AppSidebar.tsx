@@ -1,6 +1,6 @@
 import React, { ReactNode, useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
 import cn from 'classnames'
-import { ChevronDown, ChevronLeft, ChevronRight } from 'react-feather'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'react-feather'
 
 import { DataTestProp } from '../../helpers/types'
 import { IconButton } from '../IconButton'
@@ -68,6 +68,7 @@ const AppSidebarContent = ({
   const scrollRegionRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const scrollIndicatorRef = useRef<HTMLDivElement>(null)
   const scrollId = useId()
   const [hasOverflow, setHasOverflow] = useState(false)
   const [canScrollDown, setCanScrollDown] = useState(false)
@@ -76,7 +77,13 @@ const AppSidebarContent = ({
     const scroller = scrollRef.current
     const content = contentRef.current
     if (!region || !scroller || !content) return
-    setHasOverflow(content.scrollHeight > region.clientHeight + 1)
+    const indicator = scrollIndicatorRef.current
+    // Exclude the collapsed control's own space when deciding whether it is needed.
+    const indicatorSpace =
+      indicator?.parentElement === sidebarRef.current && indicator?.previousElementSibling
+        ? Math.max(0, indicator.getBoundingClientRect().bottom - indicator.previousElementSibling.getBoundingClientRect().bottom)
+        : 0
+    setHasOverflow(content.scrollHeight > region.clientHeight + indicatorSpace + 1)
     setCanScrollDown(scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 1)
   }, [])
 
@@ -90,11 +97,11 @@ const AppSidebarContent = ({
     return () => observer?.disconnect()
   }, [showScrollIndicator, updateScrollIndicator])
 
-  const scrollDown = () => {
+  const scrollToEdge = () => {
     const scroller = scrollRef.current
     if (!scroller) return
-    scroller.scrollBy({
-      top: scroller.clientHeight * 0.75,
+    scroller.scrollTo({
+      top: canScrollDown ? scroller.scrollHeight : 0,
       behavior: scroller.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     })
   }
@@ -150,6 +157,21 @@ const AppSidebarContent = ({
   const open = useCallback(() => setOpen(true), [setOpen])
   const close = useCallback(() => setOpen(false), [setOpen])
   const isCollapsed = !currentOpen
+  const ScrollIcon = canScrollDown ? ChevronDown : ChevronUp
+  const scrollIndicator = showScrollIndicator && hasOverflow && (
+    <div ref={scrollIndicatorRef} className={styles.scrollIndicator}>
+      <button
+        type="button"
+        aria-label={canScrollDown ? 'Scroll navigation down' : 'Scroll navigation up'}
+        aria-controls={scrollId}
+        title={canScrollDown ? 'Scroll to bottom' : 'Scroll to top'}
+        className={styles.scrollMore}
+        onClick={scrollToEdge}
+      >
+        <ScrollIcon aria-hidden="true" />
+      </button>
+    </div>
+  )
   const scrollContent = (
     <div
       ref={scrollRef}
@@ -189,22 +211,7 @@ const AppSidebarContent = ({
         {showScrollIndicator ? (
           <div ref={scrollRegionRef} className={styles.scrollRegion}>
             {scrollContent}
-            {hasOverflow && (
-              <div className={styles.scrollIndicator}>
-                <button
-                  type="button"
-                  aria-label="Scroll navigation down"
-                  aria-controls={scrollId}
-                  aria-disabled={!canScrollDown}
-                  tabIndex={canScrollDown ? 0 : -1}
-                  title="More navigation items below"
-                  className={cn(styles.scrollMore, { [styles.scrollMoreUnavailable]: !canScrollDown })}
-                  onClick={canScrollDown ? scrollDown : undefined}
-                >
-                  <ChevronDown aria-hidden="true" />
-                </button>
-              </div>
-            )}
+            {!isCollapsed && scrollIndicator}
           </div>
         ) : (
           scrollContent
@@ -222,6 +229,7 @@ const AppSidebarContent = ({
             {reserveFooterSpace ? <div className={styles.footerContent}>{footer}</div> : footer}
           </footer>
         )}
+        {isCollapsed && scrollIndicator}
       </appSidebarContext.Provider>
     </aside>
   )

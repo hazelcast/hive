@@ -334,11 +334,11 @@ export const OverflowRegression: Story = {
     const scroller = scrollId ? canvasElement.ownerDocument.getElementById(scrollId) : null
     if (!scroller) throw new Error('Expected the scroll control to reference the navigation scroller')
     await userEvent.click(button)
-    await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0))
-    scroller.scrollTop = scroller.scrollHeight
-    await waitFor(() => expect(button).toHaveAttribute('aria-disabled', 'true'))
-    scroller.scrollTop = 0
-    await waitFor(() => expect(button).toHaveAttribute('aria-disabled', 'false'))
+    await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation up'))
+    expect(scroller.scrollTop + scroller.clientHeight).toBeGreaterThanOrEqual(scroller.scrollHeight - 1)
+    await userEvent.click(button)
+    await waitFor(() => expect(scroller.scrollTop).toBeLessThanOrEqual(1))
+    expect(button).toHaveAccessibleName('Scroll navigation down')
   },
 }
 
