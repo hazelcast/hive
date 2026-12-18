@@ -32,7 +32,7 @@ grep -r "@hazelcast/ui/old" src --include="*.tsx" --include="*.ts"
 | Updated  | `Button`                                                    | HIVE 4.0 rebrand; `color` × `variant` axes (variant: contained/outlined/ghost/link, color: primary/secondary/warning/danger); `tooltipColor` removed; `size` reintroduced (`small`/`regular`); `capitalize` removed; SCSS → CSS | ✅              |
 | Updated  | `IconButton`                                                | HIVE 4.0 rebrand; `kind` → `variant`; `size` is `sm`/`md`/`lg`; `padding` removed; SCSS → CSS                                                                                                                                   | ✅              |
 | New      | `ButtonGroup`                                               | Group of joined `Button`s sharing border-radius and shadow                                                                                                                                                                      | n/a             |
-| New      | `SideNavigation`                                            | Composable desktop navigation and mobile drawer; one shared sidebar implementation with `AppSidebar` items and sections                                                                                                         | n/a             |
+| New      | `SideNavigation`                                            | Full-height desktop navigation and mobile drawer; defaults open and uses an application-owned mobile trigger                                                                                                                    | n/a             |
 | Removed  | `TopNavigation`                                             | Removed along with its type export; migrate header content and controls to an application-owned layout                                                                                                                          | ❌              |
 | Updated  | `Toggle`                                                    | HIVE 4.0 pill switch; SCSS → CSS; no ON/OFF label                                                                                                                                                                               | ✅              |
 | Updated  | `TextField`                                                 | HIVE 4.0 rebrand; 36px height; 8px radius; `--hive-*` tokens; SCSS → CSS                                                                                                                                                        | ✅              |
@@ -77,15 +77,34 @@ Native option titles contain the option label and appear whether or not it is tr
 
 ### Side navigation integration
 
-- Choose an application-specific `storageKey`; persisted state overrides `initialOpen`. Set `namespaceStorage` to isolate legacy AppSidebar favorites and section state; SideNavigation examples manage favorites separately. Existing keys are not migrated automatically.
+- Choose an application-specific `storageKey`; desktop navigation starts open unless a persisted state exists. Legacy AppSidebar favorites and section state use their existing shared keys; SideNavigation examples manage favorites separately. Existing keys are not migrated automatically.
 - For external controls, provide a stable `id`, connect `aria-controls`, and reflect controlled state with `aria-expanded`. Use `mobileOpen`/`onMobileOpenChange` for the modal drawer. `ResponsiveNavigationProvider` and `useResponsiveNavigation()` optionally share breakpoint and drawer state with the header.
 - Use `mobileDialogClassName` for a drawer's header offset and `--side-navigation-panel-width` / `--side-navigation-backdrop-background` overrides. The header remains outside the modal focus scope.
-- `viewportPinned` opts into full-height desktop positioning. Reserve its actual content-sized expanded width (minimum 256px) in the page layout; the collapsed rail is 64px.
+- Desktop navigation is always viewport-height and participates in the page layout. Place it beside the entire page, including the header, to span top to bottom. Its expanded width is content-sized (minimum 256px); the collapsed rail is 64px. Flex or grid layouts can reserve the actual width automatically.
 - Remove manual indentation from children of `SideNavigationExpandableSection`; use `nested` only for standalone items.
 - Optional `trailingAction` adds an independent pin/action outside the destination link. Keep favorites and route selection in application state; mark only one copy of a destination active.
 - Set `showScrollIndicator={false}` to opt out of the new overflow arrow.
 
 See the SideNavigation Storybook documentation for component behavior, editable examples, router adapters, and styling hooks.
+
+For applications using an earlier SideNavigation preview, replace removed options as follows. There is no `/old` fallback for this new component.
+
+| Earlier option                                     | Replacement                                                                                                                                                            |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `initialOpen`                                      | The default is open; use controlled `open` and `onOpenChange` if another initial state is required. Existing persisted state still takes precedence when uncontrolled. |
+| `namespaceStorage`                                 | Legacy favorites and section keys are shared; migrate any previously namespaced values explicitly or manage this state in the application.                             |
+| `showMobileTrigger` and `classNames.mobileTrigger` | Provide and style an application-owned trigger; control the drawer with `mobileOpen` and `onMobileOpenChange`.                                                         |
+| `viewportPinned`                                   | Full-height layout is standard; place the navigation and page shell as siblings.                                                                                       |
+
+```tsx
+// Before
+<SideNavigation ariaLabel="Main" initialOpen={false} viewportPinned showMobileTrigger={false} />
+
+// After: the host owns the trigger and mobile state
+<button aria-controls="main-nav" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>Open navigation</button>
+<SideNavigation id="main-nav" ariaLabel="Main" mobile={isMobile}
+  mobileOpen={mobileOpen} onMobileOpenChange={setMobileOpen} />
+```
 
 Status icons must use semantic foreground tokens, not raw palette colors or inherited menu text. For example:
 

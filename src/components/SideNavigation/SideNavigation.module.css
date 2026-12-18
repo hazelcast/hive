@@ -5,12 +5,11 @@
   gap: var(--hive-grid);
 }
 
-.pinned.pinned {
-  position: fixed;
-  inset-block: 0;
-  inset-inline-start: 0;
-  height: auto;
-  z-index: var(--hive-z-index-1000);
+.fullHeight.fullHeight {
+  position: sticky;
+  inset-block-start: 0;
+  height: 100vh;
+  height: 100dvh;
 }
 
 .section {

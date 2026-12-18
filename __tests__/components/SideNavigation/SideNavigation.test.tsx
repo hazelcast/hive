@@ -138,17 +138,10 @@ describe('SideNavigation', () => {
     observer.mockRestore()
   })
 
-  it('pins desktop navigation to the viewport and keeps the existing parent-sized default', () => {
-    const pinned = render(<SideNavigation ariaLabel="Main navigation" viewportPinned />)
-
-    expect(screen.getByRole('complementary')).toHaveClass(styles.pinned)
-    expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument()
-
-    pinned.unmount()
-    localStorage.clear()
+  it('renders full-height navigation open by default', () => {
     render(<SideNavigation ariaLabel="Main navigation" />)
 
-    expect(screen.getByRole('complementary')).not.toHaveClass(styles.pinned)
+    expect(screen.getByRole('complementary')).toHaveClass(styles.fullHeight)
     expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toBeInTheDocument()
   })
 
@@ -338,7 +331,6 @@ describe('SideNavigation', () => {
         className="sidebar-root-slot"
         mobileDialogClassName="mobile-dialog-slot"
         classNames={{
-          mobileTrigger: 'mobile-trigger-slot',
           mobileBackdrop: 'mobile-backdrop-slot',
           mobilePanel: 'mobile-panel-slot',
           mobileCloseButton: 'mobile-close-slot',
@@ -347,14 +339,7 @@ describe('SideNavigation', () => {
     )
 
     await screen.findByRole('dialog')
-    const mobileSlots = [
-      'sidebar-root-slot',
-      'mobile-dialog-slot',
-      'mobile-trigger-slot',
-      'mobile-backdrop-slot',
-      'mobile-panel-slot',
-      'mobile-close-slot',
-    ]
+    const mobileSlots = ['sidebar-root-slot', 'mobile-dialog-slot', 'mobile-backdrop-slot', 'mobile-panel-slot', 'mobile-close-slot']
     mobileSlots.forEach((className) => expect(document.querySelector(`.${className}`)).toBeInTheDocument())
   })
 
@@ -426,8 +411,9 @@ describe('SideNavigation', () => {
 
   it('hides an expanded section when the sidebar collapses and opens both on selection', async () => {
     const user = userEvent.setup()
+    localStorage.setItem('collapsed-expandable-section', 'false')
     render(
-      <SideNavigation ariaLabel="Main navigation" initialOpen={false} storageKey="collapsed-expandable-section">
+      <SideNavigation ariaLabel="Main navigation" storageKey="collapsed-expandable-section">
         <SideNavigationExpandableSection label="Workspace" defaultExpanded>
           <a href="/overview">Overview</a>
         </SideNavigationExpandableSection>
@@ -449,12 +435,12 @@ describe('SideNavigation', () => {
 
   it('styles the footer wrapper only when opted in, including in the mobile drawer', async () => {
     const footer = <span>Version</span>
-    const { rerender } = render(<SideNavigation ariaLabel="Main navigation" initialOpen footer={footer} />)
+    const { rerender } = render(<SideNavigation ariaLabel="Main navigation" footer={footer} />)
 
     expect(screen.getByText('Version').closest('footer')).toHaveClass(sidebarStyles.footer)
     expect(screen.getByText('Version').closest('footer')).not.toHaveClass(sidebarStyles.subtleFooter)
 
-    rerender(<SideNavigation ariaLabel="Main navigation" initialOpen footer={footer} footerVariant="subtle" />)
+    rerender(<SideNavigation ariaLabel="Main navigation" footer={footer} footerVariant="subtle" />)
 
     expect(screen.getByText('Version').closest('footer')).toHaveClass(sidebarStyles.subtleFooter)
 
@@ -466,7 +452,7 @@ describe('SideNavigation', () => {
   it('renders app-provided navigation and permissions with native semantics', () => {
     const onClick = jest.fn()
     render(
-      <SideNavigation ariaLabel="Main navigation" initialOpen>
+      <SideNavigation ariaLabel="Main navigation">
         <SideNavigationSection label="Workspace">
           <SideNavigationItem
             label="Overview"
@@ -509,7 +495,7 @@ describe('SideNavigation', () => {
   it('keeps collapsed item names accessible and updates uncontrolled state', async () => {
     const user = userEvent.setup()
     render(
-      <SideNavigation ariaLabel="Main navigation" initialOpen>
+      <SideNavigation ariaLabel="Main navigation">
         <SideNavigationItem label="Overview" icon={Home} href="/" />
       </SideNavigation>,
     )
@@ -521,7 +507,7 @@ describe('SideNavigation', () => {
   })
 
   it('restores a collapsed sidebar after remount and isolates storage keys', () => {
-    const sidebar = (storageKey: string) => <SideNavigation ariaLabel="Main" storageKey={storageKey} initialOpen />
+    const sidebar = (storageKey: string) => <SideNavigation ariaLabel="Main" storageKey={storageKey} />
     const { unmount } = render(sidebar('first-sidebar'))
     fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
     expect(localStorage.getItem('first-sidebar')).toBe('false')
@@ -609,21 +595,18 @@ describe('SideNavigation', () => {
     rerender(<SideNavigation id="main-nav" ariaLabel="Main" open={false} />)
     expect(screen.getByRole('navigation')).toHaveAttribute('id', 'main-nav')
     rerender(<SideNavigation id="main-nav" ariaLabel="Main" mobile mobileOpen={false} mobileDialogClassName="below-header" />)
-    const trigger = screen.getByRole('button', { name: 'Open Main' })
-    expect(trigger).toHaveAttribute('aria-controls', 'main-nav')
-    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('button', { name: 'Open Main' })).not.toBeInTheDocument()
     expect(document.getElementById('main-nav')).toBeInTheDocument()
     rerender(<SideNavigation id="main-nav" ariaLabel="Main" mobile mobileOpen mobileDialogClassName="below-header" />)
     expect(await screen.findByRole('dialog')).toHaveClass('below-header')
     expect(document.getElementById('main-nav')).toBeInTheDocument()
-    expect(trigger).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('exposes a disabled reason on keyboard focus without activating the item', async () => {
     const user = userEvent.setup()
     const onClick = jest.fn()
     render(
-      <SideNavigation ariaLabel="Main" initialOpen>
+      <SideNavigation ariaLabel="Main">
         <SideNavigationItem label="SQL" disabled disabledTooltip="Select a cluster first" onClick={onClick} />
       </SideNavigation>,
     )
@@ -743,12 +726,30 @@ describe('SideNavigation', () => {
   it('opens the mobile dialog, focuses close, closes on Escape and restores focus', async () => {
     const user = userEvent.setup()
     const onMobileOpenChange = jest.fn()
-    render(
-      <SideNavigation ariaLabel="Main navigation" mobile onMobileOpenChange={onMobileOpenChange}>
-        <SideNavigationItem label="Overview" href="/" />
-      </SideNavigation>,
-    )
-    const trigger = screen.getByRole('button', { name: 'Open Main navigation' })
+    const Host = () => {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button aria-controls="main-nav" aria-expanded={open} onClick={() => setOpen(true)}>
+            Open navigation
+          </button>
+          <SideNavigation
+            id="main-nav"
+            ariaLabel="Main navigation"
+            mobile
+            mobileOpen={open}
+            onMobileOpenChange={(value) => {
+              onMobileOpenChange(value)
+              setOpen(value)
+            }}
+          >
+            <SideNavigationItem label="Overview" href="/" />
+          </SideNavigation>
+        </>
+      )
+    }
+    render(<Host />)
+    const trigger = screen.getByRole('button', { name: 'Open navigation' })
     await user.click(trigger)
     expect(await screen.findByRole('dialog', { name: 'Main navigation' })).toHaveAttribute('aria-modal', 'true')
     const close = screen.getByRole('button', { name: 'Close Main navigation' })
@@ -756,7 +757,7 @@ describe('SideNavigation', () => {
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(() => expect(trigger).toHaveFocus())
-    expect(onMobileOpenChange.mock.calls).toEqual([[true], [false]])
+    expect(onMobileOpenChange.mock.calls).toEqual([[false]])
   })
 
   it('requests a controlled mobile close on backdrop click', async () => {
@@ -795,18 +796,15 @@ describe('SideNavigation', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
-  it('closes an uncontrolled drawer when leaving mobile and stays closed on return', async () => {
-    const user = userEvent.setup()
+  it('closes an initially open uncontrolled drawer when leaving mobile and stays closed on return', async () => {
     const onMobileOpenChange = jest.fn()
-    const { rerender } = render(<SideNavigation ariaLabel="Main" mobile onMobileOpenChange={onMobileOpenChange} />)
-    await user.click(screen.getByRole('button', { name: 'Open Main' }))
+    const { rerender } = render(<SideNavigation ariaLabel="Main" mobile initialMobileOpen onMobileOpenChange={onMobileOpenChange} />)
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
     await act(async () => rerender(<SideNavigation ariaLabel="Main" mobile={false} onMobileOpenChange={onMobileOpenChange} />))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await act(async () => rerender(<SideNavigation ariaLabel="Main" mobile onMobileOpenChange={onMobileOpenChange} />))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Open Main' })).toHaveAttribute('aria-expanded', 'false')
-    expect(onMobileOpenChange.mock.calls).toEqual([[true], [false]])
+    expect(onMobileOpenChange.mock.calls).toEqual([[false]])
   })
 
   it('requests a controlled drawer close when leaving mobile', async () => {

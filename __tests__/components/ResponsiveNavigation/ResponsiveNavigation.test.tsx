@@ -119,7 +119,6 @@ describe('ResponsiveNavigationProvider', () => {
             mobile={isMobile}
             mobileOpen={mobileOpen}
             onMobileOpenChange={setMobileOpen}
-            showMobileTrigger={false}
           />
         </>
       )

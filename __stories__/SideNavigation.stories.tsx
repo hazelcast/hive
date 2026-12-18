@@ -151,13 +151,13 @@ const NavigationItems = ({
   )
 }
 
-type PlaygroundArgs = SideNavigationProps & { showFavorites?: boolean; sections?: NavigationSection[] }
+type PlaygroundArgs = SideNavigationProps & { showFavorites?: boolean; sections?: NavigationSection[]; startCollapsed?: boolean }
 
 export default {
   title: 'Components/SideNavigation',
   component: SideNavigation,
   parameters: {
-    layout: 'centered',
+    layout: 'fullscreen',
     docs: { canvas: { sourceState: 'hidden' }, story: { inline: false, height: '640px', autoplay: false } },
     controls: { exclude: ['children', 'open', 'onOpenChange', 'mobileOpen', 'onMobileOpenChange'] },
   },
@@ -169,23 +169,7 @@ export default {
     },
     id: { control: 'text', description: 'Stable target for external controls.', table: { category: 'Accessibility' } },
     mobile: { control: 'boolean', description: 'Render the mobile drawer instead of the desktop rail.', table: { category: 'Layout' } },
-    viewportPinned: {
-      control: 'boolean',
-      description: 'Pin the desktop rail to the viewport instead of sizing it inside its parent layout.',
-      table: { category: 'Layout' },
-    },
-    initialOpen: {
-      control: 'boolean',
-      description:
-        'Initial desktop expansion; existing persisted state takes precedence when uncontrolled. Playground resets when changed.',
-      table: { category: 'State' },
-    },
     initialMobileOpen: { control: 'boolean', description: 'Initial uncontrolled mobile drawer state.', table: { category: 'State' } },
-    showMobileTrigger: {
-      control: 'boolean',
-      description: 'Hide the built-in mobile trigger when the host provides one.',
-      table: { category: 'Layout' },
-    },
     showScrollIndicator: {
       control: 'boolean',
       description: 'Show the scroll arrow when navigation items overflow.',
@@ -223,20 +207,13 @@ export default {
     className: { control: 'text', table: { category: 'Styling' } },
     classNames: { control: 'object', description: 'Stable class hooks for styling navigation slots.', table: { category: 'Styling' } },
     storageKey: { control: 'text', table: { category: 'State' } },
-    namespaceStorage: {
-      control: 'boolean',
-      description: 'Isolate legacy AppSidebar item favorites and section keys by storageKey; Playground favorites are application-owned.',
-      table: { category: 'State' },
-    },
+    startCollapsed: { control: false, table: { disable: true } },
     'data-test': { control: 'text', table: { category: 'Accessibility' } },
   },
   args: {
     ariaLabel: 'Main navigation',
     mobile: false,
-    viewportPinned: false,
-    initialOpen: true,
     initialMobileOpen: false,
-    showMobileTrigger: true,
     showScrollIndicator: true,
     footerVariant: 'subtle',
     hideFooterWhenCollapsed: true,
@@ -247,7 +224,6 @@ export default {
     classNames: {},
     mobileDialogClassName: '',
     storageKey: 'side-navigation-playground',
-    namespaceStorage: false,
     'data-test': 'side-navigation-preview',
   },
 } satisfies Meta<PlaygroundArgs>
@@ -406,8 +382,8 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
   }
 }
 
-const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs) => {
-  const [open, setOpen] = useState(args.initialOpen ?? true)
+const PlaygroundExample = ({ showFavorites, sections, startCollapsed = false, ...args }: PlaygroundArgs) => {
+  const [open, setOpen] = useState(!startCollapsed)
   const [mobileOpen, setMobileOpen] = useState(args.initialMobileOpen ?? false)
   const generatedId = useId()
   const navigationId = args.id ?? generatedId
@@ -417,7 +393,7 @@ const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs)
     setFavorites((items) => (items.includes(id) ? items.filter((item) => item !== id) : [...items, id]))
   return (
     <div className={styles.frame}>
-      {args.mobile && !args.showMobileTrigger && (
+      {args.mobile && (
         <IconButton
           variant="ghost"
           icon={Menu}
@@ -448,13 +424,13 @@ const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs)
 
 export const Playground: Story = {
   args: { sections: playgroundSections },
-  render: (args) => <PlaygroundExample key={args.mobile ? `mobile-${args.initialMobileOpen}` : `desktop-${args.initialOpen}`} {...args} />,
+  render: (args) => <PlaygroundExample key={args.mobile ? `mobile-${args.initialMobileOpen}` : 'desktop'} {...args} />,
 }
 
 export const ExternalTriggerRegression: Story = {
   ...Playground,
   tags: ['!dev', '!autodocs'],
-  args: { ...Playground.args, mobile: true, showMobileTrigger: false, initialMobileOpen: false },
+  args: { ...Playground.args, mobile: true, initialMobileOpen: false },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const trigger = canvas.getByRole('button', { name: 'Open navigation (external trigger)' })
@@ -469,15 +445,22 @@ export const ExternalTriggerRegression: Story = {
 }
 
 export const OverflowingNavigation: Story = {
-  args: { initialOpen: false, storageKey: 'side-navigation-overflow-example', sections: playgroundSections },
+  args: {
+    startCollapsed: true,
+    storageKey: 'side-navigation-overflow-example',
+    sections: [
+      ...playgroundSections,
+      {
+        label: 'Additional destinations',
+        items: Array.from({ length: 24 }, (_, index) => ({
+          id: `additional-${index}`,
+          label: `Destination ${index + 1}`,
+          icon: 'layers' as const,
+        })),
+      },
+    ],
+  },
   render: Playground.render,
-  decorators: [
-    (Story) => (
-      <div className={styles.overflowExample}>
-        <Story />
-      </div>
-    ),
-  ],
 }
 
 export const OverflowRegression: Story = {
@@ -519,7 +502,7 @@ export const TransitionRegression: Story = {
 export const PinnedFavoritesRegression: Story = {
   ...TransitionRegression,
   tags: ['!dev', '!autodocs'],
-  args: { viewportPinned: true, initialOpen: true, storageKey: 'side-navigation-pinned-favorites-regression', showFavorites: true },
+  args: { storageKey: 'side-navigation-pinned-favorites-regression', showFavorites: true },
 }
 
 export const OptionalFavorites: Story = {
@@ -602,7 +585,20 @@ export const MobileDrawer: Story = {
     const [mobileOpen, setMobileOpen] = useState(false)
     return (
       <div className={styles.mobileFrame}>
-        <SideNavigation ariaLabel="Main navigation" mobile mobileOpen={mobileOpen} onMobileOpenChange={setMobileOpen}>
+        <IconButton
+          variant="ghost"
+          icon={Menu}
+          ariaLabel="Open navigation"
+          onClick={() => setMobileOpen(true)}
+          {...{ 'aria-controls': 'mobile-navigation', 'aria-expanded': mobileOpen }}
+        />
+        <SideNavigation
+          id="mobile-navigation"
+          ariaLabel="Main navigation"
+          mobile
+          mobileOpen={mobileOpen}
+          onMobileOpenChange={setMobileOpen}
+        >
           <NavigationItems onNavigate={() => setMobileOpen(false)} />
         </SideNavigation>
       </div>
@@ -616,7 +612,15 @@ export const MobileDrawerStyled: Story = {
     const [mobileOpen, setMobileOpen] = useState(true)
     return (
       <div className={styles.mobileFrame}>
+        <IconButton
+          variant="ghost"
+          icon={Menu}
+          ariaLabel="Open navigation"
+          onClick={() => setMobileOpen(true)}
+          {...{ 'aria-controls': 'styled-mobile-navigation', 'aria-expanded': mobileOpen }}
+        />
         <SideNavigation
+          id="styled-mobile-navigation"
           ariaLabel="Main navigation"
           mobile
           mobileOpen={mobileOpen}
@@ -657,7 +661,6 @@ export const PageTemplate: Story = {
           mobile={args.mobile}
           mobileOpen={mobileOpen}
           onMobileOpenChange={setMobileOpen}
-          showMobileTrigger={false}
           mobileDialogClassName={styles.belowHeader}
           storageKey="side-navigation-page"
         >
@@ -707,20 +710,16 @@ export const PageTemplate: Story = {
 }
 
 const ViewportPinnedPage = () => {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
   const { isMobile, mobileOpen, setMobileOpen } = useResponsiveNavigation()
   return (
-    <div
-      className={`${styles.viewportPage} ${isMobile ? styles.viewportPageMobile : ''} ${!isMobile && open ? styles.viewportPageExpanded : ''}`}
-    >
+    <div className={`${styles.viewportPage} ${isMobile ? styles.viewportPageMobile : ''}`}>
       <SideNavigation
         id="viewport-navigation"
         ariaLabel="Main navigation"
-        viewportPinned
         mobile={isMobile}
         mobileOpen={mobileOpen}
         onMobileOpenChange={setMobileOpen}
-        showMobileTrigger={false}
         open={open}
         onOpenChange={setOpen}
         footer="Version 5.13.0-SNAPSHOT"
@@ -778,7 +777,16 @@ export const ViewportPinnedRegression: Story = {
   ...ViewportPinnedLayout,
   tags: ['!dev', '!autodocs'],
   play: async (context) => {
-    if (context.canvasElement.ownerDocument.defaultView?.matchMedia('(min-width: 960px)').matches) {
+    const view = context.canvasElement.ownerDocument.defaultView
+    if (view?.matchMedia('(min-width: 960px)').matches) {
+      const sidebar = context.canvasElement.querySelector('aside')
+      const header = context.canvasElement.querySelector('header')
+      if (!sidebar || !header) throw new Error('Expected the desktop navigation and page header')
+      const bounds = sidebar.getBoundingClientRect()
+      if (Math.abs(bounds.top) > 0.5 || Math.abs(bounds.bottom - view.innerHeight) > 0.5) {
+        throw new Error('Desktop navigation must span the viewport height')
+      }
+      if (header.getBoundingClientRect().left < bounds.right - 0.5) throw new Error('Page content must not overlap the navigation')
       await verifyNavigationTransition(context)
     }
   },
@@ -794,7 +802,6 @@ const ResponsiveShellPage = () => {
         mobile={isMobile}
         mobileOpen={mobileOpen}
         onMobileOpenChange={setMobileOpen}
-        showMobileTrigger={false}
         storageKey="side-navigation-shell"
       >
         <NavigationItems onNavigate={() => setMobileOpen(false)} />

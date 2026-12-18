@@ -23,8 +23,7 @@ export interface AppSidebarProps extends DataTestProp {
 }
 
 type AppSidebarInternalProps = AppSidebarProps & {
-  namespaceStorage?: boolean
-  viewportPinned?: boolean
+  fullHeight?: boolean
   stableFooter?: boolean
   showScrollIndicator?: boolean
 }
@@ -42,18 +41,17 @@ const AppSidebarContent = ({
   open: controlledOpen,
   initialOpen = true,
   onOpenChange,
-  namespaceStorage = false,
   hideToggle = false,
   footer,
   footerVariant = 'default',
   hideFooterWhenCollapsed = false,
-  viewportPinned = false,
+  fullHeight = false,
   stableFooter = false,
   showScrollIndicator = false,
   'data-test': dataTest,
 }: AppSidebarInternalProps) => {
   const usePersistedSidebarStorageState = createPersistedState<boolean>(storageKey, { preserveFalsyValues: true })
-  const usePersistedFavoritesState = createPersistedState<string[]>(sidebarStorageKey(storageKey, 'favorites', undefined, namespaceStorage))
+  const usePersistedFavoritesState = createPersistedState<string[]>(sidebarStorageKey(storageKey, 'favorites'))
 
   const [storedFavorites, setStoredFavorites] = usePersistedFavoritesState([])
   const [isOpen, setIsOpen] = usePersistedSidebarStorageState(initialOpen)
@@ -166,7 +164,7 @@ const AppSidebarContent = ({
   return (
     <aside
       data-test={dataTest}
-      className={cn(styles.root, { [styles.collapsed]: isCollapsed, [styles.viewportPinned]: viewportPinned }, className)}
+      className={cn(styles.root, { [styles.collapsed]: isCollapsed, [styles.fullHeight]: fullHeight }, className)}
     >
       {!hideToggle && (
         <IconButton
@@ -183,7 +181,7 @@ const AppSidebarContent = ({
           close,
           isOpen: !isCollapsed,
           storageKey,
-          namespaceStorage,
+          namespaceStorage: false,
           toggle,
           favorites,
           setFavorites,

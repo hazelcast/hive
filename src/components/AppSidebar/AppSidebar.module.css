@@ -76,7 +76,7 @@
   }
 }
 
-.root.viewportPinned {
+.root.fullHeight {
   width: max-content;
   min-width: min(calc(var(--hive-grid) * 64), 100%);
   .wrapper {

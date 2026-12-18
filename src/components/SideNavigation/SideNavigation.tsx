@@ -1,48 +1,40 @@
 import React, { ComponentType, ReactNode, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react'
 import cn from 'classnames'
-import { ChevronDown, ChevronUp, Icon as FeatherIcon, Menu, X } from 'react-feather'
+import { ChevronDown, ChevronUp, Icon as FeatherIcon, X } from 'react-feather'
 
 import { AppSidebarProps, AppSidebarWithStorageNamespace } from '../AppSidebar/AppSidebar'
 import { appSidebarContext } from '../AppSidebar/appSidebarContext'
 import { appSidebarSectionContext } from '../AppSidebar/AppSidebarSection/appSidebarSectionContext'
-import { IconButton } from '../IconButton'
 import { Tooltip } from '../Tooltip'
 import styles from './SideNavigation.module.css'
 
 export interface SideNavigationClassNames {
-  mobileTrigger?: string
   mobileBackdrop?: string
   mobilePanel?: string
   mobileCloseButton?: string
 }
 
-export interface SideNavigationProps extends Omit<AppSidebarProps, 'hideToggle'> {
+export interface SideNavigationProps extends Omit<AppSidebarProps, 'hideToggle' | 'initialOpen'> {
   ariaLabel: string
   classNames?: SideNavigationClassNames
   id?: string
-  viewportPinned?: boolean
   mobile?: boolean
   mobileOpen?: boolean
   initialMobileOpen?: boolean
   onMobileOpenChange?: (open: boolean) => void
-  showMobileTrigger?: boolean
   showScrollIndicator?: boolean
   mobileDialogClassName?: string
-  namespaceStorage?: boolean
 }
 
 export const SideNavigation = ({
   ariaLabel,
   classNames,
   id,
-  viewportPinned = false,
   mobile = false,
-  initialOpen = !viewportPinned,
   mobileOpen: controlledMobileOpen,
   initialMobileOpen = false,
   onMobileOpenChange,
-  showMobileTrigger = true,
   showScrollIndicator = true,
   mobileDialogClassName,
   children,
@@ -76,9 +68,8 @@ export const SideNavigation = ({
       <AppSidebarWithStorageNamespace
         {...sidebarProps}
         showScrollIndicator={showScrollIndicator}
-        viewportPinned={viewportPinned}
-        className={cn({ [styles.pinned]: viewportPinned }, sidebarProps.className)}
-        initialOpen={initialOpen}
+        fullHeight
+        className={cn(styles.fullHeight, sidebarProps.className)}
         stableFooter
       >
         {content}
@@ -87,16 +78,6 @@ export const SideNavigation = ({
 
   return (
     <>
-      {showMobileTrigger && (
-        <IconButton
-          variant="ghost"
-          icon={Menu}
-          ariaLabel={`Open ${ariaLabel}`}
-          className={classNames?.mobileTrigger}
-          onClick={() => setMobileOpen(true)}
-          {...{ 'aria-controls': navigationId, 'aria-expanded': mobileOpen }}
-        />
-      )}
       <Dialog
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
