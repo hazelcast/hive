@@ -82,6 +82,19 @@ const navigationSections: NavigationSection[] = [
   },
 ]
 
+const playgroundSections: NavigationSection[] = [
+  ...navigationSections,
+  {
+    label: 'Administration',
+    items: [
+      { id: 'users', label: 'Users', icon: 'users' },
+      { id: 'permissions', label: 'Permissions', icon: 'layers' },
+      { id: 'configuration', label: 'Configuration', icon: 'settings' },
+      { id: 'diagnostics', label: 'Diagnostics', icon: 'activity' },
+    ],
+  },
+]
+
 const NavigationItems = ({
   onNavigate,
   linkAdapter,
@@ -388,11 +401,12 @@ const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs)
 }
 
 export const Playground: Story = {
+  args: { sections: playgroundSections },
   render: (args) => <PlaygroundExample key={`${args.mobile}-${args.initialOpen}-${args.initialMobileOpen}`} {...args} />,
 }
 
 export const OverflowingNavigation: Story = {
-  args: { initialOpen: false, storageKey: 'side-navigation-overflow-example' },
+  args: { initialOpen: false, storageKey: 'side-navigation-overflow-example', sections: playgroundSections },
   render: Playground.render,
   decorators: [
     (Story) => (
@@ -423,9 +437,10 @@ export const OverflowRegression: Story = {
     }
     await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation up'))
     expect(scroller.scrollTop + scroller.clientHeight).toBeGreaterThanOrEqual(scroller.scrollHeight - 1)
-    expect(canvas.getByRole('link', { name: 'Delete' }).getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      scroller.getBoundingClientRect().bottom + 0.5,
-    )
+    const lastItem = within(scroller).getAllByRole('link').at(-1)
+    if (!lastItem) throw new Error('Expected a final navigation destination')
+    expect(lastItem.getBoundingClientRect().top).toBeGreaterThanOrEqual(scroller.getBoundingClientRect().top - 0.5)
+    expect(lastItem.getBoundingClientRect().bottom).toBeLessThanOrEqual(scroller.getBoundingClientRect().bottom + 0.5)
     await userEvent.click(button)
     await waitFor(() => expect(scroller.scrollTop).toBeLessThanOrEqual(1))
     expect(button).toHaveAccessibleName('Scroll navigation down')
