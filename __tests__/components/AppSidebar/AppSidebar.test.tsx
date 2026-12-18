@@ -42,9 +42,11 @@ describe('SideNavigation sidebar frame', () => {
     const { rerender } = render(<SideNavigation ariaLabel="Main" open={false} footer="Footer" />)
     expect(screen.getByText('Footer')).toBeInTheDocument()
     rerender(<SideNavigation ariaLabel="Main" open={false} footer="Footer" hideFooterWhenCollapsed />)
-    expect(screen.queryByText('Footer')).not.toBeInTheDocument()
+    expect(screen.getByText('Footer').closest('footer')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByText('Footer').closest('footer')).toHaveAttribute('inert')
     rerender(<SideNavigation ariaLabel="Main" open footer="Footer" hideFooterWhenCollapsed />)
-    expect(screen.getByText('Footer')).toBeInTheDocument()
+    expect(screen.getByText('Footer').closest('footer')).not.toHaveAttribute('aria-hidden')
+    expect(screen.getByText('Footer').closest('footer')).not.toHaveAttribute('inert')
   })
 
   it('retains the original favorites and section keys for the default sidebar', () => {

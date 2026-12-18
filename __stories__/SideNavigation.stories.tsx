@@ -1,8 +1,7 @@
-import React, { useState } from 'react'
+import React, { ComponentType, useState } from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
-import { Activity, Database, Home, Layers, Menu, Settings, Terminal, Trash2 } from 'react-feather'
+import { Activity, Database, Home, Layers, Menu, Monitor, Settings, Terminal, Trash2, Users } from 'react-feather'
 
-import { AppSidebarFavorites, AppSidebarItem, AppSidebarMenuItemCounter, AppSidebarSection } from '../src/components/AppSidebar'
 import {
   SideNavigation,
   SideNavigationItem,
@@ -12,68 +11,43 @@ import {
 } from '../src/components/SideNavigation'
 import { IconButton } from '../src/components/IconButton'
 import { ResponsiveNavigationProvider, useResponsiveNavigation } from '../src/components/ResponsiveNavigation'
-import { TopNavigation } from '../src/components/TopNavigation'
-import { AppSidebarFavoriteButton } from '../src/components/AppSidebar/AppSidebarFavoriteButton'
 import styles from './SideNavigation.stories.module.css'
 
-const CloudItems = ({ onNavigate }: { onNavigate?: () => void }) => (
+const NavigationItems = ({
+  onNavigate,
+  linkAdapter,
+}: {
+  onNavigate?: () => void
+  linkAdapter?: ComponentType<SideNavigationLinkProps>
+}) => (
   <>
-    <SideNavigationSection>
-      <SideNavigationItem label="Overview" icon={Home} href="#overview" active onClick={onNavigate} />
-      <SideNavigationItem label="Clusters" icon={Layers} href="#clusters" badge={3} onClick={onNavigate} />
-    </SideNavigationSection>
     <SideNavigationSection label="Cluster">
+      <SideNavigationItem label="Overview" icon={Home} href="#overview" active as={linkAdapter} onClick={onNavigate} />
+      <SideNavigationItem label="Clusters" icon={Layers} href="#clusters" badge={3} onClick={onNavigate} />
+      <SideNavigationItem label="Members" icon={Users} href="#members" badge={3} onClick={onNavigate} />
+      <SideNavigationItem label="Clients" icon={Monitor} href="#clients" badge={12} onClick={onNavigate} />
       <SideNavigationItem label="Metrics" icon={Activity} href="#metrics" onClick={onNavigate} />
-      <SideNavigationItem label="SQL" icon={Terminal} disabled disabledTooltip="Select a cluster first" />
+    </SideNavigationSection>
+    <SideNavigationSection label="Storage">
+      <SideNavigationItem label="Maps" icon={Database} href="#maps" badge={3} onClick={onNavigate} />
+      <SideNavigationItem label="Queues" icon={Layers} href="#queues" onClick={onNavigate} />
+      <SideNavigationItem label="Flake ID Generators" icon={Activity} href="#flake-id-generators" badge={12} onClick={onNavigate} />
+    </SideNavigationSection>
+    <SideNavigationSection label="Tools">
+      <SideNavigationItem label="SQL" icon={Terminal} href="#sql" onClick={onNavigate} />
       <SideNavigationItem label="Settings" icon={Settings} href="#settings" onClick={onNavigate} />
-      <SideNavigationItem label="Delete" icon={Trash2} color="danger" />
+      <SideNavigationItem label="Delete" icon={Trash2} href="#delete" color="danger" onClick={onNavigate} />
     </SideNavigationSection>
   </>
 )
 
-const McItems = () => (
-  <>
-    <AppSidebarFavorites>{({ items }) => items.map((item) => <AppSidebarItem key={item} title={item} />)}</AppSidebarFavorites>
-    <AppSidebarSection id="cluster" title="Cluster" ariaLabel="Cluster" icon={Layers} active>
-      <SideNavigationItem label="Members" nested badge={3} leadingAction={<AppSidebarFavoriteButton id="members" />} />
-      <AppSidebarItem title="Clients" adornment={<AppSidebarMenuItemCounter>12</AppSidebarMenuItemCounter>} />
-      <AppSidebarItem title="Pause" />
-      <AppSidebarItem title="Delete" icon={Trash2} iconAriaLabel="Delete" color="danger" />
-    </AppSidebarSection>
-    <AppSidebarSection id="storage" title="Storage" ariaLabel="Storage" icon={Database} active={false}>
-      <AppSidebarItem id="maps" title="Maps" adornment={<AppSidebarMenuItemCounter>3</AppSidebarMenuItemCounter>} />
-      <AppSidebarItem id="flake" title="Flake ID Generators" adornment={<AppSidebarMenuItemCounter>12</AppSidebarMenuItemCounter>} />
-    </AppSidebarSection>
-    <AppSidebarSection title="Tools">
-      <AppSidebarItem title="SQL" icon={Terminal} iconAriaLabel="SQL" />
-    </AppSidebarSection>
-  </>
-)
-
-type FooterMetadata = { timestamp: string; version: string }
-
-const sampleFooterMetadata = { timestamp: '26-11-18 04:53', version: '5.13.0-SNAPSHOT' }
-
-const ManagementCenterFooter = ({ timestamp, version }: FooterMetadata) => (
-  <div className={styles.managementCenterFooter}>
-    <span>{timestamp}</span>
-    <span>{version}</span>
-  </div>
-)
-
-type PlaygroundArgs = SideNavigationProps & FooterMetadata & { composition: 'cloud' | 'management-center' }
+type PlaygroundArgs = SideNavigationProps
 
 export default {
   title: 'Components/SideNavigation',
   component: SideNavigation,
   parameters: { layout: 'centered', docs: { canvas: { sourceState: 'hidden' } } },
   argTypes: {
-    composition: {
-      control: 'inline-radio',
-      options: ['cloud', 'management-center'],
-      description: 'Select the example navigation content.',
-      table: { category: 'Content' },
-    },
     ariaLabel: {
       control: 'text',
       description: 'Accessible name for the navigation and mobile dialog.',
@@ -81,6 +55,11 @@ export default {
     },
     id: { control: 'text', description: 'Stable target for external controls.', table: { category: 'Accessibility' } },
     mobile: { control: 'boolean', description: 'Render the mobile drawer instead of the desktop rail.', table: { category: 'Layout' } },
+    viewportPinned: {
+      control: 'boolean',
+      description: 'Pin desktop navigation to the viewport height.',
+      table: { category: 'Layout' },
+    },
     initialOpen: { control: 'boolean', description: 'Initial uncontrolled desktop expansion.', table: { category: 'State' } },
     initialMobileOpen: { control: 'boolean', description: 'Initial uncontrolled drawer state.', table: { category: 'State' } },
     showMobileTrigger: { control: 'boolean', table: { category: 'Layout' } },
@@ -93,77 +72,59 @@ export default {
     children: { control: false },
     footer: { control: false },
     footerVariant: { control: 'inline-radio', options: ['default', 'subtle'], table: { category: 'Layout' } },
-    timestamp: { control: 'text', description: 'Client-provided timestamp in the Management Center example.' },
-    version: { control: 'text', description: 'Client-provided version in the Management Center example.' },
     className: { control: false },
     storageKey: { control: false },
     'data-test': { control: false },
   },
   args: {
-    ...sampleFooterMetadata,
     ariaLabel: 'Main navigation',
-    composition: 'cloud',
     mobile: false,
     initialOpen: true,
     initialMobileOpen: false,
     showMobileTrigger: true,
+    footerVariant: 'subtle',
+    hideFooterWhenCollapsed: true,
   },
 } satisfies Meta<PlaygroundArgs>
 
 type Story = StoryObj<PlaygroundArgs>
 
-const PlaygroundExample = ({ composition, timestamp, version, ...args }: PlaygroundArgs) => {
+const PlaygroundExample = (args: PlaygroundArgs) => {
   const [open, setOpen] = useState(args.initialOpen ?? true)
   const [mobileOpen, setMobileOpen] = useState(args.initialMobileOpen ?? false)
-  const isManagementCenter = composition === 'management-center'
   return (
     <div className={styles.frame}>
       <SideNavigation
-        footer={isManagementCenter ? <ManagementCenterFooter timestamp={timestamp} version={version} /> : undefined}
-        footerVariant={isManagementCenter ? 'subtle' : undefined}
-        hideFooterWhenCollapsed={isManagementCenter}
         {...args}
+        footer="Version 5.13.0-SNAPSHOT"
         open={open}
         onOpenChange={setOpen}
         mobileOpen={args.mobile ? mobileOpen : undefined}
         onMobileOpenChange={args.mobile ? setMobileOpen : undefined}
         storageKey="side-navigation-playground"
       >
-        {isManagementCenter ? <McItems /> : <CloudItems onNavigate={() => setMobileOpen(false)} />}
+        <NavigationItems onNavigate={() => setMobileOpen(false)} />
       </SideNavigation>
     </div>
   )
 }
 
 export const Playground: Story = {
-  render: (args) => (
-    <PlaygroundExample key={`${args.composition}-${args.mobile}-${args.initialOpen}-${args.initialMobileOpen}`} {...args} />
-  ),
+  render: (args) => <PlaygroundExample key={`${args.mobile}-${args.initialOpen}-${args.initialMobileOpen}`} {...args} />,
 }
 
-export const CloudComposition: Story = {
+export const UnifiedComposition: Story = {
   tags: ['!dev'],
   render: () => (
     <div className={styles.frame}>
-      <SideNavigation ariaLabel="Cloud navigation" initialOpen={false} storageKey="side-navigation-cloud">
-        <CloudItems />
-      </SideNavigation>
-    </div>
-  ),
-}
-
-export const ManagementCenterComposition: Story = {
-  tags: ['!dev'],
-  render: ({ timestamp, version }) => (
-    <div className={styles.frame}>
       <SideNavigation
-        ariaLabel="Management Center navigation"
-        storageKey="side-navigation-mc"
-        footer={<ManagementCenterFooter timestamp={timestamp} version={version} />}
+        ariaLabel="Main navigation"
+        storageKey="side-navigation-unified"
+        footer="Version 5.13.0-SNAPSHOT"
         footerVariant="subtle"
         hideFooterWhenCollapsed
       >
-        <McItems />
+        <NavigationItems />
       </SideNavigation>
     </div>
   ),
@@ -176,14 +137,7 @@ export const LinkRendering: Story = {
   render: () => (
     <div className={styles.frame}>
       <SideNavigation ariaLabel="Main navigation">
-        <SideNavigationItem
-          label="Documentation"
-          icon={Home}
-          href="https://docs.hazelcast.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          as={LinkAdapter}
-        />
+        <NavigationItems linkAdapter={LinkAdapter} />
       </SideNavigation>
     </div>
   ),
@@ -194,8 +148,7 @@ export const Collapsed: Story = {
   render: () => (
     <div className={styles.frame}>
       <SideNavigation ariaLabel="Main navigation" open={false} onOpenChange={() => undefined}>
-        <CloudItems />
-        <SideNavigationItem label="Documentation" href="#documentation" />
+        <NavigationItems />
       </SideNavigation>
     </div>
   ),
@@ -208,7 +161,7 @@ export const MobileDrawer: Story = {
     return (
       <div className={styles.mobileFrame}>
         <SideNavigation ariaLabel="Main navigation" mobile mobileOpen={mobileOpen} onMobileOpenChange={setMobileOpen}>
-          <CloudItems onNavigate={() => setMobileOpen(false)} />
+          <NavigationItems onNavigate={() => setMobileOpen(false)} />
         </SideNavigation>
       </div>
     )
@@ -228,7 +181,7 @@ export const MobileDrawerStyled: Story = {
           onMobileOpenChange={setMobileOpen}
           mobileDialogClassName={styles.customDrawer}
         >
-          <CloudItems onNavigate={() => setMobileOpen(false)} />
+          <NavigationItems onNavigate={() => setMobileOpen(false)} />
         </SideNavigation>
       </div>
     )
@@ -242,7 +195,7 @@ export const Controlled: Story = {
     return (
       <div className={styles.frame}>
         <SideNavigation ariaLabel="Main navigation" open={open} onOpenChange={setOpen}>
-          <CloudItems />
+          <NavigationItems />
         </SideNavigation>
       </div>
     )
@@ -256,84 +209,163 @@ export const PageTemplate: Story = {
     const [mobileOpen, setMobileOpen] = useState(false)
     return (
       <div className={styles.page}>
-        <header className={styles.pageHeader}>
-          {args.mobile && (
-            <IconButton
-              variant="ghost"
-              icon={Menu}
-              ariaLabel="Open navigation"
-              onClick={() => setMobileOpen(true)}
-              {...{ 'aria-controls': 'page-navigation', 'aria-expanded': mobileOpen }}
-            />
-          )}
-          <strong>Hazelcast</strong>
-          <span>Cloud</span>
-        </header>
-        <div className={styles.pageBody}>
-          <SideNavigation
-            id="page-navigation"
-            ariaLabel="Main navigation"
-            mobile={args.mobile}
-            mobileOpen={mobileOpen}
-            onMobileOpenChange={setMobileOpen}
-            showMobileTrigger={false}
-            mobileDialogClassName={styles.belowHeader}
-            storageKey="side-navigation-page"
-          >
-            <CloudItems onNavigate={() => setMobileOpen(false)} />
-          </SideNavigation>
-          <main className={styles.pageContent}>
-            <h1>Clusters</h1>
-            <p>Manage your Hazelcast clusters.</p>
-            <div className={styles.table}>
-              <div className={styles.tableHeader}>
-                <span>Name</span>
-                <span>Region</span>
-                <span>Status</span>
+        <SideNavigation
+          id="page-navigation"
+          ariaLabel="Main navigation"
+          mobile={args.mobile}
+          mobileOpen={mobileOpen}
+          onMobileOpenChange={setMobileOpen}
+          showMobileTrigger={false}
+          mobileDialogClassName={styles.belowHeader}
+          storageKey="side-navigation-page"
+        >
+          <NavigationItems onNavigate={() => setMobileOpen(false)} />
+        </SideNavigation>
+        <div className={styles.pageShell}>
+          <header className={styles.pageHeader}>
+            {args.mobile && (
+              <IconButton
+                variant="ghost"
+                icon={Menu}
+                ariaLabel="Open navigation"
+                onClick={() => setMobileOpen(true)}
+                {...{ 'aria-controls': 'page-navigation', 'aria-expanded': mobileOpen }}
+              />
+            )}
+            <strong>Hazelcast</strong>
+            <span>Cluster management</span>
+          </header>
+          <div className={styles.pageBody}>
+            <main className={styles.pageContent}>
+              <h1>Clusters</h1>
+              <p>Manage your Hazelcast clusters.</p>
+              <div className={styles.table}>
+                <div className={styles.tableHeader}>
+                  <span>Name</span>
+                  <span>Region</span>
+                  <span>Status</span>
+                </div>
+                <div className={styles.tableRow}>
+                  <span>Production</span>
+                  <span>US East</span>
+                  <span>Running</span>
+                </div>
+                <div className={styles.tableRow}>
+                  <span>Development</span>
+                  <span>EU West</span>
+                  <span>Running</span>
+                </div>
               </div>
-              <div className={styles.tableRow}>
-                <span>Production</span>
-                <span>US East</span>
-                <span>Running</span>
-              </div>
-              <div className={styles.tableRow}>
-                <span>Development</span>
-                <span>EU West</span>
-                <span>Running</span>
-              </div>
-            </div>
-          </main>
+            </main>
+          </div>
         </div>
       </div>
     )
   },
 }
 
+const ViewportPinnedPage = () => {
+  const [open, setOpen] = useState(false)
+  const { isMobile, mobileOpen, setMobileOpen } = useResponsiveNavigation()
+  return (
+    <div
+      className={`${styles.viewportPage} ${isMobile ? styles.viewportPageMobile : ''} ${!isMobile && open ? styles.viewportPageExpanded : ''}`}
+    >
+      <SideNavigation
+        id="viewport-navigation"
+        ariaLabel="Main navigation"
+        viewportPinned
+        mobile={isMobile}
+        mobileOpen={mobileOpen}
+        onMobileOpenChange={setMobileOpen}
+        showMobileTrigger={false}
+        open={open}
+        onOpenChange={setOpen}
+        footer="Version 5.13.0-SNAPSHOT"
+        footerVariant="subtle"
+        hideFooterWhenCollapsed
+      >
+        <NavigationItems onNavigate={() => setMobileOpen(false)} />
+      </SideNavigation>
+      <header className={styles.viewportHeader}>
+        {isMobile && (
+          <IconButton
+            variant="ghost"
+            icon={Menu}
+            ariaLabel="Open navigation"
+            onClick={() => setMobileOpen(true)}
+            {...{ 'aria-controls': 'viewport-navigation', 'aria-expanded': mobileOpen }}
+          />
+        )}
+        <strong>Hazelcast</strong>
+      </header>
+      <div className={styles.viewportBanner}>Cluster: Production | Status: Running</div>
+      <main className={styles.viewportContent}>
+        <h1>Members</h1>
+        <p>Cluster members and their current status.</p>
+        <div className={styles.table}>
+          <div className={styles.tableHeader}>
+            <span>Member</span>
+            <span>Address</span>
+            <span>Status</span>
+          </div>
+          {Array.from({ length: 16 }, (_, index) => (
+            <div key={index} className={styles.tableRow}>
+              <span>member-{index + 1}</span>
+              <span>10.0.0.{index + 1}</span>
+              <span>Running</span>
+            </div>
+          ))}
+        </div>
+      </main>
+    </div>
+  )
+}
+
+export const ViewportPinnedLayout: Story = {
+  tags: ['!dev'],
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <ResponsiveNavigationProvider breakpoint={960}>
+      <ViewportPinnedPage />
+    </ResponsiveNavigationProvider>
+  ),
+}
+
 const ResponsiveShellPage = () => {
   const { isMobile, mobileOpen, setMobileOpen } = useResponsiveNavigation()
   return (
     <div className={styles.page}>
-      <TopNavigation
-        logo="Hazelcast"
+      <SideNavigation
+        id="shell-navigation"
+        ariaLabel="Main navigation"
         mobile={isMobile}
-        mobileMenu={{ label: 'Open navigation', expanded: mobileOpen, controls: 'shell-navigation', onClick: () => setMobileOpen(true) }}
-      />
-      <div className={styles.pageBody}>
-        <SideNavigation
-          id="shell-navigation"
-          ariaLabel="Main navigation"
-          mobile={isMobile}
-          mobileOpen={mobileOpen}
-          onMobileOpenChange={setMobileOpen}
-          showMobileTrigger={false}
-          storageKey="side-navigation-shell"
-        >
-          <CloudItems onNavigate={() => setMobileOpen(false)} />
-        </SideNavigation>
-        <main className={styles.pageContent}>
-          <h1>Resize the window</h1>
-          <p>Below 960px the sidebar becomes a drawer opened from the header.</p>
-        </main>
+        mobileOpen={mobileOpen}
+        onMobileOpenChange={setMobileOpen}
+        showMobileTrigger={false}
+        storageKey="side-navigation-shell"
+      >
+        <NavigationItems onNavigate={() => setMobileOpen(false)} />
+      </SideNavigation>
+      <div className={styles.pageShell}>
+        <header className={styles.pageHeader}>
+          {isMobile && (
+            <IconButton
+              variant="ghost"
+              icon={Menu}
+              ariaLabel="Open navigation"
+              onClick={() => setMobileOpen(true)}
+              {...{ 'aria-controls': 'shell-navigation', 'aria-expanded': mobileOpen }}
+            />
+          )}
+          <strong>Hazelcast</strong>
+        </header>
+        <div className={styles.pageBody}>
+          <main className={styles.pageContent}>
+            <h1>Resize the window</h1>
+            <p>Below 960px the sidebar becomes a drawer opened from the header.</p>
+          </main>
+        </div>
       </div>
     </div>
   )

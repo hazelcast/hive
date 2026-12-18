@@ -60,6 +60,8 @@ const AppSidebarContent = ({
   )
 
   const currentOpen = controlledOpen ?? isOpen
+  const reserveFooterSpace = variant === 'modern' && hideFooterWhenCollapsed
+  const hiddenFooter = reserveFooterSpace && !currentOpen
   const setOpen = useCallback(
     (value: boolean) => {
       if (controlledOpen === undefined) setIsOpen(value)
@@ -104,8 +106,18 @@ const AppSidebarContent = ({
         <div className={styles.wrapper}>
           <div className={styles.content}>{children}</div>
         </div>
-        {footer && (!hideFooterWhenCollapsed || !isCollapsed) && (
-          <footer className={cn(styles.footer, { [styles.subtleFooter]: footerVariant === 'subtle' })}>{footer}</footer>
+        {footer && (!hideFooterWhenCollapsed || !isCollapsed || reserveFooterSpace) && (
+          <footer
+            className={cn(styles.footer, {
+              [styles.subtleFooter]: footerVariant === 'subtle',
+              [styles.reservedFooter]: reserveFooterSpace,
+              [styles.hiddenFooter]: hiddenFooter,
+            })}
+            aria-hidden={hiddenFooter || undefined}
+            inert={hiddenFooter || undefined}
+          >
+            {reserveFooterSpace ? <div className={styles.footerContent}>{footer}</div> : footer}
+          </footer>
         )}
       </appSidebarContext.Provider>
     </aside>

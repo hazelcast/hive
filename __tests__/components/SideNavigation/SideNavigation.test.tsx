@@ -22,6 +22,65 @@ describe('SideNavigation', () => {
 
   beforeEach(() => localStorage.clear())
 
+  it('pins desktop navigation to the viewport and keeps the existing parent-sized default', () => {
+    const pinned = render(<SideNavigation ariaLabel="Main navigation" viewportPinned />)
+
+    expect(screen.getByRole('complementary')).toHaveClass(styles.pinned)
+    expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument()
+
+    pinned.unmount()
+    localStorage.clear()
+    render(<SideNavigation ariaLabel="Main navigation" />)
+
+    expect(screen.getByRole('complementary')).not.toHaveClass(styles.pinned)
+    expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toBeInTheDocument()
+  })
+
+  it('reserves section title space in the collapsed rail without exposing the title', () => {
+    const section = (
+      <SideNavigationSection label="Workspace">
+        <SideNavigationItem label="Overview" icon={Home} href="/" />
+      </SideNavigationSection>
+    )
+    const { rerender } = render(
+      <SideNavigation ariaLabel="Main navigation" open>
+        {section}
+      </SideNavigation>,
+    )
+
+    const title = screen.getByText('Workspace', { selector: 'h2' })
+    expect(title).not.toHaveAttribute('aria-hidden', 'true')
+
+    rerender(
+      <SideNavigation ariaLabel="Main navigation" open={false}>
+        {section}
+      </SideNavigation>,
+    )
+
+    expect(title).toHaveClass(styles.sectionLabelHidden)
+    expect(title).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('fades item text in only while the desktop navigation is expanded', () => {
+    const item = <SideNavigationItem label="Overview" icon={Home} href="/" />
+    const { rerender } = render(
+      <SideNavigation ariaLabel="Main navigation" open={false}>
+        {item}
+      </SideNavigation>,
+    )
+
+    const label = screen.getByText('Overview')
+    expect(label).not.toHaveClass(styles.labelExpanded)
+
+    rerender(
+      <SideNavigation ariaLabel="Main navigation" open>
+        {item}
+      </SideNavigation>,
+    )
+
+    expect(label).toHaveClass(styles.labelExpanded)
+  })
+
   it('keeps the leading action independent of the primary row and hides it in the collapsed rail', async () => {
     const user = userEvent.setup()
     const onNavigate = jest.fn()
@@ -187,15 +246,27 @@ describe('SideNavigation', () => {
   })
 
   it('keeps an iconless collapsed item label visible', () => {
-    render(
-      <SideNavigation ariaLabel="Main" open={false}>
+    const items = (
+      <>
         <SideNavigationItem label="Documentation" href="/docs" />
         <SideNavigationItem label="Home" icon={Home} href="/" />
+      </>
+    )
+    const { rerender } = render(
+      <SideNavigation ariaLabel="Main" open={false}>
+        {items}
       </SideNavigation>,
     )
     expect(screen.getByRole('link', { name: 'Documentation' })).toHaveClass('collapsed')
     expect(screen.getByRole('link', { name: 'Documentation' })).not.toHaveClass('hasIcon')
     expect(screen.getByRole('link', { name: 'Home' })).toHaveClass('hasIcon')
+
+    rerender(
+      <SideNavigation ariaLabel="Main" open>
+        {items}
+      </SideNavigation>,
+    )
+    expect(screen.getByRole('link', { name: 'Documentation' })).not.toHaveClass(styles.labelExpanded)
   })
 
   it('supports externally controlled desktop state', async () => {

@@ -3,6 +3,7 @@ import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react'
 import cn from 'classnames'
 import { Icon as FeatherIcon, Menu, X } from 'react-feather'
 
+import sidebarStyles from '../AppSidebar/AppSidebar.module.css'
 import { AppSidebarProps, AppSidebarWithStorageNamespace } from '../AppSidebar/AppSidebar'
 import { appSidebarContext } from '../AppSidebar/appSidebarContext'
 import { IconButton } from '../IconButton'
@@ -12,6 +13,7 @@ import styles from './SideNavigation.module.css'
 export interface SideNavigationProps extends Omit<AppSidebarProps, 'variant' | 'hideToggle'> {
   ariaLabel: string
   id?: string
+  viewportPinned?: boolean
   mobile?: boolean
   mobileOpen?: boolean
   initialMobileOpen?: boolean
@@ -24,7 +26,9 @@ export interface SideNavigationProps extends Omit<AppSidebarProps, 'variant' | '
 export const SideNavigation = ({
   ariaLabel,
   id,
+  viewportPinned = false,
   mobile = false,
+  initialOpen = !viewportPinned,
   mobileOpen: controlledMobileOpen,
   initialMobileOpen = false,
   onMobileOpenChange,
@@ -58,7 +62,12 @@ export const SideNavigation = ({
 
   if (!mobile)
     return (
-      <AppSidebarWithStorageNamespace {...sidebarProps} variant="modern">
+      <AppSidebarWithStorageNamespace
+        {...sidebarProps}
+        className={cn({ [styles.pinned]: viewportPinned, [sidebarStyles.viewportPinned]: viewportPinned }, sidebarProps.className)}
+        initialOpen={initialOpen}
+        variant="modern"
+      >
         {content}
       </AppSidebarWithStorageNamespace>
     )
@@ -90,6 +99,7 @@ export const SideNavigation = ({
             variant="modern"
             open
             hideToggle
+            hideFooterWhenCollapsed={false}
           >
             <div className={styles.mobileHeader}>
               <button
@@ -120,7 +130,11 @@ export const SideNavigationSection = ({ label, ariaLabel, children }: SideNaviga
   const { isOpen } = useContext(appSidebarContext)
   return (
     <section aria-label={ariaLabel ?? (typeof label === 'string' ? label : undefined)} className={styles.section}>
-      {label != null && isOpen && <h2 className={styles.sectionLabel}>{label}</h2>}
+      {label != null && (
+        <h2 className={cn(styles.sectionLabel, { [styles.sectionLabelHidden]: !isOpen })} aria-hidden={!isOpen}>
+          {label}
+        </h2>
+      )}
       {children}
     </section>
   )
@@ -187,7 +201,7 @@ export const SideNavigationItem = ({
   const content = (
     <>
       {ItemIcon && <ItemIcon className={styles.icon} aria-hidden="true" />}
-      <span className={styles.label}>{label}</span>
+      <span className={cn(styles.label, { [styles.labelExpanded]: isOpen && !!ItemIcon })}>{label}</span>
       {badge != null && <span className={styles.badge}>{badge}</span>}
     </>
   )

@@ -4,18 +4,38 @@
   flex-direction: column;
 }
 
+.pinned.pinned {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  height: auto;
+  z-index: var(--hive-z-index-1000);
+}
+
 .section {
   display: flex;
   flex-direction: column;
 }
 
 .sectionLabel {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--hive-grid) * 4);
   margin: 0;
-  padding: calc(var(--hive-grid) * 4) calc(var(--hive-grid) * 3) var(--hive-grid);
+  padding: 0 calc(var(--hive-grid) * 3);
   color: var(--hive-color-text-secondary-v4);
   font-size: var(--hive-font-size-body-smaller);
   font-weight: var(--hive-font-weight-text-bold);
+  line-height: 1;
   text-transform: uppercase;
+}
+
+.sectionLabelHidden {
+  visibility: hidden;
+}
+
+:is(.item, .row, .disabledItem) + :is(.item, .row, .disabledItem) {
+  margin-block-start: var(--hive-grid);
 }
 
 .item.item.item {
@@ -120,10 +140,24 @@
   stroke-width: var(--hive-icon-stroke-width);
 }
 
+@keyframes sideNavigationFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 .label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.labelExpanded {
+  animation: sideNavigationFadeIn 500ms ease-in forwards;
 }
 
 .badge {
@@ -139,6 +173,7 @@
     height: var(--hive-border-width);
     overflow: hidden;
     clip-path: inset(50%);
+    opacity: 0;
     white-space: nowrap;
   }
 
@@ -179,6 +214,10 @@
   .backdrop,
   .panel {
     transition: none;
+  }
+
+  .labelExpanded {
+    animation: none;
   }
 }
 
