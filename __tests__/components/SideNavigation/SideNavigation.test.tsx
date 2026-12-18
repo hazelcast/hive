@@ -28,6 +28,168 @@ describe('SideNavigation', () => {
 
   beforeEach(() => localStorage.clear())
 
+  it.each([
+    { open: true, reducedMotion: false },
+    { open: false, reducedMotion: true },
+  ])('indicates and scrolls overflowing items (open: $open, reduced motion: $reducedMotion)', async ({ open, reducedMotion }) => {
+    const resizeCallbacks: (() => void)[] = []
+    const intersectionCallbacks: ((visible: boolean) => void)[] = []
+    const resizeObserver = jest.spyOn(window, 'ResizeObserver').mockImplementation((callback) => {
+      const observer: ResizeObserver = { observe: jest.fn(), unobserve: jest.fn(), disconnect: jest.fn() }
+      resizeCallbacks.push(() => callback([], observer))
+      return observer
+    })
+    const intersectionObserver = jest.spyOn(window, 'IntersectionObserver').mockImplementation((callback, options) => {
+      const observer: IntersectionObserver = {
+        root: options?.root ?? null,
+        rootMargin: '0px',
+        thresholds: [1],
+        observe: jest.fn((target: Element) => {
+          intersectionCallbacks.push((visible) =>
+            callback(
+              [
+                {
+                  target,
+                  isIntersecting: visible,
+                  intersectionRatio: visible ? 1 : 0,
+                  boundingClientRect: target.getBoundingClientRect(),
+                  intersectionRect: target.getBoundingClientRect(),
+                  rootBounds: null,
+                  time: 0,
+                },
+              ],
+              observer,
+            ),
+          )
+        }),
+        unobserve: jest.fn(),
+        disconnect: jest.fn(),
+        takeRecords: () => [],
+      }
+      return observer
+    })
+    const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia')
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: jest.fn().mockReturnValue({ matches: reducedMotion }),
+    })
+    const result = render(
+      <SideNavigation ariaLabel="Main navigation" open={open}>
+        <SideNavigationItem label="Overview" icon={Home} href="/" />
+      </SideNavigation>,
+    )
+    try {
+      expect(screen.queryByRole('button', { name: 'Scroll navigation down' })).not.toBeInTheDocument()
+      const content = screen.getByRole('navigation').parentElement!
+      const scroller = content.parentElement!
+      let contentHeight = 500
+      let viewportHeight = 200
+      const scrollTo = jest.fn()
+      Object.defineProperty(content, 'scrollHeight', { configurable: true, get: () => contentHeight })
+      Object.defineProperties(scroller, {
+        clientHeight: { configurable: true, get: () => viewportHeight },
+        scrollHeight: { configurable: true, get: () => contentHeight },
+        scrollTo: { configurable: true, value: scrollTo },
+      })
+      const resize = () => act(() => resizeCallbacks.forEach((callback) => callback()))
+      const intersect = (visible: boolean) => act(() => intersectionCallbacks.forEach((callback) => callback(visible)))
+      resize()
+      intersect(false)
+      const cue = screen.getByRole('button', { name: 'Scroll navigation down' })
+      expect(cue).toHaveAttribute('aria-controls', scroller.id)
+      await userEvent.click(cue)
+      expect(scrollTo).toHaveBeenLastCalledWith({ top: 500, behavior: reducedMotion ? 'auto' : 'smooth' })
+
+      intersect(true)
+      expect(cue).toHaveAccessibleName('Scroll navigation up')
+      await userEvent.click(cue)
+      expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })
+      intersect(false)
+      expect(cue).toHaveAccessibleName('Scroll navigation down')
+
+      viewportHeight = 600
+      resize()
+      expect(screen.queryByRole('button', { name: 'Scroll navigation down' })).not.toBeInTheDocument()
+      contentHeight = 900
+      resize()
+      expect(screen.getByRole('button', { name: 'Scroll navigation down' })).toBeInTheDocument()
+      contentHeight = 0
+      resize()
+      expect(screen.queryByRole('button', { name: 'Scroll navigation down' })).not.toBeInTheDocument()
+    } finally {
+      result.unmount()
+      resizeObserver.mockRestore()
+      intersectionObserver.mockRestore()
+      if (originalMatchMedia) Object.defineProperty(window, 'matchMedia', originalMatchMedia)
+      else Reflect.deleteProperty(window, 'matchMedia')
+    }
+  })
+
+  it('can disable the overflow control', () => {
+    const observer = jest.spyOn(window, 'IntersectionObserver')
+    render(
+      <SideNavigation ariaLabel="Main navigation" showScrollIndicator={false}>
+        <SideNavigationItem label="Overview" icon={Home} href="/" />
+      </SideNavigation>,
+    )
+    expect(screen.getByRole('link', { name: 'Overview' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: /Scroll navigation/ })).not.toBeInTheDocument()
+    expect(observer).not.toHaveBeenCalled()
+    observer.mockRestore()
+  })
+
+  it('renders full-height navigation open by default', () => {
+    render(<SideNavigation ariaLabel="Main navigation" />)
+
+    expect(screen.getByRole('complementary')).toHaveClass(styles.fullHeight)
+    expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toBeInTheDocument()
+  })
+
+  it('reserves section title space in the collapsed rail without exposing the title', () => {
+    const section = (
+      <SideNavigationSection label="Workspace">
+        <SideNavigationItem label="Overview" icon={Home} href="/" />
+      </SideNavigationSection>
+    )
+    const { rerender } = render(
+      <SideNavigation ariaLabel="Main navigation" open>
+        {section}
+      </SideNavigation>,
+    )
+
+    const title = screen.getByText('Workspace', { selector: 'h2' })
+    expect(title).not.toHaveAttribute('aria-hidden', 'true')
+
+    rerender(
+      <SideNavigation ariaLabel="Main navigation" open={false}>
+        {section}
+      </SideNavigation>,
+    )
+
+    expect(title).toHaveClass(styles.sectionLabelHidden)
+    expect(title).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('fades item text in only while the desktop navigation is expanded', () => {
+    const item = <SideNavigationItem label="Overview" icon={Home} href="/" />
+    const { rerender } = render(
+      <SideNavigation ariaLabel="Main navigation" open={false}>
+        {item}
+      </SideNavigation>,
+    )
+
+    const label = screen.getByText('Overview')
+    expect(label).not.toHaveClass(styles.labelExpanded)
+
+    rerender(
+      <SideNavigation ariaLabel="Main navigation" open>
+        {item}
+      </SideNavigation>,
+    )
+
+    expect(label).toHaveClass(styles.labelExpanded)
+  })
+
   it('exposes availability without relying on the status-dot color', () => {
     render(
       <SideNavigation ariaLabel="Main navigation" open>
@@ -111,6 +273,55 @@ describe('SideNavigation', () => {
     expect(screen.getByTestId('sidebar-menu-item-title')).not.toHaveClass(styles.indented)
   })
 
+  it('supports an optional trailing favorite action without indenting or activating the destination', async () => {
+    const user = userEvent.setup()
+    const onNavigate = jest.fn()
+    const FavoriteItem = () => {
+      const [favorite, setFavorite] = useState(false)
+      return (
+        <SideNavigationItem
+          label="Members"
+          href="#members"
+          icon={Home}
+          badge={3}
+          onClick={onNavigate}
+          trailingAction={
+            <button aria-pressed={favorite} onClick={() => setFavorite(!favorite)}>
+              Favorite Members
+            </button>
+          }
+        />
+      )
+    }
+    const { rerender } = render(
+      <SideNavigation ariaLabel="Main navigation" open>
+        <FavoriteItem />
+      </SideNavigation>,
+    )
+    const link = screen.getByRole('link', { name: 'Members 3' })
+    const favorite = screen.getByRole('button', { name: 'Favorite Members' })
+    expect(link).not.toContainElement(favorite)
+    expect(link).not.toHaveClass(styles.indented)
+    link.focus()
+    await user.tab()
+    expect(favorite).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(favorite).toHaveAttribute('aria-pressed', 'true')
+    expect(onNavigate).not.toHaveBeenCalled()
+    await user.click(favorite)
+    expect(favorite).toHaveAttribute('aria-pressed', 'false')
+    await user.click(link)
+    expect(onNavigate).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <SideNavigation ariaLabel="Main navigation" open={false}>
+        <FavoriteItem />
+      </SideNavigation>,
+    )
+    expect(screen.queryByRole('button', { name: 'Favorite Members' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Members/ })).not.toHaveClass(styles.indented)
+  })
+
   it('exposes stable class hooks for the mobile drawer internals', async () => {
     render(
       <SideNavigation
@@ -120,7 +331,6 @@ describe('SideNavigation', () => {
         className="sidebar-root-slot"
         mobileDialogClassName="mobile-dialog-slot"
         classNames={{
-          mobileTrigger: 'mobile-trigger-slot',
           mobileBackdrop: 'mobile-backdrop-slot',
           mobilePanel: 'mobile-panel-slot',
           mobileCloseButton: 'mobile-close-slot',
@@ -129,14 +339,7 @@ describe('SideNavigation', () => {
     )
 
     await screen.findByRole('dialog')
-    const mobileSlots = [
-      'sidebar-root-slot',
-      'mobile-dialog-slot',
-      'mobile-trigger-slot',
-      'mobile-backdrop-slot',
-      'mobile-panel-slot',
-      'mobile-close-slot',
-    ]
+    const mobileSlots = ['sidebar-root-slot', 'mobile-dialog-slot', 'mobile-backdrop-slot', 'mobile-panel-slot', 'mobile-close-slot']
     mobileSlots.forEach((className) => expect(document.querySelector(`.${className}`)).toBeInTheDocument())
   })
 
@@ -208,8 +411,9 @@ describe('SideNavigation', () => {
 
   it('hides an expanded section when the sidebar collapses and opens both on selection', async () => {
     const user = userEvent.setup()
+    localStorage.setItem('collapsed-expandable-section', 'false')
     render(
-      <SideNavigation ariaLabel="Main navigation" initialOpen={false} storageKey="collapsed-expandable-section">
+      <SideNavigation ariaLabel="Main navigation" storageKey="collapsed-expandable-section">
         <SideNavigationExpandableSection label="Workspace" defaultExpanded>
           <a href="/overview">Overview</a>
         </SideNavigationExpandableSection>
@@ -231,12 +435,12 @@ describe('SideNavigation', () => {
 
   it('styles the footer wrapper only when opted in, including in the mobile drawer', async () => {
     const footer = <span>Version</span>
-    const { rerender } = render(<SideNavigation ariaLabel="Main navigation" initialOpen footer={footer} />)
+    const { rerender } = render(<SideNavigation ariaLabel="Main navigation" footer={footer} />)
 
     expect(screen.getByText('Version').closest('footer')).toHaveClass(sidebarStyles.footer)
     expect(screen.getByText('Version').closest('footer')).not.toHaveClass(sidebarStyles.subtleFooter)
 
-    rerender(<SideNavigation ariaLabel="Main navigation" initialOpen footer={footer} footerVariant="subtle" />)
+    rerender(<SideNavigation ariaLabel="Main navigation" footer={footer} footerVariant="subtle" />)
 
     expect(screen.getByText('Version').closest('footer')).toHaveClass(sidebarStyles.subtleFooter)
 
@@ -248,7 +452,7 @@ describe('SideNavigation', () => {
   it('renders app-provided navigation and permissions with native semantics', () => {
     const onClick = jest.fn()
     render(
-      <SideNavigation ariaLabel="Main navigation" initialOpen>
+      <SideNavigation ariaLabel="Main navigation">
         <SideNavigationSection label="Workspace">
           <SideNavigationItem
             label="Overview"
@@ -291,7 +495,7 @@ describe('SideNavigation', () => {
   it('keeps collapsed item names accessible and updates uncontrolled state', async () => {
     const user = userEvent.setup()
     render(
-      <SideNavigation ariaLabel="Main navigation" initialOpen>
+      <SideNavigation ariaLabel="Main navigation">
         <SideNavigationItem label="Overview" icon={Home} href="/" />
       </SideNavigation>,
     )
@@ -303,7 +507,7 @@ describe('SideNavigation', () => {
   })
 
   it('restores a collapsed sidebar after remount and isolates storage keys', () => {
-    const sidebar = (storageKey: string) => <SideNavigation ariaLabel="Main" storageKey={storageKey} initialOpen />
+    const sidebar = (storageKey: string) => <SideNavigation ariaLabel="Main" storageKey={storageKey} />
     const { unmount } = render(sidebar('first-sidebar'))
     fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
     expect(localStorage.getItem('first-sidebar')).toBe('false')
@@ -351,15 +555,27 @@ describe('SideNavigation', () => {
   })
 
   it('keeps an iconless collapsed item label visible', () => {
-    render(
-      <SideNavigation ariaLabel="Main" open={false}>
+    const items = (
+      <>
         <SideNavigationItem label="Documentation" href="/docs" />
         <SideNavigationItem label="Home" icon={Home} href="/" />
+      </>
+    )
+    const { rerender } = render(
+      <SideNavigation ariaLabel="Main" open={false}>
+        {items}
       </SideNavigation>,
     )
     expect(screen.getByRole('link', { name: 'Documentation' })).toHaveClass('collapsed')
     expect(screen.getByRole('link', { name: 'Documentation' })).not.toHaveClass('hasIcon')
     expect(screen.getByRole('link', { name: 'Home' })).toHaveClass('hasIcon')
+
+    rerender(
+      <SideNavigation ariaLabel="Main" open>
+        {items}
+      </SideNavigation>,
+    )
+    expect(screen.getByRole('link', { name: 'Documentation' })).not.toHaveClass(styles.labelExpanded)
   })
 
   it('supports externally controlled desktop state', async () => {
@@ -379,21 +595,18 @@ describe('SideNavigation', () => {
     rerender(<SideNavigation id="main-nav" ariaLabel="Main" open={false} />)
     expect(screen.getByRole('navigation')).toHaveAttribute('id', 'main-nav')
     rerender(<SideNavigation id="main-nav" ariaLabel="Main" mobile mobileOpen={false} mobileDialogClassName="below-header" />)
-    const trigger = screen.getByRole('button', { name: 'Open Main' })
-    expect(trigger).toHaveAttribute('aria-controls', 'main-nav')
-    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('button', { name: 'Open Main' })).not.toBeInTheDocument()
     expect(document.getElementById('main-nav')).toBeInTheDocument()
     rerender(<SideNavigation id="main-nav" ariaLabel="Main" mobile mobileOpen mobileDialogClassName="below-header" />)
     expect(await screen.findByRole('dialog')).toHaveClass('below-header')
     expect(document.getElementById('main-nav')).toBeInTheDocument()
-    expect(trigger).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('exposes a disabled reason on keyboard focus without activating the item', async () => {
     const user = userEvent.setup()
     const onClick = jest.fn()
     render(
-      <SideNavigation ariaLabel="Main" initialOpen>
+      <SideNavigation ariaLabel="Main">
         <SideNavigationItem label="SQL" disabled disabledTooltip="Select a cluster first" onClick={onClick} />
       </SideNavigation>,
     )
@@ -513,12 +726,30 @@ describe('SideNavigation', () => {
   it('opens the mobile dialog, focuses close, closes on Escape and restores focus', async () => {
     const user = userEvent.setup()
     const onMobileOpenChange = jest.fn()
-    render(
-      <SideNavigation ariaLabel="Main navigation" mobile onMobileOpenChange={onMobileOpenChange}>
-        <SideNavigationItem label="Overview" href="/" />
-      </SideNavigation>,
-    )
-    const trigger = screen.getByRole('button', { name: 'Open Main navigation' })
+    const Host = () => {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button aria-controls="main-nav" aria-expanded={open} onClick={() => setOpen(true)}>
+            Open navigation
+          </button>
+          <SideNavigation
+            id="main-nav"
+            ariaLabel="Main navigation"
+            mobile
+            mobileOpen={open}
+            onMobileOpenChange={(value) => {
+              onMobileOpenChange(value)
+              setOpen(value)
+            }}
+          >
+            <SideNavigationItem label="Overview" href="/" />
+          </SideNavigation>
+        </>
+      )
+    }
+    render(<Host />)
+    const trigger = screen.getByRole('button', { name: 'Open navigation' })
     await user.click(trigger)
     expect(await screen.findByRole('dialog', { name: 'Main navigation' })).toHaveAttribute('aria-modal', 'true')
     const close = screen.getByRole('button', { name: 'Close Main navigation' })
@@ -526,7 +757,7 @@ describe('SideNavigation', () => {
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(() => expect(trigger).toHaveFocus())
-    expect(onMobileOpenChange.mock.calls).toEqual([[true], [false]])
+    expect(onMobileOpenChange.mock.calls).toEqual([[false]])
   })
 
   it('requests a controlled mobile close on backdrop click', async () => {
@@ -565,18 +796,15 @@ describe('SideNavigation', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
-  it('closes an uncontrolled drawer when leaving mobile and stays closed on return', async () => {
-    const user = userEvent.setup()
+  it('closes an initially open uncontrolled drawer when leaving mobile and stays closed on return', async () => {
     const onMobileOpenChange = jest.fn()
-    const { rerender } = render(<SideNavigation ariaLabel="Main" mobile onMobileOpenChange={onMobileOpenChange} />)
-    await user.click(screen.getByRole('button', { name: 'Open Main' }))
+    const { rerender } = render(<SideNavigation ariaLabel="Main" mobile initialMobileOpen onMobileOpenChange={onMobileOpenChange} />)
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
     await act(async () => rerender(<SideNavigation ariaLabel="Main" mobile={false} onMobileOpenChange={onMobileOpenChange} />))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await act(async () => rerender(<SideNavigation ariaLabel="Main" mobile onMobileOpenChange={onMobileOpenChange} />))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Open Main' })).toHaveAttribute('aria-expanded', 'false')
-    expect(onMobileOpenChange.mock.calls).toEqual([[true], [false]])
+    expect(onMobileOpenChange.mock.calls).toEqual([[false]])
   })
 
   it('requests a controlled drawer close when leaving mobile', async () => {

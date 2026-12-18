@@ -32,7 +32,7 @@ grep -r "@hazelcast/ui/old" src --include="*.tsx" --include="*.ts"
 | Updated  | `Button`                                                    | HIVE 4.0 rebrand; `color` × `variant` axes (variant: contained/outlined/ghost/link, color: primary/secondary/warning/danger); `tooltipColor` removed; `size` reintroduced (`small`/`regular`); `capitalize` removed; SCSS → CSS | ✅              |
 | Updated  | `IconButton`                                                | HIVE 4.0 rebrand; `kind` → `variant`; `size` is `sm`/`md`/`lg`; `padding` removed; SCSS → CSS                                                                                                                                   | ✅              |
 | New      | `ButtonGroup`                                               | Group of joined `Button`s sharing border-radius and shadow                                                                                                                                                                      | n/a             |
-| New      | `SideNavigation`                                            | Composable desktop navigation and mobile drawer; one shared sidebar implementation with `AppSidebar` items and sections                                                                                                         | n/a             |
+| New      | `SideNavigation`                                            | Full-height desktop navigation and mobile drawer; defaults open and uses an application-owned mobile trigger                                                                                                                    | n/a             |
 | Removed  | `TopNavigation`                                             | Removed along with its type export; migrate header content and controls to an application-owned layout                                                                                                                          | ❌              |
 | Updated  | `Toggle`                                                    | HIVE 4.0 pill switch; SCSS → CSS; no ON/OFF label                                                                                                                                                                               | ✅              |
 | Updated  | `TextField`                                                 | HIVE 4.0 rebrand; 36px height; 8px radius; `--hive-*` tokens; SCSS → CSS                                                                                                                                                        | ✅              |
@@ -77,17 +77,34 @@ Native option titles contain the option label and appear whether or not it is tr
 
 ### Side navigation integration
 
-`SideNavigation` uses one shared sidebar implementation with `AppSidebarItem`, `AppSidebarSection`, and favorites. The internal legacy/modern variant split has been removed; items, sections, and favorite buttons always use the current sidebar design. The public `SideNavigation` API is unchanged. For a Cloud navigation that defaults to collapsed, use `initialOpen={false}` and choose an application-specific `storageKey`. Persisted values override `initialOpen`, including a stored `false`. The default key is `SideBarMenu`; reuse it only when its existing preference should carry over. Favorites and section states use the existing shared keys by default, even with a custom `storageKey`. Set `namespaceStorage` to isolate them by key; existing values are not migrated automatically. Migrating or clearing an old key is the consumer's choice.
+- Choose an application-specific `storageKey`; desktop navigation starts open unless a persisted state exists. Legacy AppSidebar favorites and section state use their existing shared keys; SideNavigation examples manage favorites separately. Existing keys are not migrated automatically.
+- For external controls, provide a stable `id`, connect `aria-controls`, and reflect controlled state with `aria-expanded`. Use `mobileOpen`/`onMobileOpenChange` for the modal drawer. `ResponsiveNavigationProvider` and `useResponsiveNavigation()` optionally share breakpoint and drawer state with the header.
+- Use `mobileDialogClassName` for a drawer's header offset and `--side-navigation-panel-width` / `--side-navigation-backdrop-background` overrides. The header remains outside the modal focus scope.
+- Desktop navigation is always viewport-height and participates in the page layout. Place it beside the entire page, including the header, to span top to bottom. Its expanded width is content-sized (minimum 256px); the collapsed rail is 64px. Flex or grid layouts can reserve the actual width automatically.
+- Remove manual indentation from children of `SideNavigationExpandableSection`; use `nested` only for standalone items.
+- Optional `trailingAction` adds an independent pin/action outside the destination link. Keep favorites and route selection in application state; mark only one copy of a destination active.
+- Set `showScrollIndicator={false}` to opt out of the new overflow arrow.
 
-For a footer that should disappear in the collapsed rail, set `hideFooterWhenCollapsed`. For external desktop or mobile controls, give `SideNavigation` a stable `id` and use it for the control's `aria-controls`, with `aria-expanded` reflecting the controlled state. For a mobile drawer below a header, use `mobileDialogClassName` to set its top offset with the same CSS token-based height as the header. The drawer remains modal, so the header is not interactive while it is open. See the SideNavigation Storybook documentation for router adapters and examples.
+See the SideNavigation Storybook documentation for component behavior, editable examples, router adapters, and styling hooks.
 
-Children of `SideNavigationExpandableSection` are indented automatically, including wrapped items and `AppSidebarItem` children. Use `nested` only for standalone items that need the same indentation. Child labels sit 12px inside their row highlight instead of 24px, while highlight positions, dimensions, and trailing badge positions remain unchanged. Favorite actions occupy the section-icon column without overlapping the indented row; collapsed row backgrounds center their icons.
+For applications using an earlier SideNavigation preview, replace removed options as follows. There is no `/old` fallback for this new component.
 
-Expanded sidebars and mobile drawers grow to fit single-line labels and badges instead of wrapping navigation text, preserving at least 12px between labels and trailing badges. The desktop minimum remains 224px and the mobile minimum remains 256px, limited by the available container or viewport width. At that limit, labels truncate with an ellipsis rather than wrapping. The collapsed rail remains 64px. See the **Flexible Width** examples for long native and compatibility labels.
+| Earlier option                                     | Replacement                                                                                                                                                            |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `initialOpen`                                      | The default is open; use controlled `open` and `onOpenChange` if another initial state is required. Existing persisted state still takes precedence when uncontrolled. |
+| `namespaceStorage`                                 | Legacy favorites and section keys are shared; migrate any previously namespaced values explicitly or manage this state in the application.                             |
+| `showMobileTrigger` and `classNames.mobileTrigger` | Provide and style an application-owned trigger; control the drawer with `mobileOpen` and `onMobileOpenChange`.                                                         |
+| `viewportPinned`                                   | Full-height layout is standard; place the navigation and page shell as siblings.                                                                                       |
 
-Section icons keep the same horizontal position when toggling the rail. The sidebar separator no longer consumes layout width, and the toggle keeps a fixed height rather than shrinking when the expanded content overflows.
+```tsx
+// Before
+<SideNavigation ariaLabel="Main" initialOpen={false} viewportPinned showMobileTrigger={false} />
 
-`AppSidebarItem` buttons, including section toggles, use a native `title` only while the sidebar is collapsed. The title uses `aria-label` when supplied, otherwise the item title. This replaces the outer Radix tooltip, avoiding controlled/uncontrolled warnings when collapsing or expanding. Buttons keep their item or custom accessible label; disabled-reason tooltips are unaffected.
+// After: the host owns the trigger and mobile state
+<button aria-controls="main-nav" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>Open navigation</button>
+<SideNavigation id="main-nav" ariaLabel="Main" mobile={isMobile}
+  mobileOpen={mobileOpen} onMobileOpenChange={setMobileOpen} />
+```
 
 Status icons must use semantic foreground tokens, not raw palette colors or inherited menu text. For example:
 
@@ -95,7 +112,7 @@ Status icons must use semantic foreground tokens, not raw palette colors or inhe
 <Icon icon={AlertTriangle} size="small" color="var(--hive-color-warning-text-v4)" ariaLabel="Members require attention" />
 ```
 
-Use `--hive-color-error-text-v4`, `--hive-color-success-text-v4`, and `--hive-color-info-text-v4` for error, success, and information respectively. These tokens adapt to light and dark schemes. Give meaningful icons an accessible label (or hide them when adjacent text already conveys the same status); color alone must not convey status. The **Theme and Status Coverage** story shows all four states and both collapsed and expanded navigation in both schemes.
+Use `--hive-color-error-text-v4`, `--hive-color-success-text-v4`, and `--hive-color-info-text-v4` for error, success, and information respectively. These tokens adapt to light and dark schemes. Give meaningful icons an accessible label (or hide them when adjacent text already conveys the same status); color alone must not convey status.
 
 ### `TopNavigation` removal
 
