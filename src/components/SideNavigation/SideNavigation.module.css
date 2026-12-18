@@ -114,14 +114,45 @@
 }
 
 .item.item.item.withTrailingAction {
-  padding-inline-end: calc(var(--hive-grid) * 11);
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  grid-template-columns: subgrid;
+
+  > .icon {
+    grid-column: 1;
+  }
+
+  > .label {
+    grid-column: 2;
+  }
+
+  > .badge {
+    grid-column: 4;
+    margin-left: 0;
+  }
+
+  &:not(.hasIcon) > .label {
+    grid-column: 1 / 3;
+  }
+}
+
+.rowWithTrailingAction {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) calc(var(--hive-grid) * 7) max-content;
+  column-gap: calc(var(--hive-grid) * 3);
+  align-items: center;
+}
+
+.leadingAction {
+  position: absolute;
+  inset-inline-start: calc(var(--hive-grid) * 1.5);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
 }
 
 .leadingAction,
 .trailingAction {
-  position: absolute;
-  inset-block-start: 50%;
-  transform: translateY(-50%);
   display: flex;
 
   & > :is(button, a[href]) {
@@ -134,16 +165,19 @@
   }
 }
 
-.leadingAction {
-  inset-inline-start: calc(var(--hive-grid) * 1.5);
-}
-
 .trailingAction {
-  inset-inline-end: calc(var(--hive-grid) * 1.5);
+  position: relative;
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: center;
+
+  > :is(button, a[href]) {
+    animation: sideNavigationFadeIn 500ms ease-in forwards;
+  }
 }
 
 @media (hover: hover) {
-  .row:not(:hover, :focus-within) .leadingAction {
+  .row:not(:hover, :focus-within) :is(.leadingAction, .trailingAction) {
     opacity: 0;
     pointer-events: none;
   }
@@ -209,6 +243,7 @@
   gap: calc(var(--hive-grid) * 2);
   flex-shrink: 0;
   white-space: nowrap;
+  animation: sideNavigationFadeIn 500ms ease-in forwards;
 }
 
 .item.item.item.collapsed {
@@ -272,7 +307,9 @@
     transition: none;
   }
 
-  .labelExpanded {
+  .labelExpanded,
+  .badge,
+  .trailingAction > :is(button, a[href]) {
     animation: none;
   }
 }

@@ -94,7 +94,7 @@ const NavigationItems = ({
   onFavoriteChange?: (id: string) => void
   sections?: NavigationSection[]
 }) => {
-  const favoriteItems = sections.flatMap(({ items }) => items).filter(({ id }) => favorites?.includes(id))
+  const favoriteItems = sections.flatMap(({ items }) => items).filter(({ id, visible }) => visible !== false && favorites?.includes(id))
   const renderItem = ({ id, icon, ...item }: NavigationDestination) => {
     const Icon = navigationIcons[icon]
     if (!Icon) throw new Error(`Unknown navigation icon "${icon}". Use one of: ${Object.keys(navigationIcons).join(', ')}`)
@@ -108,7 +108,7 @@ const NavigationItems = ({
         onClick={onNavigate}
         trailingAction={
           onFavoriteChange &&
-          !item.disabled && (
+          (!item.disabled || favorites?.includes(id)) && (
             <IconButton
               icon={Pin}
               variant="ghost"
@@ -306,13 +306,17 @@ export const OptionalFavorites: Story = {
     const canvas = within(canvasElement)
     const expand = canvas.queryByRole('button', { name: 'Expand sidebar' })
     if (expand) await userEvent.click(expand)
+    const activatePin = async (button: HTMLElement) => {
+      button.focus()
+      await userEvent.keyboard('{Enter}')
+    }
     const cluster = within(canvas.getByRole('region', { name: 'Cluster' }))
     const remove = cluster.queryByRole('button', { name: 'Unpin Overview' })
-    if (remove) await userEvent.click(remove)
-    await userEvent.click(cluster.getByRole('button', { name: 'Pin Overview' }))
+    if (remove) await activatePin(remove)
+    await activatePin(cluster.getByRole('button', { name: 'Pin Overview' }))
     const favorites = within(await canvas.findByRole('region', { name: 'Favorites' }))
     await expect(favorites.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '#overview')
-    await userEvent.click(favorites.getByRole('button', { name: 'Unpin Overview' }))
+    await activatePin(favorites.getByRole('button', { name: 'Unpin Overview' }))
     await expect(cluster.getByRole('button', { name: 'Pin Overview' })).toBeInTheDocument()
   },
 }
