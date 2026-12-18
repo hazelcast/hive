@@ -145,7 +145,7 @@ export default {
   component: SideNavigation,
   parameters: {
     layout: 'centered',
-    docs: { canvas: { sourceState: 'hidden' } },
+    docs: { canvas: { sourceState: 'hidden' }, story: { inline: false, height: '640px', autoplay: false } },
     controls: { exclude: ['children', 'open', 'onOpenChange', 'mobileOpen', 'onMobileOpenChange'] },
   },
   argTypes: {
@@ -164,6 +164,7 @@ export default {
     initialOpen: { control: 'boolean', description: 'Initial uncontrolled desktop expansion.', table: { category: 'State' } },
     initialMobileOpen: { control: 'boolean', description: 'Initial uncontrolled drawer state.', table: { category: 'State' } },
     showMobileTrigger: { control: 'boolean', table: { category: 'Layout' } },
+    showScrollIndicator: { control: 'boolean', table: { category: 'Layout' } },
     showFavorites: {
       control: 'boolean',
       description: 'Optional application-owned favorites, with persistent pin/unpin controls.',
@@ -197,9 +198,11 @@ export default {
   args: {
     ariaLabel: 'Main navigation',
     mobile: false,
+    viewportPinned: false,
     initialOpen: true,
     initialMobileOpen: false,
     showMobileTrigger: true,
+    showScrollIndicator: true,
     footerVariant: 'subtle',
     hideFooterWhenCollapsed: true,
     showFavorites: true,
@@ -277,7 +280,11 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
     if (Math.abs(sidebar.getBoundingClientRect().width - initialWidth) < 1) {
       throw new Error('Expected the navigation width to change')
     }
-    if (!view.matchMedia('(prefers-reduced-motion: reduce)').matches && widths.size < 5) {
+    if (
+      view.CSS.supports('interpolate-size', 'allow-keywords') &&
+      !view.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      widths.size < 5
+    ) {
       throw new Error('Expected intermediate navigation widths, not a snapped transition')
     }
     verifyLabelsFit()
@@ -354,12 +361,18 @@ export const TransitionRegression: Story = {
 
 export const PinnedFavoritesRegression: Story = {
   ...TransitionRegression,
+  tags: ['!dev', '!autodocs'],
   args: { viewportPinned: true, initialOpen: true, storageKey: 'side-navigation-pinned-favorites-regression', showFavorites: true },
 }
 
 export const OptionalFavorites: Story = {
   args: { storageKey: 'side-navigation-favorites-example', showFavorites: true },
   render: (args) => <PlaygroundExample {...args} />,
+}
+
+export const FavoritesRegression: Story = {
+  ...OptionalFavorites,
+  tags: ['!dev', '!autodocs'],
   play: async ({ canvasElement, args }) => {
     if (args.mobile || args.showFavorites === false) return
     const canvas = within(canvasElement)
@@ -602,6 +615,11 @@ export const ViewportPinnedLayout: Story = {
       <ViewportPinnedPage />
     </ResponsiveNavigationProvider>
   ),
+}
+
+export const ViewportPinnedRegression: Story = {
+  ...ViewportPinnedLayout,
+  tags: ['!dev', '!autodocs'],
   play: async (context) => {
     if (context.canvasElement.ownerDocument.defaultView?.matchMedia('(min-width: 960px)').matches) {
       await verifyNavigationTransition(context)

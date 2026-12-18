@@ -23,7 +23,13 @@ Use `SideNavigationExpandableSection` for a section with a disclosure control. I
     id: 'overview', label: 'Overview', content: (
       <>
         <Canvas of={Stories.Playground} />
-        <p>Use the Controls to change the same navigation between expanded, collapsed and mobile states. Every destination remains in one list.</p>
+        <p>Use the Controls below to edit labels, badges and sections, or switch between expanded, collapsed and mobile states. JSON edits apply after leaving the editor. Examples run in isolated frames so drawers and pinned layouts cannot cover this documentation.</p>
+        <Controls of={Stories.Playground} />
+        <h2>Overflow and favorites</h2>
+        <p>When items overflow, the bottom arrow scrolls down, then points up to return to the start. Set <code>showScrollIndicator</code> to false to opt out. The collapsed control stays at the bottom of the rail.</p>
+        <Canvas of={Stories.OverflowingNavigation} />
+        <p>Favorites are optional application-owned state. Hover or focus a row to replace its count with a pin; touch devices show both actions. A pinned active destination is highlighted only in Favorites. Disable <code>showFavorites</code> in Playground to test without pins.</p>
+        <Canvas of={Stories.OptionalFavorites} />
         <h2>Unified navigation</h2>
         <p>The example combines overview, cluster, storage and tool destinations in one sidebar. Each destination is a first-level item with an icon and title; section labels are static and do not expand or collapse.</p>
         <Canvas of={Stories.UnifiedComposition} />
@@ -41,7 +47,7 @@ Use `SideNavigationExpandableSection` for a section with a disclosure control. I
         <Canvas of={Stories.PageTemplate} />
         <Canvas of={Stories.MobilePageTemplate} />
         <h2>Viewport-pinned desktop layout</h2>
-        <p>Opt into <code>viewportPinned</code> to pin the desktop sidebar from the top to the bottom of the viewport. It defaults to a 64px collapsed rail and expands to 256px; the existing parent-sized layout remains the default. Control <code>open</code> and <code>onOpenChange</code> from the page shell, then use that same state for the shell&rsquo;s <code>--side-navigation-width</code> so the header, banners, and content move with the sidebar. The navigation and shell use the shared 300ms navigation token and respect reduced-motion preferences. The example uses a header trigger to open the drawer on mobile, where the shell offset is zero.</p>
+        <p>Opt into <code>viewportPinned</code> to pin the desktop sidebar from the top to the bottom of the viewport. It defaults to a 64px collapsed rail and expands to fit its content with a 256px minimum; the existing parent-sized layout remains the default. Reserve the actual expanded width in the page shell. The navigation uses a CSS intrinsic-width transition where supported; other browsers snap between widths. Reduced-motion preferences disable the transition. The example uses a header trigger to open the drawer on mobile, where the shell offset is zero.</p>
         <Canvas of={Stories.ViewportPinnedLayout} />
         <h2>Controlled state</h2>
         <p>Use <code>open</code> and <code>onOpenChange</code> together to control desktop expansion. Without <code>open</code>, the sidebar persists its state under <code>storageKey</code> (default <code>SideBarMenu</code>). Choose an application-specific key and set <code>initialOpen={'{false}'}</code> to start collapsed; an existing stored value takes precedence. Migrate or clear old storage explicitly if needed. Use <code>mobileOpen</code> and <code>onMobileOpenChange</code> to control the drawer; otherwise it manages its own state with <code>initialMobileOpen</code>. Leaving mobile closes the uncontrolled drawer or requests closure from the host in controlled mode.</p>
@@ -62,8 +68,6 @@ const RouterAdapter = ({ href, ...props }: SideNavigationLinkProps) =>
 
 <SideNavigationItem label="Home" href="/" as={NextAdapter} />
 <SideNavigationItem label="Settings" href="/settings" as={RouterAdapter} />`}</code></pre>
-        <h2>Props</h2>
-        <Controls of={Stories.Playground} />
       </>
     ),
   },
@@ -84,6 +88,7 @@ const RouterAdapter = ({ href, ...props }: SideNavigationLinkProps) =>
       <SideNavigation ariaLabel="Main navigation" mobile mobileDialogClassName={styles.drawerBelowHeader} />`}</code></pre>
       </>
     ),
+
   },
   {
     id: 'accessibility', label: 'Accessibility', content: (

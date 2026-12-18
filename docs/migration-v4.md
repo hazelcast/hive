@@ -77,46 +77,15 @@ Native option titles contain the option label and appear whether or not it is tr
 
 ### Side navigation integration
 
-`SideNavigation` uses one shared sidebar implementation with `AppSidebarItem`, `AppSidebarSection`, and favorites. The internal legacy/modern variant split has been removed; items, sections, and favorite buttons always use the current sidebar design. The public `SideNavigation` API is unchanged. For a Cloud navigation that defaults to collapsed, use `initialOpen={false}` and choose an application-specific `storageKey`. Persisted values override `initialOpen`, including a stored `false`. The default key is `SideBarMenu`; reuse it only when its existing preference should carry over. Favorites and section states use the existing shared keys by default, even with a custom `storageKey`. Set `namespaceStorage` to isolate them by key; existing values are not migrated automatically. Migrating or clearing an old key is the consumer's choice.
+- Choose an application-specific `storageKey`; persisted state overrides `initialOpen`. Set `namespaceStorage` to isolate favorites and section state. Existing keys are not migrated automatically.
+- For external controls, provide a stable `id`, connect `aria-controls`, and reflect controlled state with `aria-expanded`. Use `mobileOpen`/`onMobileOpenChange` for the modal drawer. `ResponsiveNavigationProvider` and `useResponsiveNavigation()` optionally share breakpoint and drawer state with the header.
+- Use `mobileDialogClassName` for a drawer's header offset and `--side-navigation-panel-width` / `--side-navigation-backdrop-background` overrides. The header remains outside the modal focus scope.
+- `viewportPinned` opts into full-height desktop positioning. Reserve its actual content-sized expanded width (minimum 256px) in the page layout; the collapsed rail is 64px.
+- Remove manual indentation from children of `SideNavigationExpandableSection`; use `nested` only for standalone items.
+- Optional `trailingAction` adds an independent pin/action outside the destination link. Keep favorites and route selection in application state; mark only one copy of a destination active.
+- Set `showScrollIndicator={false}` to opt out of the new overflow arrow.
 
-For a footer that should disappear in the collapsed rail, set `hideFooterWhenCollapsed`. For external desktop or mobile controls, give `SideNavigation` a stable `id` and use it for the control's `aria-controls`, with `aria-expanded` reflecting the controlled state. For a mobile drawer below a header, use `mobileDialogClassName` to set its top offset with the same CSS token-based height as the header. The drawer remains modal, so the header is not interactive while it is open. See the SideNavigation Storybook documentation for router adapters and examples.
-
-Use `ResponsiveNavigationProvider` with a breakpoint and `useResponsiveNavigation()` to share viewport and mobile drawer state with the application header. Set `--side-navigation-panel-width` and `--side-navigation-backdrop-background` on `mobileDialogClassName` to customize the drawer.
-
-Adjacent static navigation sections have 12px of separation, while items within each section retain their 4px gap.
-
-Children of `SideNavigationExpandableSection` are indented automatically, including wrapped items and `AppSidebarItem` children. Use `nested` only for standalone items that need the same indentation. Child labels sit 12px inside their row highlight instead of 24px, while highlight positions, dimensions, and trailing badge positions remain unchanged. Favorite actions occupy the section-icon column without overlapping the indented row; collapsed row backgrounds center their icons.
-
-Expanded sidebars and mobile drawers grow to fit full single-line labels, optional pins and badges without ellipses or wrapping, preserving at least 12px between labels and trailing badges. The desktop minimum remains 224px and the mobile minimum remains 256px, limited by the available container or viewport width. The collapsed rail remains 64px. The optional `viewportPinned` desktop layout uses the same content sizing with a 256px expanded minimum, rather than a fixed width that can truncate labels. Applications with a pinned navigation must reserve its actual expanded width, including any optional actions.
-
-Section and item icons keep the same horizontal position throughout the rail transition, not just at its endpoints. Collapsed items with icons and the sidebar toggle retain their left alignment instead of centering inside the shrinking width. The sidebar separator no longer consumes layout width, and the toggle keeps a fixed height rather than shrinking when the expanded content overflows.
-
-The shared sidebar frame animates between measured pixel widths so both content-sized and viewport-pinned navigation expand and collapse smoothly. Interrupted toggles start from the current animated width, and reduced-motion preferences disable the width animation.
-
-`SideNavigationItem` also accepts an optional `trailingAction` for an independent action such as a favorites pin. The action remains outside the destination link and is hidden in the collapsed rail. On hover-capable devices, hovering or focusing the expanded row temporarily replaces its count with the pin in the same right-hand slot; leaving the row restores the count without moving its content. The count stays in the destination's accessible name. Without a badge, the pin uses the same slot. Touch devices keep both the pin and count available, with the pin before the count. Unlike `leadingAction`, the action does not indent or move the destination icon. Badge content and trailing controls fade in with item labels; reduced-motion preferences disable the fade.
-
-```tsx
-<SideNavigationItem
-  label="Members"
-  icon={Users}
-  href="/members"
-  trailingAction={<button onClick={() => toggleFavorite('members')}>Pin Members</button>}
-/>
-```
-
-Favorites remain application-owned and optional; no favorite state is added by default. Playground demonstrates persistent pin/unpin actions with pushpin icons and a flat Favorites section. Its pushpin artwork is right-aligned so the visible mark, not just its SVG box, aligns with the right edge of counts. Disable its `showFavorites` control to test the plain navigation. Omitting `trailingAction` preserves the existing item layout.
-
-For a pinned active destination, Playground applies `active` only to its Favorites copy. Its original row stays available without a duplicate highlight or `aria-current`; unpinning the destination or disabling favorites restores selection to the original row.
-
-Playground's `sections` object control edits section titles and destination labels, icons, badges, active/disabled/visible states, and allows items to be added or removed. Use its pencil toggle for JSON editing; changes apply when leaving the editor. Footer text, storage keys, class hooks and test attributes are editable controls rather than hard-coded values. React children and controlled-state callbacks are excluded from Controls; `sections` and the interactive state controls provide their editable example equivalents.
-
-Playground does not auto-toggle the drawer while editing controls; its animation checks run in a separate regression story.
-
-SideNavigation hides its native scrollbar without disabling wheel, trackpad, touch, keyboard or arrow-control scrolling. This applies to expanded, collapsed and mobile navigation; legacy AppSidebar scrollbars are unchanged.
-
-When navigation items overflow vertically, a bottom chevron scrolls to the end, then points upward so it can return to the top. Scrolling is smooth unless reduced motion is enabled, and wheel/trackpad scrolling also updates the direction. The control works in expanded, collapsed and mobile navigation and sits outside the scrolling rows. It has a transparent background, including on hover, while retaining its keyboard-focus outline. In the collapsed rail it sits at the very bottom, using any reserved hidden-footer space rather than leaving a gap beneath it; expanded and mobile navigation place it above the footer. It stays mounted while items overflow, preserving keyboard focus and layout, and disappears when all items fit. Content and viewport resizing update it automatically.
-
-`AppSidebarItem` buttons, including section toggles, use a native `title` only while the sidebar is collapsed. The title uses `aria-label` when supplied, otherwise the item title. This replaces the outer Radix tooltip, avoiding controlled/uncontrolled warnings when collapsing or expanding. Buttons keep their item or custom accessible label; disabled-reason tooltips are unaffected.
+See the SideNavigation Storybook documentation for component behavior, editable examples, router adapters, and styling hooks.
 
 Status icons must use semantic foreground tokens, not raw palette colors or inherited menu text. For example:
 
