@@ -289,6 +289,32 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
     }
     verifyLabelsFit()
   }
+
+  if (view.CSS.supports('interpolate-size', 'allow-keywords') && !view.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const toggle = sidebar.querySelector('button')
+    if (!toggle) throw new Error('Expected a navigation toggle')
+    const pauseAt = async (progress: number) => {
+      const animations = sidebar.getAnimations()
+      for (const animation of animations) animation.pause()
+      await Promise.all(animations.map((animation) => animation.ready))
+      for (const animation of animations) {
+        const duration = animation.effect?.getTiming().duration
+        if (typeof duration !== 'number') throw new Error('Expected a timed width transition')
+        animation.currentTime = duration * progress
+      }
+      return animations
+    }
+    await userEvent.click(toggle)
+    await pauseAt(1 / 3)
+    const interruptedWidth = sidebar.getBoundingClientRect().width
+    await userEvent.click(toggle)
+    const reversed = await pauseAt(0)
+    if (Math.abs(sidebar.getBoundingClientRect().width - interruptedWidth) > 0.5) {
+      throw new Error('Reversing the navigation transition must not jump to a different intrinsic width')
+    }
+    for (const animation of reversed) animation.finish()
+    verifyLabelsFit()
+  }
 }
 
 const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs) => {

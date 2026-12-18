@@ -56,6 +56,7 @@
   }
 }
 
+/* Preserve intrinsic width for CSS transitions without reserving child-row height. */
 .expandableContent.collapsedContent[hidden] {
   display: flex;
   height: 0;
