@@ -243,7 +243,8 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
   const view = canvasElement.ownerDocument.defaultView
   if (!view) throw new Error('Expected a browser window')
   let footerHeight = sidebar.querySelector('footer')?.scrollHeight
-  const scrollId = sidebar.querySelector('button[aria-label^="Scroll navigation"]')?.getAttribute('aria-controls')
+  const scrollControl = sidebar.querySelector('button[aria-label^="Scroll navigation"]')
+  const scrollId = scrollControl?.getAttribute('aria-controls')
   const scroller = scrollId ? canvasElement.ownerDocument.getElementById(scrollId) : null
   const initialScrollTop = scroller?.scrollTop ?? 0
   const viewportSpace = scroller
@@ -302,6 +303,12 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
       if (scroller && viewportSpace !== undefined) {
         const currentSpace = scroller.getBoundingClientRect().height + (footer?.getBoundingClientRect().height ?? 0)
         layoutMovement = Math.max(layoutMovement, Math.abs(currentSpace - viewportSpace))
+        if (scrollControl && args.hideFooterWhenCollapsed) {
+          layoutMovement = Math.max(
+            layoutMovement,
+            Math.abs(scroller.getBoundingClientRect().bottom - scrollControl.getBoundingClientRect().top),
+          )
+        }
       }
       const currentIcons = getIcons()
       iconsChanged ||= currentIcons.length !== positions.length

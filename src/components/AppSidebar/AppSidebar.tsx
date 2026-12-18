@@ -190,7 +190,7 @@ const AppSidebarContent = ({
         }}
       >
         {showScrollIndicator ? <div className={styles.scrollRegion}>{scrollContent}</div> : scrollContent}
-        {isCollapsed ? [sidebarFooter, scrollIndicator] : [scrollIndicator, sidebarFooter]}
+        {isCollapsed && !hiddenFooter ? [sidebarFooter, scrollIndicator] : [scrollIndicator, sidebarFooter]}
       </appSidebarContext.Provider>
     </aside>
   )
