@@ -88,16 +88,16 @@ describe('SideNavigation sidebar frame', () => {
     expect(screen.getByRole('button', { name: 'Delete' })).toHaveClass('danger')
   })
 
-  it('reserves the pinned footer space only when hiding the collapsed footer', () => {
-    const { rerender } = render(<SideNavigation ariaLabel="Main" viewportPinned open={false} footer="Footer" />)
+  it.each([true, false])('reserves hidden footer space in desktop navigation (pinned: %s)', (viewportPinned) => {
+    const { rerender } = render(<SideNavigation ariaLabel="Main" viewportPinned={viewportPinned} open={false} footer="Footer" />)
     expect(screen.getByText('Footer')).toBeInTheDocument()
-    rerender(<SideNavigation ariaLabel="Main" viewportPinned open={false} footer="Footer" hideFooterWhenCollapsed />)
+    rerender(<SideNavigation ariaLabel="Main" viewportPinned={viewportPinned} open={false} footer="Footer" hideFooterWhenCollapsed />)
     expect(screen.getByText('Footer').closest('footer')).toHaveAttribute('aria-hidden', 'true')
     expect(screen.getByText('Footer').closest('footer')).toHaveAttribute('inert')
-    rerender(<SideNavigation ariaLabel="Main" viewportPinned open footer="Footer" hideFooterWhenCollapsed />)
+    rerender(<SideNavigation ariaLabel="Main" viewportPinned={viewportPinned} open footer="Footer" hideFooterWhenCollapsed />)
     expect(screen.getByText('Footer').closest('footer')).not.toHaveAttribute('aria-hidden')
     expect(screen.getByText('Footer').closest('footer')).not.toHaveAttribute('inert')
-    rerender(<SideNavigation ariaLabel="Main" open={false} footer="Footer" hideFooterWhenCollapsed />)
+    rerender(<AppSidebarWithStorageNamespace open={false} footer="Footer" hideFooterWhenCollapsed />)
     expect(screen.queryByText('Footer')).not.toBeInTheDocument()
   })
 

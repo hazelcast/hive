@@ -82,7 +82,7 @@ const AppSidebarContent = ({
     if (!scroller || !content) return
     const updateOverflow = () => {
       // The control must not create the overflow that keeps it visible.
-      const indicatorSpace = hiddenFooter ? 0 : (scrollIndicatorRef.current?.offsetHeight ?? 0)
+      const indicatorSpace = scrollIndicatorRef.current?.offsetHeight ?? 0
       setHasOverflow(content.scrollHeight > scroller.clientHeight + indicatorSpace + 1)
     }
     updateOverflow()
@@ -90,7 +90,7 @@ const AppSidebarContent = ({
     observer.observe(scroller)
     observer.observe(content)
     return () => observer.disconnect()
-  }, [showScrollIndicator, hiddenFooter])
+  }, [showScrollIndicator])
 
   useEffect(() => {
     const scroller = scrollRef.current
@@ -127,7 +127,7 @@ const AppSidebarContent = ({
   const close = useCallback(() => setOpen(false), [setOpen])
   const ScrollIcon = canScrollDown ? ChevronDown : ChevronUp
   const scrollIndicator = showScrollIndicator && hasOverflow && (
-    <div ref={scrollIndicatorRef} className={styles.scrollIndicator}>
+    <div key="scroll-indicator" ref={scrollIndicatorRef} className={styles.scrollIndicator}>
       <button
         type="button"
         aria-label={canScrollDown ? 'Scroll navigation down' : 'Scroll navigation up'}
@@ -147,6 +147,20 @@ const AppSidebarContent = ({
         {showScrollIndicator && <span ref={scrollEndRef} className={styles.scrollEnd} aria-hidden="true" />}
       </div>
     </div>
+  )
+  const sidebarFooter = footer && (!hideFooterWhenCollapsed || !isCollapsed || reserveFooterSpace) && (
+    <footer
+      key="footer"
+      className={cn(styles.footer, {
+        [styles.subtleFooter]: footerVariant === 'subtle',
+        [styles.reservedFooter]: reserveCollapsedFooter,
+        [styles.hiddenFooter]: hiddenFooter,
+      })}
+      aria-hidden={hiddenFooter || undefined}
+      inert={hiddenFooter || undefined}
+    >
+      {reserveCollapsedFooter ? <div className={styles.footerContent}>{footer}</div> : footer}
+    </footer>
   )
 
   return (
@@ -175,28 +189,8 @@ const AppSidebarContent = ({
           setFavorites,
         }}
       >
-        {showScrollIndicator ? (
-          <div className={styles.scrollRegion}>
-            {scrollContent}
-            {!isCollapsed && scrollIndicator}
-          </div>
-        ) : (
-          scrollContent
-        )}
-        {footer && (!hideFooterWhenCollapsed || !isCollapsed || reserveFooterSpace) && (
-          <footer
-            className={cn(styles.footer, {
-              [styles.subtleFooter]: footerVariant === 'subtle',
-              [styles.reservedFooter]: reserveFooterSpace,
-              [styles.hiddenFooter]: hiddenFooter,
-            })}
-            aria-hidden={hiddenFooter || undefined}
-            inert={hiddenFooter || undefined}
-          >
-            {reserveFooterSpace ? <div className={styles.footerContent}>{footer}</div> : footer}
-          </footer>
-        )}
-        {isCollapsed && scrollIndicator}
+        {showScrollIndicator ? <div className={styles.scrollRegion}>{scrollContent}</div> : scrollContent}
+        {isCollapsed ? [sidebarFooter, scrollIndicator] : [scrollIndicator, sidebarFooter]}
       </appSidebarContext.Provider>
     </aside>
   )

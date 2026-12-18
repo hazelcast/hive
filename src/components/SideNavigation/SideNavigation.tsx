@@ -79,7 +79,7 @@ export const SideNavigation = ({
         viewportPinned={viewportPinned}
         className={cn({ [styles.pinned]: viewportPinned }, sidebarProps.className)}
         initialOpen={initialOpen}
-        reserveCollapsedFooter={viewportPinned}
+        reserveCollapsedFooter
       >
         {content}
       </AppSidebarWithStorageNamespace>

@@ -77,9 +77,8 @@
 }
 
 .root.viewportPinned {
-  --sidebar-expanded-width: calc(var(--hive-grid) * 64);
   width: max-content;
-  min-width: min(var(--sidebar-expanded-width), 100%);
+  min-width: min(calc(var(--hive-grid) * 64), 100%);
   .wrapper {
     flex: 1;
     height: auto;
@@ -176,28 +175,17 @@
   padding: 0 calc(var(--hive-grid) * 4) calc(var(--hive-grid) * 2.5);
 
   .footerContent {
-    width: calc(var(--sidebar-expanded-width) - var(--hive-grid) * 8 - var(--hive-border-width));
+    width: max-content;
+    min-width: 100%;
   }
 }
 
 .root .footer.reservedFooter.subtleFooter {
   padding: calc(var(--hive-grid) * 3);
-
-  .footerContent {
-    width: calc(var(--sidebar-expanded-width) - var(--hive-grid) * 6 - var(--hive-border-width));
-  }
 }
 
 .root .footer.hiddenFooter {
   visibility: hidden;
-
-  &:has(+ .scrollIndicator) {
-    min-height: calc(var(--hive-grid) * 7);
-  }
-}
-
-.hiddenFooter + .scrollIndicator {
-  margin-block-start: calc(var(--hive-grid) * -7);
 }
 
 @media (prefers-reduced-motion: reduce) {

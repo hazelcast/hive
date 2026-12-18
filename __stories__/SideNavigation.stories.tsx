@@ -229,6 +229,10 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
   const positions = icons.map((icon) => icon.getBoundingClientRect())
   const view = canvasElement.ownerDocument.defaultView
   if (!view) throw new Error('Expected a browser window')
+  let footerHeight = sidebar.querySelector('footer')?.getBoundingClientRect().height
+  const scrollId = sidebar.querySelector('button[aria-label^="Scroll navigation"]')?.getAttribute('aria-controls')
+  const scroller = scrollId ? canvasElement.ownerDocument.getElementById(scrollId) : null
+  const viewportHeight = scroller?.clientHeight
   const verifyNavigationFits = () => {
     for (const item of sidebar.querySelectorAll('nav a')) {
       const bounds = item.getBoundingClientRect()
@@ -258,10 +262,19 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
     const widths = new Set<number>([Math.round(initialWidth)])
     const initialLabel = toggle.getAttribute('aria-label')
     let movement = 0
+    let layoutMovement = 0
     let iconsChanged = false
     let frame: number
     const sample = () => {
       widths.add(Math.round(sidebar.getBoundingClientRect().width))
+      const currentFooterHeight = sidebar.querySelector('footer')?.getBoundingClientRect().height
+      if (currentFooterHeight !== undefined) {
+        footerHeight ??= currentFooterHeight
+        layoutMovement = Math.max(layoutMovement, Math.abs(currentFooterHeight - footerHeight))
+      }
+      if (scroller && viewportHeight !== undefined) {
+        layoutMovement = Math.max(layoutMovement, Math.abs(scroller.clientHeight - viewportHeight))
+      }
       const currentIcons = getIcons()
       iconsChanged ||= currentIcons.length !== positions.length
       for (const [index, icon] of currentIcons.entries()) {
@@ -284,6 +297,7 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
       view.cancelAnimationFrame(frame)
     }
     if (iconsChanged || movement > 0.5) throw new Error('Navigation icons moved during the sidebar transition')
+    if (layoutMovement > 0.5) throw new Error('Footer and scroll viewport heights must remain stable during the sidebar transition')
     if (Math.abs(sidebar.getBoundingClientRect().width - initialWidth) < 1) {
       throw new Error('Expected the navigation width to change')
     }
@@ -371,14 +385,17 @@ export const OverflowingNavigation: Story = {
 export const OverflowRegression: Story = {
   ...OverflowingNavigation,
   tags: ['!dev', '!autodocs'],
-  play: async ({ canvasElement }) => {
+  play: async (context) => {
+    const { canvasElement } = context
     const canvas = within(canvasElement)
     const button = await canvas.findByRole('button', { name: 'Scroll navigation down' })
     const scrollId = button.getAttribute('aria-controls')
     const scroller = scrollId ? canvasElement.ownerDocument.getElementById(scrollId) : null
     if (!scroller) throw new Error('Expected the scroll control to reference the navigation scroller')
+    await verifyNavigationTransition(context)
     await userEvent.click(button)
     await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation up'))
+    await verifyNavigationTransition(context)
     expect(scroller.scrollTop + scroller.clientHeight).toBeGreaterThanOrEqual(scroller.scrollHeight - 1)
     await userEvent.click(button)
     await waitFor(() => expect(scroller.scrollTop).toBeLessThanOrEqual(1))
