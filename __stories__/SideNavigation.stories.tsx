@@ -90,6 +90,43 @@ export default {
 
 type Story = StoryObj<PlaygroundArgs>
 
+const verifyStationaryIcons: NonNullable<Story['play']> = async ({ canvasElement, args }) => {
+  if (args.mobile) return
+  const sidebar = canvasElement.querySelector('aside')
+  const toggle = sidebar?.querySelector('button')
+  if (!sidebar || !toggle) throw new Error('Expected desktop navigation and its toggle')
+  const getIcons = () => Array.from(sidebar.querySelectorAll('button > span svg, nav a > svg'))
+  const icons = getIcons()
+  if (!icons.length) throw new Error('Expected navigation icons')
+  const positions = icons.map((icon) => icon.getBoundingClientRect())
+  const view = canvasElement.ownerDocument.defaultView
+  if (!view) throw new Error('Expected a browser window')
+
+  for (let cycle = 0; cycle < 2; cycle++) {
+    toggle.click()
+    const started = view.performance.now()
+    await new Promise<void>((resolve, reject) => {
+      const sample = () => {
+        const currentIcons = getIcons()
+        if (currentIcons.length !== positions.length) {
+          reject(new Error('Navigation icons changed during the sidebar transition'))
+          return
+        }
+        for (const [index, icon] of currentIcons.entries()) {
+          const current = icon.getBoundingClientRect()
+          if (Math.abs(current.x - positions[index].x) > 0.5 || Math.abs(current.y - positions[index].y) > 0.5) {
+            reject(new Error(`Navigation icon ${index} moved during the sidebar transition`))
+            return
+          }
+        }
+        if (view.performance.now() - started < 600) view.requestAnimationFrame(sample)
+        else resolve()
+      }
+      view.requestAnimationFrame(sample)
+    })
+  }
+}
+
 const PlaygroundExample = (args: PlaygroundArgs) => {
   const [open, setOpen] = useState(args.initialOpen ?? true)
   const [mobileOpen, setMobileOpen] = useState(args.initialMobileOpen ?? false)
@@ -112,6 +149,7 @@ const PlaygroundExample = (args: PlaygroundArgs) => {
 
 export const Playground: Story = {
   render: (args) => <PlaygroundExample key={`${args.mobile}-${args.initialOpen}-${args.initialMobileOpen}`} {...args} />,
+  play: verifyStationaryIcons,
 }
 
 export const UnifiedComposition: Story = {
@@ -331,6 +369,11 @@ export const ViewportPinnedLayout: Story = {
       <ViewportPinnedPage />
     </ResponsiveNavigationProvider>
   ),
+  play: async (context) => {
+    if (context.canvasElement.ownerDocument.defaultView?.matchMedia('(min-width: 960px)').matches) {
+      await verifyStationaryIcons(context)
+    }
+  },
 }
 
 const ResponsiveShellPage = () => {

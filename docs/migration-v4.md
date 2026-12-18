@@ -89,7 +89,7 @@ Children of `SideNavigationExpandableSection` are indented automatically, includ
 
 Expanded sidebars and mobile drawers grow to fit single-line labels and badges instead of wrapping navigation text, preserving at least 12px between labels and trailing badges. The desktop minimum remains 224px and the mobile minimum remains 256px, limited by the available container or viewport width. At that limit, labels truncate with an ellipsis rather than wrapping. The collapsed rail remains 64px. The optional `viewportPinned` desktop layout instead uses a 64px rail and 256px expanded width.
 
-Section icons keep the same horizontal position when toggling the rail. The sidebar separator no longer consumes layout width, and the toggle keeps a fixed height rather than shrinking when the expanded content overflows.
+Section and item icons keep the same horizontal position throughout the rail transition, not just at its endpoints. Collapsed items with icons and the sidebar toggle retain their left alignment instead of centering inside the shrinking width. The sidebar separator no longer consumes layout width, and the toggle keeps a fixed height rather than shrinking when the expanded content overflows.
 
 `AppSidebarItem` buttons, including section toggles, use a native `title` only while the sidebar is collapsed. The title uses `aria-label` when supplied, otherwise the item title. This replaces the outer Radix tooltip, avoiding controlled/uncontrolled warnings when collapsing or expanding. Buttons keep their item or custom accessible label; disabled-reason tooltips are unaffected.
 

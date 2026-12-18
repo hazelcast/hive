@@ -204,6 +204,11 @@
   padding: 0;
   justify-content: center;
 
+  &.hasIcon {
+    padding-inline: calc(var(--hive-grid) * 3);
+    justify-content: flex-start;
+  }
+
   &.hasIcon .label {
     position: absolute;
     width: var(--hive-border-width);

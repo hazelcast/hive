@@ -67,11 +67,6 @@
     width: calc(var(--hive-grid) * 16);
     min-width: 0;
 
-    .toggle {
-      padding: 0;
-      justify-content: center;
-    }
-
     .footer {
       padding: 0 var(--hive-grid);
     }
