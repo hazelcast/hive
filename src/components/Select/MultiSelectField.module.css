@@ -23,7 +23,6 @@
 }
 
 .multiContainer .multiValueIsFocused {
-  border-color: var(--hive-color-primary-v4);
   box-shadow: 0 0 0 var(--hive-outline-width) var(--hive-color-accessibility-outline);
 }
 

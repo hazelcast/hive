@@ -2,7 +2,7 @@ import React from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { expect, userEvent, within } from 'storybook/test'
 
-import { Button, Checkbox, SelectField, TextField } from '../src'
+import { Button, Checkbox, SelectField, TextArea, TextField } from '../src'
 import { AutocompleteField } from '../src/components/AutocompleteField'
 import textFieldStyles from '../src/components/TextField.module.css'
 
@@ -128,4 +128,38 @@ export const KeyboardFocus: StoryObj = {
       }
     }
   },
+}
+
+export const ValidFields: StoryObj = {
+  render: () => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
+      {(['light', 'dark'] as const).map((scheme) => (
+        <section
+          key={scheme}
+          aria-label={`${scheme} theme`}
+          style={{ colorScheme: scheme, background: 'var(--hive-color-neutral-white-v4)', padding: 24, width: 300 }}
+        >
+          <span data-test="focus-color" style={{ color: 'var(--hive-color-accessibility-outline)' }} />
+          <span data-test="border-color" style={{ color: 'var(--hive-color-border-v4)' }} />
+          <TextField name={`${scheme}-text`} label="Text field" onChange={() => undefined} />
+          <TextArea name={`${scheme}-textarea`} label="Text area" onChange={() => undefined} />
+          <SelectField
+            name={`${scheme}-select`}
+            label="Select field"
+            options={options}
+            value={null}
+            onChange={() => undefined}
+            menuPortalTarget="self"
+          />
+          <AutocompleteField
+            name={`${scheme}-autocomplete`}
+            label="Autocomplete"
+            options={options}
+            onChange={() => undefined}
+            menuPortalTarget="self"
+          />
+        </section>
+      ))}
+    </div>
+  ),
 }
