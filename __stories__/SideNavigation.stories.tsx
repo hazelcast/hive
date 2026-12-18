@@ -345,7 +345,7 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
           movement = Math.max(
             movement,
             Math.abs(current.x - initial.x),
-            Math.abs(current.y + (scroller?.scrollTop ?? 0) - initial.y - initialScrollTop),
+            Math.abs(current.y - initial.y + (scroller?.contains(icon) ? scroller.scrollTop - initialScrollTop : 0)),
           )
         }
       }
