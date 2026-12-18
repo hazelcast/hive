@@ -99,3 +99,8 @@
 .closeButton:hover {
   color: light-dark(var(--hive-color-text), var(--hive-color-text-v4));
 }
+
+.closeButton:focus-visible {
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
+  outline-offset: 2px;
+}

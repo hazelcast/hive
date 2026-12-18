@@ -71,7 +71,7 @@
 .container .textAreaWrapper textarea:focus ~ .borderOverlay,
 .container.focus .textAreaWrapper .borderOverlay {
   border-color: var(--hive-color-primary-v4);
-  box-shadow: 0 0 0 3px oklch(from var(--hive-color-primary-v4) l c h / 0.5);
+  box-shadow: 0 0 0 var(--hive-outline-width) var(--hive-color-accessibility-outline);
 }
 
 .container.hasError .textAreaWrapper .borderOverlay {
