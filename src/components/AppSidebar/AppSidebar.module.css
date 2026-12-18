@@ -194,6 +194,10 @@
   }
 }
 
+.root.collapsed .footer.stableFooter:not(.hiddenFooter) .footerContent {
+  width: 100%;
+}
+
 .root .footer.hiddenFooter {
   height: 0;
   visibility: hidden;

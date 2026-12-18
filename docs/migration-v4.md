@@ -77,7 +77,7 @@ Native option titles contain the option label and appear whether or not it is tr
 
 ### Side navigation integration
 
-- Choose an application-specific `storageKey`; persisted state overrides `initialOpen`. Set `namespaceStorage` to isolate favorites and section state. Existing keys are not migrated automatically.
+- Choose an application-specific `storageKey`; persisted state overrides `initialOpen`. Set `namespaceStorage` to isolate legacy AppSidebar favorites and section state; SideNavigation examples manage favorites separately. Existing keys are not migrated automatically.
 - For external controls, provide a stable `id`, connect `aria-controls`, and reflect controlled state with `aria-expanded`. Use `mobileOpen`/`onMobileOpenChange` for the modal drawer. `ResponsiveNavigationProvider` and `useResponsiveNavigation()` optionally share breakpoint and drawer state with the header.
 - Use `mobileDialogClassName` for a drawer's header offset and `--side-navigation-panel-width` / `--side-navigation-backdrop-background` overrides. The header remains outside the modal focus scope.
 - `viewportPinned` opts into full-height desktop positioning. Reserve its actual content-sized expanded width (minimum 256px) in the page layout; the collapsed rail is 64px.

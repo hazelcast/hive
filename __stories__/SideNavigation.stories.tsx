@@ -171,13 +171,25 @@ export default {
     mobile: { control: 'boolean', description: 'Render the mobile drawer instead of the desktop rail.', table: { category: 'Layout' } },
     viewportPinned: {
       control: 'boolean',
-      description: 'Pin desktop navigation to the viewport height.',
+      description: 'Pin the desktop rail to the viewport instead of sizing it inside its parent layout.',
       table: { category: 'Layout' },
     },
-    initialOpen: { control: 'boolean', description: 'Initial uncontrolled desktop expansion.', table: { category: 'State' } },
-    initialMobileOpen: { control: 'boolean', description: 'Initial uncontrolled drawer state.', table: { category: 'State' } },
-    showMobileTrigger: { control: 'boolean', table: { category: 'Layout' } },
-    showScrollIndicator: { control: 'boolean', table: { category: 'Layout' } },
+    initialOpen: {
+      control: 'boolean',
+      description: 'Initial desktop expansion; existing persisted state takes precedence.',
+      table: { category: 'State' },
+    },
+    initialMobileOpen: { control: 'boolean', description: 'Initial uncontrolled mobile drawer state.', table: { category: 'State' } },
+    showMobileTrigger: {
+      control: 'boolean',
+      description: 'Hide the built-in mobile trigger when the host provides one.',
+      table: { category: 'Layout' },
+    },
+    showScrollIndicator: {
+      control: 'boolean',
+      description: 'Show the scroll arrow when navigation items overflow.',
+      table: { category: 'Layout' },
+    },
     showFavorites: {
       control: 'boolean',
       description: 'Optional application-owned favorites, with persistent pin/unpin controls.',
@@ -195,7 +207,12 @@ export default {
     onMobileOpenChange: { control: false, table: { category: 'Events' } },
     children: { control: false },
     footer: { control: 'text', description: 'Footer text. Clear it to remove the footer.', table: { category: 'Content' } },
-    footerVariant: { control: 'inline-radio', options: ['default', 'subtle'], table: { category: 'Layout' } },
+    footerVariant: {
+      control: 'inline-radio',
+      options: ['default', 'subtle'],
+      description: 'Default preserves the plain footer; subtle adds a themed surface and top divider.',
+      table: { category: 'Layout' },
+    },
     sections: {
       control: 'object',
       description:
@@ -205,7 +222,11 @@ export default {
     className: { control: 'text', table: { category: 'Styling' } },
     classNames: { control: 'object', description: 'Stable class hooks for styling navigation slots.', table: { category: 'Styling' } },
     storageKey: { control: 'text', table: { category: 'State' } },
-    namespaceStorage: { control: 'boolean', table: { category: 'State' } },
+    namespaceStorage: {
+      control: 'boolean',
+      description: 'Isolate legacy AppSidebar item favorites and section keys by storageKey; Playground favorites are application-owned.',
+      table: { category: 'State' },
+    },
     'data-test': { control: 'text', table: { category: 'Accessibility' } },
   },
   args: {
@@ -252,6 +273,11 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
     : undefined
   const getLayoutAnimations = () => [...sidebar.getAnimations(), ...(sidebar.querySelector('footer')?.getAnimations() ?? [])]
   const verifyNavigationFits = () => {
+    const footer = sidebar.querySelector('footer')
+    if (footer && sidebar.querySelector('button')?.getAttribute('aria-label') === 'Expand sidebar' && !args.hideFooterWhenCollapsed) {
+      const content = footer.firstElementChild
+      if (!content || content.scrollWidth > content.clientWidth + 1) throw new Error('Visible collapsed footer content must fit its rail')
+    }
     if (sidebar.querySelector('button')?.getAttribute('aria-label') === 'Expand sidebar' && args.hideFooterWhenCollapsed) {
       if ((sidebar.querySelector('footer')?.getBoundingClientRect().height ?? 0) > 0.5) {
         throw new Error('Hidden footer must not reserve vertical space')
@@ -296,7 +322,7 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
       widths.add(Math.round(sidebar.getBoundingClientRect().width))
       const footer = sidebar.querySelector('footer')
       const currentFooterHeight = footer?.scrollHeight
-      if (currentFooterHeight !== undefined) {
+      if (currentFooterHeight !== undefined && args.hideFooterWhenCollapsed) {
         footerHeight ??= currentFooterHeight
         layoutMovement = Math.max(layoutMovement, Math.abs(currentFooterHeight - footerHeight))
       }
@@ -409,7 +435,7 @@ const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs)
 
 export const Playground: Story = {
   args: { sections: playgroundSections },
-  render: (args) => <PlaygroundExample key={`${args.mobile}-${args.initialOpen}-${args.initialMobileOpen}`} {...args} />,
+  render: (args) => <PlaygroundExample key={args.mobile ? `mobile-${args.initialMobileOpen}` : `desktop-${args.initialOpen}`} {...args} />,
 }
 
 export const OverflowingNavigation: Story = {
