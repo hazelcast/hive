@@ -420,8 +420,8 @@ export const OverflowRegression: Story = {
     if (scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1) {
       await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation down'))
       await userEvent.click(button)
-      await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation up'))
     }
+    await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation up'))
     expect(scroller.scrollTop + scroller.clientHeight).toBeGreaterThanOrEqual(scroller.scrollHeight - 1)
     expect(canvas.getByRole('link', { name: 'Delete' }).getBoundingClientRect().bottom).toBeLessThanOrEqual(
       scroller.getBoundingClientRect().bottom + 0.5,
