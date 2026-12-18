@@ -229,7 +229,14 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
   const positions = icons.map((icon) => icon.getBoundingClientRect())
   const view = canvasElement.ownerDocument.defaultView
   if (!view) throw new Error('Expected a browser window')
-  const verifyLabelsFit = () => {
+  const verifyNavigationFits = () => {
+    for (const item of sidebar.querySelectorAll('nav a')) {
+      const bounds = item.getBoundingClientRect()
+      const row = item.parentElement?.getBoundingClientRect()
+      if (!row || bounds.left < row.left - 0.5 || bounds.right > row.right + 0.5) {
+        throw new Error('Navigation item highlights must fit within their row')
+      }
+    }
     if (sidebar.querySelector('button')?.getAttribute('aria-label') !== 'Collapse sidebar') return
     for (const label of sidebar.querySelectorAll('nav a > span:first-of-type')) {
       if (label.scrollWidth > label.clientWidth + 1 || view.getComputedStyle(label).whiteSpace !== 'nowrap') {
@@ -242,7 +249,7 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
       }
     }
   }
-  verifyLabelsFit()
+  verifyNavigationFits()
 
   for (let cycle = 0; cycle < 2; cycle++) {
     const toggle = sidebar.querySelector('button')
@@ -287,7 +294,7 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
     ) {
       throw new Error('Expected intermediate navigation widths, not a snapped transition')
     }
-    verifyLabelsFit()
+    verifyNavigationFits()
   }
 
   if (view.CSS.supports('interpolate-size', 'allow-keywords') && !view.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -313,7 +320,7 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
       throw new Error('Reversing the navigation transition must not jump to a different intrinsic width')
     }
     for (const animation of reversed) animation.finish()
-    verifyLabelsFit()
+    verifyNavigationFits()
   }
 }
 

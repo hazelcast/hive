@@ -153,7 +153,7 @@
 
 .rowWithTrailingAction {
   display: grid;
-  grid-template-columns: max-content minmax(max-content, 1fr) max-content;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr) minmax(0, max-content);
   column-gap: calc(var(--hive-grid) * 3);
   align-items: center;
 }
@@ -212,7 +212,7 @@
 
 @media (hover: none) {
   .rowWithTrailingAction:not(.rowWithoutBadge) {
-    grid-template-columns: max-content minmax(max-content, 1fr) calc(var(--hive-grid) * 7) max-content;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr) minmax(0, calc(var(--hive-grid) * 7)) minmax(0, max-content);
 
     .item.item.item.withTrailingAction > .badge {
       grid-column: 4;
