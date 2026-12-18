@@ -110,6 +110,8 @@ Playground's `sections` object control edits section titles and destination labe
 
 Playground does not auto-toggle the drawer while editing controls; its animation checks run in a separate regression story.
 
+SideNavigation hides its native scrollbar without disabling wheel, trackpad, touch, keyboard or arrow-control scrolling. This applies to expanded, collapsed and mobile navigation; legacy AppSidebar scrollbars are unchanged.
+
 When navigation items overflow vertically, a bottom chevron scrolls to the end, then points upward so it can return to the top. Scrolling is smooth unless reduced motion is enabled, and wheel/trackpad scrolling also updates the direction. The control works in expanded, collapsed and mobile navigation and sits outside the scrolling rows. It has a transparent background, including on hover, while retaining its keyboard-focus outline. In the collapsed rail it sits at the very bottom, using any reserved hidden-footer space rather than leaving a gap beneath it; expanded and mobile navigation place it above the footer. It stays mounted while items overflow, preserving keyboard focus and layout, and disappears when all items fit. Content and viewport resizing update it automatically.
 
 `AppSidebarItem` buttons, including section toggles, use a native `title` only while the sidebar is collapsed. The title uses `aria-label` when supplied, otherwise the item title. This replaces the outer Radix tooltip, avoiding controlled/uncontrolled warnings when collapsing or expanding. Buttons keep their item or custom accessible label; disabled-reason tooltips are unaffected.

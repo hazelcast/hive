@@ -102,6 +102,11 @@
     flex: 1;
     min-height: 0;
     height: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 }
 
