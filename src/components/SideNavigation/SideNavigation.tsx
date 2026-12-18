@@ -220,7 +220,7 @@ export const SideNavigationExpandableSection = ({
         hidden={!isExpanded}
         inert={!isExpanded}
         aria-hidden={!isExpanded}
-        className={cn(styles.expandableContent, classNames?.content)}
+        className={cn(styles.expandableContent, { [styles.collapsedContent]: !sidebarOpen && expanded }, classNames?.content)}
       >
         <appSidebarSectionContext.Provider value={{}}>{children}</appSidebarSectionContext.Provider>
       </div>
@@ -294,7 +294,8 @@ export const SideNavigationItem = ({
   const section = useContext(appSidebarSectionContext)
   if (!visible) return null
   const showLeadingAction = isOpen && Boolean(leadingAction)
-  const showTrailingAction = isOpen && Boolean(trailingAction)
+  const hasTrailingAction = Boolean(trailingAction)
+  const isIndented = Boolean(nested || section || leadingAction)
   const textLabel = ariaLabel ?? (typeof label === 'string' ? label : undefined)
   const content = (
     <>
@@ -315,17 +316,26 @@ export const SideNavigationItem = ({
       [styles.disabled]: disabled,
       [styles.collapsed]: !isOpen,
       [styles.hasIcon]: !!ItemIcon,
-      [styles.indented]: isOpen && (nested || !!section || showLeadingAction),
-      [styles.withTrailingAction]: showTrailingAction,
+      [styles.indented]: isOpen && isIndented,
+      [styles.reservedIndent]: !isOpen && isIndented,
+      [styles.withTrailingAction]: hasTrailingAction,
     },
     className,
   )
   const renderRow = (item: ReactNode) =>
-    showLeadingAction || showTrailingAction ? (
-      <div className={cn(styles.row, { [styles.rowWithTrailingAction]: showTrailingAction, [styles.rowWithoutBadge]: badge == null })}>
+    showLeadingAction || hasTrailingAction ? (
+      <div className={cn(styles.row, { [styles.rowWithTrailingAction]: hasTrailingAction, [styles.rowWithoutBadge]: badge == null })}>
         {item}
         {showLeadingAction && <div className={styles.leadingAction}>{leadingAction}</div>}
-        {showTrailingAction && <div className={styles.trailingAction}>{trailingAction}</div>}
+        {hasTrailingAction && (
+          <div
+            className={cn(styles.trailingAction, { [styles.actionHidden]: !isOpen })}
+            aria-hidden={!isOpen || undefined}
+            inert={!isOpen || undefined}
+          >
+            {trailingAction}
+          </div>
+        )}
       </div>
     ) : (
       item

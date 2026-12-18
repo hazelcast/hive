@@ -56,6 +56,14 @@
   }
 }
 
+.expandableContent.collapsedContent[hidden] {
+  display: flex;
+  height: 0;
+  margin-block-start: calc(var(--hive-grid) * -1);
+  overflow: hidden;
+  visibility: hidden;
+}
+
 .sectionLabelHidden {
   visibility: hidden;
 }
@@ -107,6 +115,10 @@
   .label {
     margin-inline-end: calc(var(--hive-grid) * 3);
   }
+}
+
+.item.item.item.reservedIndent.hasIcon .label {
+  margin-inline-end: calc(var(--hive-grid) * 13);
 }
 
 .row {
@@ -163,6 +175,14 @@
     height: calc(var(--hive-grid) * 7);
     background: transparent;
     border-color: transparent;
+  }
+}
+
+.actionHidden {
+  visibility: hidden;
+
+  > :is(button, a[href]) {
+    animation: none;
   }
 }
 
@@ -280,20 +300,24 @@
 
   &.hasIcon {
     padding-inline: calc(var(--hive-grid) * 3);
+    gap: calc(var(--hive-grid) * 3);
     justify-content: flex-start;
   }
 
   &.hasIcon .label {
-    position: absolute;
-    width: var(--hive-border-width);
-    height: var(--hive-border-width);
-    overflow: hidden;
     clip-path: inset(50%);
     opacity: 0;
-    white-space: nowrap;
   }
 
   .badge {
+    visibility: hidden;
+  }
+
+  .badgeContent {
+    animation: none;
+  }
+
+  &:not(.hasIcon) .badge {
     display: none;
   }
 }
