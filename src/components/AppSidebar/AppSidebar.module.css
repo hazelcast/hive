@@ -91,6 +91,64 @@
   background: var(--hive-color-brand-accent);
 }
 
+.scrollRegion {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+
+  .wrapper {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+}
+
+.scrollIndicator {
+  height: calc(var(--hive-grid) * 7);
+  flex-shrink: 0;
+  padding: 0 calc(var(--hive-grid) * 3);
+}
+
+.scrollMore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--hive-grid) * 1.5);
+  background: transparent;
+  color: var(--hive-color-text-secondary-v4);
+  cursor: pointer;
+
+  svg {
+    width: var(--hive-icon-size-small);
+    height: var(--hive-icon-size-small);
+    stroke-width: var(--hive-icon-stroke-width);
+  }
+
+  &:hover {
+    background: var(--hive-color-brand-accent);
+  }
+
+  &:focus-visible {
+    outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
+    outline-offset: calc(var(--hive-outline-width) * -1);
+  }
+}
+
+.scrollMoreUnavailable {
+  visibility: hidden;
+  cursor: default;
+
+  &:focus-visible {
+    visibility: visible;
+  }
+}
+
 .root .footer.subtleFooter {
   box-sizing: border-box;
   align-self: stretch;

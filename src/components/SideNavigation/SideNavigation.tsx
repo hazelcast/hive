@@ -74,6 +74,7 @@ export const SideNavigation = ({
     return (
       <AppSidebarWithStorageNamespace
         {...sidebarProps}
+        showScrollIndicator
         className={cn({ [styles.pinned]: viewportPinned, [sidebarStyles.viewportPinned]: viewportPinned }, sidebarProps.className)}
         initialOpen={initialOpen}
         reserveCollapsedFooter={viewportPinned}
@@ -106,6 +107,7 @@ export const SideNavigation = ({
         <DialogPanel transition id={navigationId} className={cn(styles.panel, classNames?.mobilePanel)}>
           <AppSidebarWithStorageNamespace
             {...sidebarProps}
+            showScrollIndicator
             className={cn(styles.mobileSidebar, sidebarProps.className)}
             open
             hideToggle

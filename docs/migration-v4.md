@@ -110,6 +110,8 @@ Playground's `sections` object control edits section titles and destination labe
 
 Playground does not auto-toggle the drawer while editing controls; its animation checks run in a separate regression story.
 
+When navigation items overflow vertically, a bottom chevron indicates that more destinations are below. It scrolls down by three quarters of the visible area, smoothly unless reduced motion is enabled. The cue works in expanded, collapsed and mobile navigation, sits outside the scrolling rows above the footer, and hides at the end. Its space stays reserved while the menu overflows to prevent layout jumps; a keyboard-focused cue remains visible at the end until focus moves away. Content and viewport resizing update the cue automatically.
+
 `AppSidebarItem` buttons, including section toggles, use a native `title` only while the sidebar is collapsed. The title uses `aria-label` when supplied, otherwise the item title. This replaces the outer Radix tooltip, avoiding controlled/uncontrolled warnings when collapsing or expanding. Buttons keep their item or custom accessible label; disabled-reason tooltips are unaffected.
 
 Status icons must use semantic foreground tokens, not raw palette colors or inherited menu text. For example:

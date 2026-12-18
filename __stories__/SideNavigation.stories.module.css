@@ -12,6 +12,10 @@
   border: var(--hive-border-width) solid var(--hive-color-neutral-v4);
 }
 
+.overflowExample .frame {
+  height: calc(var(--hive-grid) * 96);
+}
+
 .mobileFrame {
   width: calc(var(--hive-grid) * 80);
   max-width: 100%;

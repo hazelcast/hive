@@ -28,6 +28,71 @@ describe('SideNavigation', () => {
 
   beforeEach(() => localStorage.clear())
 
+  it.each([
+    { open: true, reducedMotion: false },
+    { open: false, reducedMotion: true },
+  ])('indicates and scrolls overflowing items (open: $open, reduced motion: $reducedMotion)', async ({ open, reducedMotion }) => {
+    const resizeCallbacks: (() => void)[] = []
+    const resizeObserver = jest.spyOn(window, 'ResizeObserver').mockImplementation((callback) => {
+      const observer: ResizeObserver = { observe: jest.fn(), unobserve: jest.fn(), disconnect: jest.fn() }
+      resizeCallbacks.push(() => callback([], observer))
+      return observer
+    })
+    const originalMatchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia')
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: jest.fn().mockReturnValue({ matches: reducedMotion }),
+    })
+    const result = render(
+      <SideNavigation ariaLabel="Main navigation" open={open}>
+        <SideNavigationItem label="Overview" icon={Home} href="/" />
+      </SideNavigation>,
+    )
+    try {
+      expect(screen.queryByRole('button', { name: 'Scroll navigation down' })).not.toBeInTheDocument()
+      const content = screen.getByRole('navigation').parentElement!
+      const scroller = content.parentElement!
+      const region = scroller.parentElement!
+      let contentHeight = 500
+      let regionHeight = 228
+      const scrollBy = jest.fn()
+      Object.defineProperty(content, 'scrollHeight', { configurable: true, get: () => contentHeight })
+      Object.defineProperty(region, 'clientHeight', { configurable: true, get: () => regionHeight })
+      Object.defineProperties(scroller, {
+        clientHeight: { configurable: true, value: 200 },
+        scrollHeight: { configurable: true, get: () => contentHeight },
+        scrollBy: { configurable: true, value: scrollBy },
+      })
+      const resize = () => act(() => resizeCallbacks.forEach((callback) => callback()))
+      resize()
+      const cue = screen.getByRole('button', { name: 'Scroll navigation down' })
+      expect(cue).toHaveAttribute('aria-controls', scroller.id)
+      await userEvent.click(cue)
+      expect(scrollBy).toHaveBeenCalledWith({ top: 150, behavior: reducedMotion ? 'auto' : 'smooth' })
+
+      fireEvent.scroll(scroller, { target: { scrollTop: 300 } })
+      expect(cue).toHaveAttribute('aria-disabled', 'true')
+      expect(cue).toHaveAttribute('tabindex', '-1')
+      fireEvent.scroll(scroller, { target: { scrollTop: 100 } })
+      expect(cue).toHaveAttribute('aria-disabled', 'false')
+
+      regionHeight = 600
+      resize()
+      expect(screen.queryByRole('button', { name: 'Scroll navigation down' })).not.toBeInTheDocument()
+      contentHeight = 900
+      resize()
+      expect(screen.getByRole('button', { name: 'Scroll navigation down' })).toHaveAttribute('aria-disabled', 'false')
+      contentHeight = 0
+      resize()
+      expect(screen.queryByRole('button', { name: 'Scroll navigation down' })).not.toBeInTheDocument()
+    } finally {
+      result.unmount()
+      resizeObserver.mockRestore()
+      if (originalMatchMedia) Object.defineProperty(window, 'matchMedia', originalMatchMedia)
+      else Reflect.deleteProperty(window, 'matchMedia')
+    }
+  })
+
   it('pins desktop navigation to the viewport and keeps the existing parent-sized default', () => {
     const pinned = render(<SideNavigation ariaLabel="Main navigation" viewportPinned />)
 

@@ -1,6 +1,6 @@
-import React, { ReactNode, useCallback, useLayoutEffect, useRef } from 'react'
+import React, { ReactNode, useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
 import cn from 'classnames'
-import { ChevronLeft, ChevronRight } from 'react-feather'
+import { ChevronDown, ChevronLeft, ChevronRight } from 'react-feather'
 
 import { DataTestProp } from '../../helpers/types'
 import { IconButton } from '../IconButton'
@@ -22,7 +22,11 @@ export interface AppSidebarProps extends DataTestProp {
   hideFooterWhenCollapsed?: boolean
 }
 
-type AppSidebarInternalProps = AppSidebarProps & { namespaceStorage?: boolean; reserveCollapsedFooter?: boolean }
+type AppSidebarInternalProps = AppSidebarProps & {
+  namespaceStorage?: boolean
+  reserveCollapsedFooter?: boolean
+  showScrollIndicator?: boolean
+}
 
 const validFavorites = (value: unknown): string[] => (Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : [])
 
@@ -43,6 +47,7 @@ const AppSidebarContent = ({
   footerVariant = 'default',
   hideFooterWhenCollapsed = false,
   reserveCollapsedFooter = false,
+  showScrollIndicator = false,
   'data-test': dataTest,
 }: AppSidebarInternalProps) => {
   const usePersistedSidebarStorageState = createPersistedState<boolean>(storageKey, { preserveFalsyValues: true })
@@ -60,6 +65,39 @@ const AppSidebarContent = ({
   const sidebarRef = useRef<HTMLElement>(null)
   const widthRef = useRef<number | undefined>(undefined)
   const animationRef = useRef<Animation | undefined>(undefined)
+  const scrollRegionRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const scrollId = useId()
+  const [hasOverflow, setHasOverflow] = useState(false)
+  const [canScrollDown, setCanScrollDown] = useState(false)
+  const updateScrollIndicator = useCallback(() => {
+    const region = scrollRegionRef.current
+    const scroller = scrollRef.current
+    const content = contentRef.current
+    if (!region || !scroller || !content) return
+    setHasOverflow(content.scrollHeight > region.clientHeight + 1)
+    setCanScrollDown(scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 1)
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!showScrollIndicator) return
+    updateScrollIndicator()
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScrollIndicator) : undefined
+    for (const element of [scrollRegionRef.current, scrollRef.current, contentRef.current]) {
+      if (element) observer?.observe(element)
+    }
+    return () => observer?.disconnect()
+  }, [showScrollIndicator, updateScrollIndicator])
+
+  const scrollDown = () => {
+    const scroller = scrollRef.current
+    if (!scroller) return
+    scroller.scrollBy({
+      top: scroller.clientHeight * 0.75,
+      behavior: scroller.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    })
+  }
 
   useLayoutEffect(() => {
     const sidebar = sidebarRef.current
@@ -112,6 +150,18 @@ const AppSidebarContent = ({
   const open = useCallback(() => setOpen(true), [setOpen])
   const close = useCallback(() => setOpen(false), [setOpen])
   const isCollapsed = !currentOpen
+  const scrollContent = (
+    <div
+      ref={scrollRef}
+      id={showScrollIndicator ? scrollId : undefined}
+      className={styles.wrapper}
+      onScroll={showScrollIndicator ? updateScrollIndicator : undefined}
+    >
+      <div ref={contentRef} className={styles.content}>
+        {children}
+      </div>
+    </div>
+  )
 
   return (
     <aside ref={sidebarRef} data-test={dataTest} className={cn(styles.root, { [styles.collapsed]: isCollapsed }, className)}>
@@ -136,9 +186,29 @@ const AppSidebarContent = ({
           setFavorites,
         }}
       >
-        <div className={styles.wrapper}>
-          <div className={styles.content}>{children}</div>
-        </div>
+        {showScrollIndicator ? (
+          <div ref={scrollRegionRef} className={styles.scrollRegion}>
+            {scrollContent}
+            {hasOverflow && (
+              <div className={styles.scrollIndicator}>
+                <button
+                  type="button"
+                  aria-label="Scroll navigation down"
+                  aria-controls={scrollId}
+                  aria-disabled={!canScrollDown}
+                  tabIndex={canScrollDown ? 0 : -1}
+                  title="More navigation items below"
+                  className={cn(styles.scrollMore, { [styles.scrollMoreUnavailable]: !canScrollDown })}
+                  onClick={canScrollDown ? scrollDown : undefined}
+                >
+                  <ChevronDown aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          scrollContent
+        )}
         {footer && (!hideFooterWhenCollapsed || !isCollapsed || reserveFooterSpace) && (
           <footer
             className={cn(styles.footer, {

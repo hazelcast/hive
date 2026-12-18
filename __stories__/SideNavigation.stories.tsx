@@ -312,6 +312,36 @@ export const Playground: Story = {
   render: (args) => <PlaygroundExample key={`${args.mobile}-${args.initialOpen}-${args.initialMobileOpen}`} {...args} />,
 }
 
+export const OverflowingNavigation: Story = {
+  args: { initialOpen: false, storageKey: 'side-navigation-overflow-example' },
+  render: Playground.render,
+  decorators: [
+    (Story) => (
+      <div className={styles.overflowExample}>
+        <Story />
+      </div>
+    ),
+  ],
+}
+
+export const OverflowRegression: Story = {
+  ...OverflowingNavigation,
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const button = await canvas.findByRole('button', { name: 'Scroll navigation down' })
+    const scrollId = button.getAttribute('aria-controls')
+    const scroller = scrollId ? canvasElement.ownerDocument.getElementById(scrollId) : null
+    if (!scroller) throw new Error('Expected the scroll control to reference the navigation scroller')
+    await userEvent.click(button)
+    await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0))
+    scroller.scrollTop = scroller.scrollHeight
+    await waitFor(() => expect(button).toHaveAttribute('aria-disabled', 'true'))
+    scroller.scrollTop = 0
+    await waitFor(() => expect(button).toHaveAttribute('aria-disabled', 'false'))
+  },
+}
+
 export const TransitionRegression: Story = {
   tags: ['!dev', '!autodocs'],
   render: Playground.render,
