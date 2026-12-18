@@ -183,6 +183,8 @@ ul.markDescriptions {
 
       &.focus,
       &:focus-visible {
+        outline: var(--hive-outline-width) solid transparent;
+
         &::-webkit-slider-thumb {
           box-shadow: 0 0 0 var(--hive-outline-width) var(--hive-color-accessibility-outline);
         }

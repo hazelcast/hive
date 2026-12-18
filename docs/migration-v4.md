@@ -36,7 +36,7 @@ grep -r "@hazelcast/ui/old" src --include="*.tsx" --include="*.ts"
 | Removed  | `TopNavigation`                                             | Removed along with its type export; migrate header content and controls to an application-owned layout                                                                                                                          | ❌              |
 | Updated  | `Toggle`                                                    | HIVE 4.0 pill switch; SCSS → CSS; no ON/OFF label                                                                                                                                                                               | ✅              |
 | Updated  | `TextField`                                                 | HIVE 4.0 rebrand; 36px height; 8px radius; `--hive-*` tokens; SCSS → CSS                                                                                                                                                        | ✅              |
-| Updated  | `TextArea`                                                  | HIVE 4.0 rebrand; 8px radius; white surface; neutral border, brand focus ring, error border; `--hive-*` tokens; SCSS → CSS                                                                                                      | ✅              |
+| Updated  | `TextArea`                                                  | HIVE 4.0 rebrand; 8px radius; white surface; neutral border, purple focus ring, error border; `--hive-*` tokens; SCSS → CSS                                                                                                     | ✅              |
 | Updated  | `NumberField`                                               | HIVE 4.0 rebrand; inherits v4 `TextField` input; single Regular size (`size` prop removed); stepper buttons re-tokenised to `--hive-*`; SCSS → CSS                                                                              | ✅              |
 | Updated  | `Checkbox`                                                  | HIVE 4.0 rebrand; primary-v4 fill when checked; 4px radius box; focus halo; `--hive-*` tokens; SCSS → CSS                                                                                                                       | ✅              |
 | Updated  | `Tabs`                                                      | HIVE 4.0 visual redesign; line-tab style with active underline and hover color treatment; no API changes; SCSS → CSS                                                                                                            | ✅              |
@@ -352,7 +352,7 @@ If you relied on the `ON` / `OFF` text node (e.g. in tests with `getByText('ON')
 
 ### `TextField`
 
-Visual redesign to the HIVE 4.0 input: compact size (`30px`), `8px` border-radius (was `4px`), `4px 12px` padding, `Inter Medium 14px` label, `Inter Regular 14px` input text, neutral border on default, brand outline on focus, error border on invalid. All values now come from `--hive-*` design tokens. Styles have been migrated from SCSS (`TextField.module.scss`) to CSS modules (`TextField.module.css`).
+Visual redesign to the HIVE 4.0 input: compact size (`30px`), `8px` border-radius (was `4px`), `4px 12px` padding, `Inter Medium 14px` label, `Inter Regular 14px` input text, neutral border on default, purple outline on focus, error border on invalid. All values now come from `--hive-*` design tokens. Styles have been migrated from SCSS (`TextField.module.scss`) to CSS modules (`TextField.module.css`).
 
 `size` is removed from the new `TextField` API.
 
@@ -377,7 +377,7 @@ import { TextField, TextFieldFormik } from '@hazelcast/ui/old'
 | Border radius    | `4px` (`c.$borderRadius`)                                    | `8px` (`var(--hive-border-radius)`)                         |
 | Padding          | `c.$grid * 2` vertical / `c.$grid * 3` horizontal            | `4px 12px`                                                  |
 | Border (default) | `c.$colorNeutralLight`                                       | `var(--hive-color-border-v4)`                               |
-| Border (focus)   | `c.$colorPrimary` outline glow                               | `var(--hive-color-primary-v4)` 2px outline                  |
+| Border (focus)   | `c.$colorPrimary` outline glow                               | `var(--hive-color-accessibility-outline)` 2px ring          |
 | Border (error)   | `c.$colorError`                                              | `var(--hive-color-error-v4)`                                |
 | Label            | `c.$colorTextSecondary`                                      | `var(--hive-color-text-v4)`, `Inter Medium 14px`            |
 | Placeholder      | `c.$colorTextSecondary`                                      | `var(--hive-color-text-secondary-v4)`, `Inter Regular 14px` |
@@ -406,7 +406,7 @@ import { TextField } from '@hazelcast/ui'
 
 ### `TextArea`
 
-Visual redesign to the HIVE 4.0 multi-line input: `8px` border-radius (was `4px`), white surface (`--hive-color-neutral-white-v4`), neutral border on default (`--hive-color-border-v4`), brand focus ring (`--hive-color-primary-v4` border + `3px` halo), error border on invalid (`--hive-color-error-v4`), and `8px 12px` padding. Disabled state uses `opacity: 0.5`. The field remains vertically resizable by default (`resizable={false}` to lock). All values now come from `--hive-*` design tokens. Styles have been migrated from SCSS (`TextArea.module.scss`) to CSS modules (`TextArea.module.css`).
+Visual redesign to the HIVE 4.0 multi-line input: `8px` border-radius (was `4px`), white surface (`--hive-color-neutral-white-v4`), neutral border on default (`--hive-color-border-v4`), purple focus ring (`--hive-color-accessibility-outline`), error border on invalid (`--hive-color-error-v4`), and `8px 12px` padding. Disabled state uses `opacity: 0.5`. The field remains vertically resizable by default (`resizable={false}` to lock). All values now come from `--hive-*` design tokens. Styles have been migrated from SCSS (`TextArea.module.scss`) to CSS modules (`TextArea.module.css`).
 
 `size` is removed from the new `TextArea` API.
 
@@ -425,22 +425,22 @@ import { TextArea, TextAreaFormik } from '@hazelcast/ui/old'
 
 **Visual / token changes:**
 
-| Aspect           | v3                                                          | v4                                                       |
-| ---------------- | ----------------------------------------------------------- | -------------------------------------------------------- |
-| Border radius    | `4px` (`c.$borderRadius`)                                   | `8px` (`var(--hive-border-radius)`)                      |
-| Surface          | `c.$colorOverlayBackground`                                 | `var(--hive-color-neutral-white-v4)`                     |
-| Border (default) | `c.$colorNeutralLight`                                      | `var(--hive-color-border-v4)`                            |
-| Border (hover)   | `c.$colorPrimary`                                           | `var(--hive-color-text-v4)`                              |
-| Border (focus)   | outline mixin glow                                          | `var(--hive-color-primary-v4)` border + `3px` brand halo |
-| Border (error)   | `c.$colorError`                                             | `var(--hive-color-error-v4)`                             |
-| Placeholder      | `c.$colorTextSecondary`                                     | `var(--hive-color-text-secondary-v4)`                    |
-| Stylesheet       | `TextArea.module.scss` with SCSS `@use`, mixins, `c.$grid…` | `TextArea.module.css` using `--hive-*` CSS variables     |
+| Aspect           | v3                                                          | v4                                                   |
+| ---------------- | ----------------------------------------------------------- | ---------------------------------------------------- |
+| Border radius    | `4px` (`c.$borderRadius`)                                   | `8px` (`var(--hive-border-radius)`)                  |
+| Surface          | `c.$colorOverlayBackground`                                 | `var(--hive-color-neutral-white-v4)`                 |
+| Border (default) | `c.$colorNeutralLight`                                      | `var(--hive-color-border-v4)`                        |
+| Border (hover)   | `c.$colorPrimary`                                           | `var(--hive-color-text-v4)`                          |
+| Border (focus)   | outline mixin glow                                          | `var(--hive-color-accessibility-outline)` 2px ring   |
+| Border (error)   | `c.$colorError`                                             | `var(--hive-color-error-v4)`                         |
+| Placeholder      | `c.$colorTextSecondary`                                     | `var(--hive-color-text-secondary-v4)`                |
+| Stylesheet       | `TextArea.module.scss` with SCSS `@use`, mixins, `c.$grid…` | `TextArea.module.css` using `--hive-*` CSS variables |
 
 ---
 
 ### `NumberField`
 
-Visual alignment to HIVE 4.0. `NumberField` is built on `TextField`, so its input surface (single “Regular” size, 8px radius, neutral border, brand focus ring, error border) is inherited from the v4 `TextField` automatically. The component-specific styles — the increment / decrement stepper buttons and their positioning — have been migrated from SCSS (`NumberField.module.scss`) to CSS modules (`NumberField.module.css`) and re-expressed with `--hive-*` design tokens.
+Visual alignment to HIVE 4.0. `NumberField` is built on `TextField`, so its input surface (single “Regular” size, 8px radius, neutral border, purple focus ring, error border) is inherited from the v4 `TextField` automatically. The component-specific styles — the increment / decrement stepper buttons and their positioning — have been migrated from SCSS (`NumberField.module.scss`) to CSS modules (`NumberField.module.css`) and re-expressed with `--hive-*` design tokens.
 
 v4 fields use a single size, so the `size` prop has been removed from the public API; the field always renders at the Regular size.
 
@@ -471,7 +471,7 @@ import { NumberField, NumberFieldFormik } from '@hazelcast/ui/old'
 
 ### `Checkbox`
 
-Visual redesign to the HIVE 4.0 checkbox: 16×16 box with `4px` radius, `--hive-color-primary-v4` fill when checked, white check icon, `--hive-color-border-v4` outline when unchecked, subtle drop shadow, and a `3px` brand-colored focus halo. Disabled state is communicated via `opacity: 0.5`. Indeterminate (mixed) state remains supported. Styles have been migrated from SCSS (`Checkbox.module.scss`) to CSS modules (`Checkbox.module.css`).
+Visual redesign to the HIVE 4.0 checkbox: 16×16 box with `4px` radius, `--hive-color-primary-v4` fill when checked, white check icon, `--hive-color-border-v4` outline when unchecked, subtle drop shadow, and a purple focus ring. Disabled state is communicated via `opacity: 0.5`. Indeterminate (mixed) state remains supported. Styles have been migrated from SCSS (`Checkbox.module.scss`) to CSS modules (`Checkbox.module.css`).
 
 The public prop contract is unchanged; only visuals have changed.
 
@@ -497,7 +497,7 @@ import { Checkbox, CheckboxFormik } from '@hazelcast/ui/old'
 | Box (checked)   | `c.$colorSuccess` bg + border                            | `var(--hive-color-primary-v4)` bg + border                         |
 | Box (indeterm.) | `c.$colorPrimaryLight`                                   | `var(--hive-color-primary-v4)` (same as checked)                   |
 | Box (hover)     | `c.$colorPrimary` border                                 | `var(--hive-color-primary-v4)` border                              |
-| Box (focus)     | `outlineFormField` mixin                                 | `3px` halo (`oklch(from primary-v4 l c h / 0.5)`)                  |
+| Box (focus)     | `outlineFormField` mixin                                 | `var(--hive-color-accessibility-outline)` 2px ring                 |
 | Box (disabled)  | `c.$colorNeutralLight` border, `c.$colorNeutral` checked | `opacity: 0.5` on the whole row                                    |
 | Box (error)     | `c.$colorError` border                                   | `var(--hive-color-error-v4)` border                                |
 | Label           | `bodySmall` typography mixin                             | `Inter Regular 14/20`, `var(--hive-color-text-v4)`                 |
@@ -592,7 +592,7 @@ import { TabContextProvider, TabList, Tab, TabPanel } from '@hazelcast/ui'
 
 ### `SelectField` / `MultiSelectField` / `CheckableSelectField`
 
-Visual redesign of the entire `react-select`-based stack to the HIVE 4.0 input + menu surface: `36px` control height (was `40px`), `8px` border-radius (was `4px`), brand-color focus halo, neutral-on-hover and gray-on-selected option rows, and a soft elevation shadow on the menu. All values come from `--hive-*` design tokens. Styles have been migrated from SCSS modules to CSS modules.
+Visual redesign of the entire `react-select`-based stack to the HIVE 4.0 input + menu surface: `36px` control height (was `40px`), `8px` border-radius (was `4px`), purple focus ring, neutral-on-hover and gray-on-selected option rows, and a soft elevation shadow on the menu. All values come from `--hive-*` design tokens. Styles have been migrated from SCSS modules to CSS modules.
 
 The public prop contract is unchanged; only visuals have changed. The same applies to the `*FieldFormik` wrappers.
 
@@ -611,17 +611,17 @@ import {
 
 **Visual / token changes:**
 
-| Aspect            | v3                                                   | v4                                               |
-| ----------------- | ---------------------------------------------------- | ------------------------------------------------ |
-| Control height    | `40px`                                               | `36px` (`calc(var(--hive-grid) * 9)`)            |
-| Border radius     | `4px`                                                | `8px` (`var(--hive-border-radius)`)              |
-| Border (default)  | `c.$colorNeutralLight`                               | `var(--hive-color-border-v4)`                    |
-| Border (hover)    | `c.$colorPrimary`                                    | `var(--hive-color-text-v4)`                      |
-| Border (focus)    | `c.$colorPrimary` outline glow                       | `var(--hive-color-primary-v4)` + 3px halo        |
-| Menu shadow       | `c.$selectMenuShadowSize` SCSS variable              | `0 4px 12px oklch(0 0 0 / 0.08)` soft elevation  |
-| Option (hover)    | `c.$colorNeutral`                                    | `var(--hive-color-surface-hover-v4)`             |
-| Option (selected) | `c.$colorPrimary` text                               | `var(--hive-color-surface-active-v4)` filled row |
-| Stylesheet        | `*.module.scss` with SCSS `@use`, mixins, `c.$grid…` | `*.module.css` using `--hive-*` CSS variables    |
+| Aspect            | v3                                                   | v4                                                 |
+| ----------------- | ---------------------------------------------------- | -------------------------------------------------- |
+| Control height    | `40px`                                               | `36px` (`calc(var(--hive-grid) * 9)`)              |
+| Border radius     | `4px`                                                | `8px` (`var(--hive-border-radius)`)                |
+| Border (default)  | `c.$colorNeutralLight`                               | `var(--hive-color-border-v4)`                      |
+| Border (hover)    | `c.$colorPrimary`                                    | `var(--hive-color-text-v4)`                        |
+| Border (focus)    | `c.$colorPrimary` outline glow                       | `var(--hive-color-accessibility-outline)` 2px ring |
+| Menu shadow       | `c.$selectMenuShadowSize` SCSS variable              | `0 4px 12px oklch(0 0 0 / 0.08)` soft elevation    |
+| Option (hover)    | `c.$colorNeutral`                                    | `var(--hive-color-surface-hover-v4)`               |
+| Option (selected) | `c.$colorPrimary` text                               | `var(--hive-color-surface-active-v4)` filled row   |
+| Stylesheet        | `*.module.scss` with SCSS `@use`, mixins, `c.$grid…` | `*.module.css` using `--hive-*` CSS variables      |
 
 ---
 

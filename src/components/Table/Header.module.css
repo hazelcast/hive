@@ -76,7 +76,7 @@
         /* Do not remove outline for high-contrast modes */
         /* https://stackoverflow.com/a/52616313 */
         outline: var(--hive-outline-width) solid transparent;
-        box-shadow: inset 0 0 0 var(--hive-outline-width) var(--hive-color-primary-v4);
+        box-shadow: inset 0 0 0 var(--hive-outline-width) var(--hive-color-accessibility-outline);
 
         /* Put outline over resizer */
         z-index: var(--hive-z-index-1000);

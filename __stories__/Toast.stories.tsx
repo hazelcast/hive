@@ -19,7 +19,6 @@ const withViewport = (Story: FC) => (
         maxWidth: '100vw',
         margin: 0,
         listStyle: 'none',
-        outline: 'none',
         zIndex: 999,
       }}
     />

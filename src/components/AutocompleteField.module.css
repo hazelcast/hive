@@ -86,26 +86,25 @@
 
 .container.focus :global(.hz-autocomplete-field__control),
 .container :global(.hz-autocomplete-field__control--is-focused) {
-  outline: none;
-  border-color: var(--hive-color-primary-v4);
-  box-shadow: 0 0 0 3px oklch(from var(--hive-color-primary-v4) l c h / 0.5);
+  /* React Select removes outlines with !important; retain one in forced colors. */
+  outline: var(--hive-outline-width) solid transparent !important;
+  border-color: var(--hive-color-border-v4);
+  box-shadow: 0 0 0 var(--hive-outline-width) var(--hive-color-accessibility-outline);
 }
 
 .container :global(.hz-autocomplete-field__control--menu-is-open),
 .container :global(.hz-autocomplete-field__control--is-focused.hz-autocomplete-field__control--menu-is-open) {
   border-color: var(--hive-color-border-v4);
-  box-shadow: none;
 }
 
 .container.hasError.focus :global(.hz-autocomplete-field__control),
 .container.hasError :global(.hz-autocomplete-field__control--is-focused) {
   border-color: var(--hive-color-error-v4);
-  box-shadow: 0 0 0 3px oklch(from var(--hive-color-error-v4) l c h / 0.4);
+  box-shadow: 0 0 0 var(--hive-outline-width) var(--hive-color-accessibility-outline);
 }
 
 .container.hasError :global(.hz-autocomplete-field__control--menu-is-open) {
   border-color: var(--hive-color-error-v4);
-  box-shadow: none;
 }
 
 .menuContainer :global(.hz-autocomplete-field__menu-portal) {

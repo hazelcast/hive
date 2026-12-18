@@ -72,13 +72,14 @@
 
 .button:focus-visible,
 .button.focus {
-  outline: var(--hive-outline-width) solid var(--hive-color-primary-v4);
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
   outline-offset: 2px;
 }
 
 .button.inset:focus-visible,
 .button.inset.focus {
   outline-offset: -2px;
+  box-shadow: inset 0 0 0 calc(var(--hive-outline-width) * 2) light-dark(#fff, #1e1e2e);
 }
 
 .variantContained {

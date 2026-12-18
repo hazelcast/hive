@@ -1,10 +1,11 @@
-import React from 'react'
-import { act, within, screen, fireEvent } from '@testing-library/react'
+import React, { createRef } from 'react'
+import { act, within, screen, fireEvent, render } from '@testing-library/react'
 import { AlertTriangle, CheckCircle, Info, AlertCircle } from 'react-feather'
 import { renderAndCheckA11Y } from '../../src/test-helpers'
 import userEvent from '@testing-library/user-event'
 
 import { Toast, ToastType, ToastIconDescriptor } from '../../src/old/Toast'
+import { Toast as ModernToast, ToastProvider, ToastViewport } from '../../src/components/Toast'
 
 const content = 'Toast Content'
 
@@ -128,5 +129,25 @@ describe('Toast', () => {
 
     expect(closeToast1).toHaveBeenCalledTimes(1)
     expect(closeToast2).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Modern toast viewport', () => {
+  it('preserves the viewport ref and custom class while supporting keyboard navigation', async () => {
+    const ref = createRef<HTMLOListElement>()
+    render(
+      <ToastProvider>
+        <ModernToast content="Saved" duration={Infinity} />
+        <ToastViewport ref={ref} className="custom-viewport" />
+      </ToastProvider>,
+    )
+
+    const viewport = screen.getByRole('list')
+    expect(ref.current).toBe(viewport)
+    expect(viewport).toHaveClass('custom-viewport')
+    fireEvent.keyDown(document, { code: 'F8', key: 'F8' })
+    expect(viewport).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole('listitem')).toHaveFocus()
   })
 })

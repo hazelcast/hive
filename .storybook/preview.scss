@@ -83,6 +83,12 @@ body.sb-show-main {
     }
   }
 
+  :where(a, button, input, select, textarea, [tabindex]):not(.docs-story *):focus-visible {
+    color-scheme: light;
+    outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
+    outline-offset: 2px;
+  }
+
   // Inline code
   code:not(pre code) {
     background: #f6f8fa;
@@ -241,8 +247,6 @@ body.sb-show-main {
     }
 
     &:focus-visible {
-      outline: 2px solid #0969da;
-      outline-offset: 2px;
       border-radius: 4px;
     }
   }

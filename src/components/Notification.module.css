@@ -53,6 +53,11 @@
   cursor: pointer;
 }
 
+.closeButton:focus-visible {
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
+  outline-offset: 2px;
+}
+
 .success {
   --notification-color: var(--hive-color-success-text-v4);
 }
