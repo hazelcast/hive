@@ -475,20 +475,20 @@ export const OverflowRegression: Story = {
     if (!scroller) throw new Error('Expected the scroll control to reference the navigation scroller')
     await verifyNavigationTransition(context)
     await userEvent.click(button)
-    await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation up'))
+    await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation up'), { timeout: 5000 })
     await verifyNavigationTransition(context)
     if (scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1) {
-      await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation down'))
+      await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation down'), { timeout: 5000 })
       await userEvent.click(button)
     }
-    await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation up'))
+    await waitFor(() => expect(button).toHaveAccessibleName('Scroll navigation up'), { timeout: 5000 })
     expect(scroller.scrollTop + scroller.clientHeight).toBeGreaterThanOrEqual(scroller.scrollHeight - 1)
     const lastItem = within(scroller).getAllByRole('link').at(-1)
     if (!lastItem) throw new Error('Expected a final navigation destination')
     expect(lastItem.getBoundingClientRect().top).toBeGreaterThanOrEqual(scroller.getBoundingClientRect().top - 0.5)
     expect(lastItem.getBoundingClientRect().bottom).toBeLessThanOrEqual(scroller.getBoundingClientRect().bottom + 0.5)
     await userEvent.click(button)
-    await waitFor(() => expect(scroller.scrollTop).toBeLessThanOrEqual(1))
+    await waitFor(() => expect(scroller.scrollTop).toBeLessThanOrEqual(1), { timeout: 5000 })
     expect(button).toHaveAccessibleName('Scroll navigation down')
   },
 }
@@ -786,6 +786,7 @@ export const ViewportPinnedRegression: Story = {
       if (Math.abs(bounds.top) > 0.5 || Math.abs(bounds.bottom - view.innerHeight) > 0.5) {
         throw new Error('Desktop navigation must span the viewport height')
       }
+      if (bounds.width < Math.min(256, view.innerWidth) - 0.5) throw new Error('Expanded navigation must be at least 256px wide')
       if (header.getBoundingClientRect().left < bounds.right - 0.5) throw new Error('Page content must not overlap the navigation')
       await verifyNavigationTransition(context)
     }

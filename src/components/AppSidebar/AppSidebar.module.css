@@ -78,7 +78,8 @@
 
 .root.fullHeight {
   width: max-content;
-  min-width: min(calc(var(--hive-grid) * 64), 100%);
+  min-width: min(calc(var(--hive-grid) * 64), 100vw);
+  max-width: 100vw;
   .wrapper {
     flex: 1;
     height: auto;
