@@ -1,4 +1,4 @@
-import React, { FC, ReactNode } from 'react'
+import React, { ComponentPropsWithoutRef, ComponentRef, FC, forwardRef, ReactNode } from 'react'
 import * as ToastPrimitive from '@radix-ui/react-toast'
 import cn from 'classnames'
 import { CheckCircle, XCircle, AlertTriangle, Info, X } from 'react-feather'
@@ -22,7 +22,10 @@ const VARIANT_CONFIG: Record<ToastVariant, VariantConfig> = {
 }
 
 export const ToastProvider = ToastPrimitive.Provider
-export const ToastViewport = ToastPrimitive.Viewport
+export const ToastViewport = forwardRef<
+  ComponentRef<typeof ToastPrimitive.Viewport>,
+  ComponentPropsWithoutRef<typeof ToastPrimitive.Viewport>
+>(({ className, ...props }, ref) => <ToastPrimitive.Viewport {...props} ref={ref} className={cn(styles.viewport, className)} />)
 
 let _idCounter = 0
 
