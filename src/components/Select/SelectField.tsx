@@ -10,7 +10,7 @@ import { Error, errorId } from '../Error'
 import { FieldHeader, FieldHeaderProps } from '../FieldHeader'
 import { Icon, IconProps } from '../Icon'
 import { getMenuContainer, getOptionsMap, SelectFieldOption, SelectFieldOptionsMap } from './helpers'
-import { components, RenderMenuFooterFunction } from './Common'
+import { components, NativeTooltipOption, RenderMenuFooterFunction } from './Common'
 import { components as rsComponents } from 'react-select'
 import { useCloseOnResize } from '../../hooks/useCloseOnResize'
 
@@ -55,6 +55,7 @@ export type SelectFieldExtraProps<V> = {
   styles?: ReactSelectProps<SelectFieldOption<V>>['styles']
   classNames?: ReactSelectProps<SelectFieldOption<V>>['classNames']
   singleValueTooltipVisible?: boolean
+  optionTooltip?: 'truncated' | 'native'
 } & DataTestProp &
   Pick<InputHTMLAttributes<HTMLElement>, 'autoFocus' | 'disabled' | 'required' | 'placeholder' | 'aria-required'> &
   Pick<
@@ -101,6 +102,7 @@ export const SelectField = <V extends string | number = string>(props: SelectFie
     formatOptionLabel,
     renderMenuFooter,
     singleValueTooltipVisible = true,
+    optionTooltip = 'truncated',
     menuShouldScrollIntoView = false,
     ...iconAndRest
   } = props
@@ -149,14 +151,12 @@ export const SelectField = <V extends string | number = string>(props: SelectFie
   }, [menuIsOpen])
 
   const innerComponents = useMemo(
-    () =>
-      singleValueTooltipVisible
-        ? components
-        : {
-            ...components,
-            SingleValue: rsComponents.SingleValue,
-          },
-    [singleValueTooltipVisible],
+    () => ({
+      ...components,
+      ...(singleValueTooltipVisible ? {} : { SingleValue: rsComponents.SingleValue }),
+      ...(optionTooltip === 'native' ? { Option: NativeTooltipOption } : {}),
+    }),
+    [singleValueTooltipVisible, optionTooltip],
   )
 
   useCloseOnResize<SelectFieldOption<V>>(selectRef)

@@ -20,6 +20,10 @@ Notification is a compact, single-line in-page banner. Use it for lightweight st
 
         <Canvas of={NotificationStories.Variants} />
 
+        <h2>Error contrast regression</h2>
+
+        <Canvas of={NotificationStories.ErrorContrast} />
+
         <h2>With a link</h2>
 
         <Canvas of={NotificationStories.WithLink} />
@@ -100,7 +104,7 @@ Notification is a compact, single-line in-page banner. Use it for lightweight st
 
         <h2>Colour</h2>
 
-        <p>Intent is reinforced by the icon and text, never by colour alone, and text meets contrast requirements against the tinted surface.</p>
+        <p>Intent is reinforced by the icon and text, never by colour alone. The error variant uses a lighter red tint in light mode so text meets WCAG AA's 4.5:1 contrast requirement; dark-mode colours are unchanged.</p>
 
         <h2>Migration</h2>
 

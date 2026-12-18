@@ -32,8 +32,8 @@ grep -r "@hazelcast/ui/old" src --include="*.tsx" --include="*.ts"
 | Updated  | `Button`                                                    | HIVE 4.0 rebrand; `color` × `variant` axes (variant: contained/outlined/ghost/link, color: primary/secondary/warning/danger); `tooltipColor` removed; `size` reintroduced (`small`/`regular`); `capitalize` removed; SCSS → CSS | ✅              |
 | Updated  | `IconButton`                                                | HIVE 4.0 rebrand; `kind` → `variant`; `size` is `sm`/`md`/`lg`; `padding` removed; SCSS → CSS                                                                                                                                   | ✅              |
 | New      | `ButtonGroup`                                               | Group of joined `Button`s sharing border-radius and shadow                                                                                                                                                                      | n/a             |
-| New      | `SideNavigation`                                            | Composable modern desktop navigation and mobile drawer; `AppSidebar` remains available                                                                                                                                          | n/a             |
-| New      | `TopNavigation`                                             | Composable v4 header; existing `AppHeader` remains unchanged                                                                                                                                                                    | n/a             |
+| New      | `SideNavigation`                                            | Composable desktop navigation and mobile drawer; one shared sidebar implementation with `AppSidebar` items and sections                                                                                                         | n/a             |
+| Removed  | `TopNavigation`                                             | Removed along with its type export; migrate header content and controls to an application-owned layout                                                                                                                          | ❌              |
 | Updated  | `Toggle`                                                    | HIVE 4.0 pill switch; SCSS → CSS; no ON/OFF label                                                                                                                                                                               | ✅              |
 | Updated  | `TextField`                                                 | HIVE 4.0 rebrand; 36px height; 8px radius; `--hive-*` tokens; SCSS → CSS                                                                                                                                                        | ✅              |
 | Updated  | `TextArea`                                                  | HIVE 4.0 rebrand; 8px radius; white surface; neutral border, brand focus ring, error border; `--hive-*` tokens; SCSS → CSS                                                                                                      | ✅              |
@@ -55,46 +55,55 @@ grep -r "@hazelcast/ui/old" src --include="*.tsx" --include="*.ts"
 
 Components that changed in a breaking way. Old version available at `@hazelcast/ui/old`.
 
-### Side navigation integration
+### Select option tooltips
 
-`SideNavigation` is an opt-in modern shell; the existing `AppSidebar` remains available. For a Cloud navigation that defaults to collapsed, use `initialOpen={false}` and choose an application-specific `storageKey`. Persisted values override `initialOpen`, including a stored `false`. The default key is `SideBarMenu`; reuse it only when its existing preference should carry over. Favorites and section states use the shared legacy keys by default, even with a custom `storageKey`. Set `namespaceStorage` to isolate them by key; existing values are not migrated automatically. Migrating or clearing an old key is the consumer's choice.
-
-To share viewport detection and the mobile drawer state between a header and a sidebar, wrap them in `ResponsiveNavigationProvider breakpoint={...}` and read `isMobile`, `mobileOpen` and `setMobileOpen` from `useResponsiveNavigation()`. Routing and permissions stay in the application. Set `--side-navigation-panel-width` and `--side-navigation-backdrop-background` from `mobileDialogClassName` to restyle the drawer without targeting internal classes.
-
-For a footer that should disappear in the collapsed rail, set `hideFooterWhenCollapsed`. For external desktop or mobile controls, give `SideNavigation` a stable `id` and use it for the control's `aria-controls`, with `aria-expanded` reflecting the controlled state. For a mobile drawer below a header, use `mobileDialogClassName` to set its top offset with the same CSS token-based height as the header. The drawer remains modal, so the header is not interactive while it is open. See the SideNavigation Storybook documentation for router adapters and examples.
-
-### `TopNavigation` (optional migration from `AppHeader`)
-
-`AppHeader` and its deep import remain unchanged. `TopNavigation` is a separate, opt-in layout exported from `@hazelcast/ui`. It does not implement cluster selection, navigation, authentication, account menus or product routes; supply existing consumer components in its slots.
+`SelectField` retains its truncation-only tooltip by default. To use native titles for menu options and disable the selected value's Hive tooltip, without importing select internals or `react-select`, use:
 
 ```tsx
-import { TopNavigation } from '@hazelcast/ui'
+import { SelectField } from '@hazelcast/ui'
 
-;<TopNavigation
-  layout="grouped"
-  logo={
-    <HomeLink>
-      <FullLogo />
-    </HomeLink>
-  }
-  mobileLogo={
-    <HomeLink>
-      <CompactLogo />
-    </HomeLink>
-  }
-  name="Cloud"
-  mobile={isMobile}
-  mobileMenu={{ label: menuOpen ? 'Close menu' : 'Open menu', expanded: menuOpen, controls: 'sidebar', onClick: toggleMenu }}
-  navigation={<ClusterSelector />}
-  actions={<AccountActions />}
+;<SelectField
+  name="cluster"
+  label="Select cluster"
+  options={options}
+  value={value}
+  onChange={setValue}
+  optionTooltip="native"
+  singleValueTooltipVisible={false}
 />
 ```
 
-`logo` is required; `mobileLogo`, `name`, `navigation`, `children`, `actions`, `mobile`, `mobileMenu`, `className`, `navigationClassName`, `actionsClassName`, and `data-test` are optional. `children` follows `navigation` in the leading group. The optional menu trigger is controlled by the consumer and appears only in mobile mode. Its `label` and `onClick` are required; `expanded` and `controls` describe the consumer-owned sidebar. A separate mobile logo is optional: without one the supplied logo remains visible in both layouts.
+Native option titles contain the option label and appear whether or not it is truncated. `SelectFieldOption` and `SelectFieldProps` are also available as type imports from `@hazelcast/ui`.
 
-`layout` defaults to `spaced`; `grouped` uses a tighter brand group and additional desktop navigation spacing. `mobile` defaults to `false`; applications choose their own breakpoint and update the prop when their layout changes. Product controls must supply their own responsive sizing and accessible interactions. At narrow widths, a header with many fixed-size actions can leave little room for the navigation slot; consumers should provide an appropriate compact or overflow treatment. Menus and their focus management remain the application's responsibility.
+### Side navigation integration
 
-For existing MC integrations, move the linked branded image to `logo`/`mobileLogo`, the product and instance names to `name`, the cluster selector to `navigation`, the cluster-connections link to `children`, and documentation/support/account controls to `actions`. Preserve the existing permission checks, cluster navigation and menu logic in the consumer. Cloud can supply its linked logos, cluster dropdown or Home link, mobile sidebar handler and account/actions in the same slots. These are integration instructions, not changes to either application.
+`SideNavigation` uses one shared sidebar implementation with `AppSidebarItem`, `AppSidebarSection`, and favorites. The internal legacy/modern variant split has been removed; items, sections, and favorite buttons always use the current sidebar design. The public `SideNavigation` API is unchanged. For a Cloud navigation that defaults to collapsed, use `initialOpen={false}` and choose an application-specific `storageKey`. Persisted values override `initialOpen`, including a stored `false`. The default key is `SideBarMenu`; reuse it only when its existing preference should carry over. Favorites and section states use the existing shared keys by default, even with a custom `storageKey`. Set `namespaceStorage` to isolate them by key; existing values are not migrated automatically. Migrating or clearing an old key is the consumer's choice.
+
+For a footer that should disappear in the collapsed rail, set `hideFooterWhenCollapsed`. For external desktop or mobile controls, give `SideNavigation` a stable `id` and use it for the control's `aria-controls`, with `aria-expanded` reflecting the controlled state. For a mobile drawer below a header, use `mobileDialogClassName` to set its top offset with the same CSS token-based height as the header. The drawer remains modal, so the header is not interactive while it is open. See the SideNavigation Storybook documentation for router adapters and examples.
+
+Use `ResponsiveNavigationProvider` with a breakpoint and `useResponsiveNavigation()` to share viewport and mobile drawer state with the application header. Set `--side-navigation-panel-width` and `--side-navigation-backdrop-background` on `mobileDialogClassName` to customize the drawer.
+
+Children of `SideNavigationExpandableSection` are indented automatically, including wrapped items and `AppSidebarItem` children. Use `nested` only for standalone items that need the same indentation. Child labels sit 12px inside their row highlight instead of 24px, while highlight positions, dimensions, and trailing badge positions remain unchanged. Favorite actions occupy the section-icon column without overlapping the indented row; collapsed row backgrounds center their icons.
+
+Expanded sidebars and mobile drawers grow to fit single-line labels and badges instead of wrapping navigation text, preserving at least 12px between labels and trailing badges. The desktop minimum remains 224px and the mobile minimum remains 256px, limited by the available container or viewport width. At that limit, labels truncate with an ellipsis rather than wrapping. The collapsed rail remains 64px. The optional `viewportPinned` desktop layout instead uses a 64px rail and 256px expanded width.
+
+Section icons keep the same horizontal position when toggling the rail. The sidebar separator no longer consumes layout width, and the toggle keeps a fixed height rather than shrinking when the expanded content overflows.
+
+`AppSidebarItem` buttons, including section toggles, use a native `title` only while the sidebar is collapsed. The title uses `aria-label` when supplied, otherwise the item title. This replaces the outer Radix tooltip, avoiding controlled/uncontrolled warnings when collapsing or expanding. Buttons keep their item or custom accessible label; disabled-reason tooltips are unaffected.
+
+Status icons must use semantic foreground tokens, not raw palette colors or inherited menu text. For example:
+
+```tsx
+<Icon icon={AlertTriangle} size="small" color="var(--hive-color-warning-text-v4)" ariaLabel="Members require attention" />
+```
+
+Use `--hive-color-error-text-v4`, `--hive-color-success-text-v4`, and `--hive-color-info-text-v4` for error, success, and information respectively. These tokens adapt to light and dark schemes. Give meaningful icons an accessible label (or hide them when adjacent text already conveys the same status); color alone must not convey status.
+
+### `TopNavigation` removal
+
+`TopNavigation` and `TopNavigationProps` have been removed from `@hazelcast/ui`; there is no `/old` fallback. Move any branding, navigation, actions, responsive layout and menu behavior previously passed to its props into an application-owned header or page layout. `AppHeader` remains unchanged.
+
+For a mobile `SideNavigation` drawer, keep a mounted, accessible trigger in the application layout, give the sidebar a stable `id`, and connect the trigger with `aria-controls` and `aria-expanded`. Control the drawer with `mobileOpen` and `onMobileOpenChange`; preserve routing, permissions and focus behavior in the application. Review and update Management Center and Cloud integrations when adopting this change.
 
 <!-- Template:
 ### `<ComponentName>`
@@ -1074,6 +1083,8 @@ Render `ThemeBootstrap` in the document head and call the hook once near the app
 `ThemeSwitcher` is controlled: it does not apply themes or access storage by itself. If the switcher is rendered below the app root, pass the root controller's preference and setter through props or the app's context. The existing `useColorScheme()` tuple API remains compatible: it returns a resolved Light/Dark value and its setter selects an explicit Light or Dark preference. Do not mount both hooks as independent theme controllers.
 
 Requires Chrome/Edge 123+, Safari 17.5+, Firefox 120+. v3 (non-`-v4`) tokens are light-only.
+
+In dark mode, `Table` uses `--hive-color-neutral-lighter-v4` as its body surface so alternating rows remain visible on different container backgrounds. Light-mode table backgrounds are unchanged. Consumers with custom table backgrounds or stripe overrides should review them when upgrading; `SimpleTable` uses separate styling.
 
 ## Management Center Consumer Note
 

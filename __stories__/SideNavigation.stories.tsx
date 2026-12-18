@@ -73,6 +73,7 @@ export default {
     footer: { control: false },
     footerVariant: { control: 'inline-radio', options: ['default', 'subtle'], table: { category: 'Layout' } },
     className: { control: false },
+    classNames: { control: false, description: 'Stable class hooks for styling navigation slots.', table: { category: 'Layout' } },
     storageKey: { control: false },
     'data-test': { control: false },
   },

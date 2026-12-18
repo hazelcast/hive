@@ -67,4 +67,8 @@
 
 .error {
   --notification-color: var(--hive-color-error-text-v4);
+  --notification-surface: light-dark(
+    color-mix(in oklab, var(--hive-color-error-v4) 4%, var(--hive-color-neutral-white-v4)),
+    color-mix(in oklab, var(--notification-color) 12%, var(--hive-color-neutral-white-v4))
+  );
 }

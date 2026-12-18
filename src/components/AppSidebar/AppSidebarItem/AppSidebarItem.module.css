@@ -1,6 +1,6 @@
-.root {
+.root.item {
   position: relative;
-  color: var(--hive-color-neutral-lighter);
+  color: var(--hive-color-text-v4);
   display: flex;
   flex-direction: column;
 
@@ -8,53 +8,18 @@
     padding-left: calc(var(--hive-grid) * 10);
 
     .button {
-      color: var(--hive-color-neutral-light);
+      padding-left: calc(var(--hive-grid) * 3);
+    }
+
+    .label {
+      /* Preserve intrinsic row width and badge positions as the label inset decreases. */
+      margin-inline-end: calc(var(--hive-grid) * 3);
     }
   }
 
   .favorite {
     display: none;
-  }
-
-  .status {
-    display: inline-flex;
-    width: calc(var(--hive-grid) * 4);
-    height: calc(var(--hive-grid) * 4);
-    border-radius: 50%;
-    background-color: var(--hive-color-error);
-
-    &.available {
-      background-color: var(--hive-color-success);
-    }
-  }
-
-  &.collapsed {
-    .status {
-      width: calc(var(--hive-grid) * 2);
-      height: calc(var(--hive-grid) * 2);
-      position: absolute;
-      right: 0;
-      top: 0;
-    }
-  }
-
-  &:hover,
-  &:active {
-    color: inherit;
-
-    .favorite {
-      display: block;
-    }
-  }
-}
-
-[class].modern {
-  &.nested {
-    padding-left: calc(var(--hive-grid) * 6);
-  }
-
-  .favorite {
-    left: 0;
+    left: calc(var(--hive-grid) * 2.5);
     width: calc(var(--hive-grid) * 5);
     height: calc(var(--hive-grid) * 5);
     background: transparent;
@@ -66,71 +31,40 @@
     color: var(--hive-color-text-v4);
   }
 
+  &:hover .favorite,
   &:focus-within .favorite {
-    display: block;
+    display: inline-flex;
   }
 
   .button {
+    overflow: hidden;
+    width: 100%;
     height: calc(var(--hive-grid) * 8);
     min-height: calc(var(--hive-grid) * 8);
     padding: 0 calc(var(--hive-grid) * 3);
+    border: 0;
     border-radius: calc(var(--hive-grid) * 1.5);
     color: var(--hive-color-text-secondary-v4);
     font-size: var(--hive-font-size-body-small);
     font-weight: var(--hive-font-weight-text-medium);
-  }
-
-  .button .content {
-    gap: calc(var(--hive-grid) * 3);
-  }
-
-  .button .icon {
-    width: var(--hive-icon-size-small);
-    height: var(--hive-icon-size-small);
-    color: inherit;
-  }
-
-  &.collapsed {
-    .content {
-      gap: 0;
-      font-size: 0;
-    }
-
-    .adornment {
-      display: none;
-    }
-  }
-}
-
-[class].button {
-  overflow: hidden;
-  width: 100%;
-  height: calc(var(--hive-grid) * 12);
-  text-decoration: none;
-  text-align: left;
-  padding: var(--hive-grid) calc(var(--hive-grid) * 3.5);
-  border-radius: var(--hive-border-radius);
-
-  .icon {
-    color: var(--hive-color-neutral-light);
-  }
-
-  &:hover,
-  &.active {
+    white-space: nowrap;
     text-decoration: none;
-    color: var(--hive-color-brand-text);
-    background-color: var(--hive-color-brand-accent);
+    text-align: left;
 
-    .icon {
-      color: var(--hive-color-brand-text);
+    &:hover,
+    &.active {
+      text-decoration: none;
+      color: var(--hive-color-text-v4);
+      background-color: color-mix(in oklab, var(--hive-color-brand-v4) 20%, var(--hive-color-neutral-white-v4));
     }
-  }
 
-  &.danger {
-    color: var(--hive-color-error-text-v4);
-
-    .icon {
+    &.danger {
       color: var(--hive-color-error-text-v4);
+    }
+
+    &.danger:hover,
+    &.danger.active {
+      background: color-mix(in oklab, var(--hive-color-error-v4) 20%, var(--hive-color-neutral-white-v4));
     }
   }
 
@@ -139,8 +73,21 @@
     display: flex;
     width: 100%;
     align-items: center;
-    gap: calc(var(--hive-grid) * 4);
+    gap: calc(var(--hive-grid) * 3);
     justify-content: left;
+  }
+
+  .button .icon {
+    width: var(--hive-icon-size-small);
+    height: var(--hive-icon-size-small);
+    color: inherit;
+  }
+
+  .label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .adornment {
@@ -148,10 +95,46 @@
     display: inline-flex;
     align-items: center;
     gap: calc(var(--hive-grid) * 2);
+    flex-shrink: 0;
+    white-space: nowrap;
   }
-}
 
-.root .button.danger:hover,
-.root .button.danger.active {
-  background: color-mix(in oklab, var(--hive-color-error-v4) 20%, var(--hive-color-neutral-white-v4));
+  .status {
+    display: inline-flex;
+    width: calc(var(--hive-grid) * 4);
+    height: calc(var(--hive-grid) * 4);
+    border-radius: 50%;
+    background-color: var(--hive-color-error-text-v4);
+
+    &.available {
+      background-color: var(--hive-color-success-text-v4);
+    }
+  }
+
+  &.collapsed {
+    padding-left: 0;
+
+    &.nested .button,
+    .button {
+      padding: 0;
+    }
+
+    .content {
+      gap: 0;
+      font-size: 0;
+      justify-content: center;
+    }
+
+    .label {
+      margin-inline-end: 0;
+    }
+
+    .favorite {
+      display: none;
+    }
+
+    .adornment {
+      display: none;
+    }
+  }
 }

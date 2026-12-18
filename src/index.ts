@@ -56,13 +56,18 @@ export {
   CheckableSelectField,
   CheckableSelectFieldFormik,
 } from './components/Select/index'
+export type { SelectFieldProps, SelectFieldExtraProps, SelectFieldCoreStaticProps } from './components/Select/SelectField'
+export type { SelectFieldOption } from './components/Select/helpers'
 export { SimpleTable } from './components/SimpleTable'
-export { SideNavigation, SideNavigationItem, SideNavigationSection } from './components/SideNavigation'
+export { SideNavigation, SideNavigationExpandableSection, SideNavigationItem, SideNavigationSection } from './components/SideNavigation'
 export type {
   SideNavigationProps,
+  SideNavigationClassNames,
   SideNavigationItemProps,
   SideNavigationLinkProps,
   SideNavigationSectionProps,
+  SideNavigationExpandableSectionProps,
+  SideNavigationExpandableSectionClassNames,
 } from './components/SideNavigation'
 export { AppSidebarItem, AppSidebarSection, AppSidebarFavorites, AppSidebarMenuItemCounter } from './components/AppSidebar'
 export type { AppSidebarItemProps, AppSidebarSectionProps } from './components/AppSidebar'
@@ -88,8 +93,6 @@ export { TextField } from './components/TextField'
 export { TextFieldFormik } from './components/TextFieldFormik'
 export { Toast, ToastProvider, ToastViewport } from './components/Toast'
 export type { ToastProps, ToastVariant } from './components/Toast'
-export { TopNavigation } from './components/TopNavigation'
-export type { TopNavigationProps } from './components/TopNavigation'
 export { ResponsiveNavigationProvider, useResponsiveNavigation } from './components/ResponsiveNavigation'
 export type { ResponsiveNavigationProviderProps, ResponsiveNavigationValue } from './components/ResponsiveNavigation'
 export { toast, ToastContainer } from './services/toast'

@@ -13,6 +13,7 @@ export default {
   argTypes: {
     value: { control: 'inline-radio', options: ['light', 'dark', 'system'], table: { category: 'State' } },
     disabled: { control: 'boolean', table: { category: 'State' } },
+    variant: { control: 'inline-radio', options: ['default', 'plain'], table: { category: 'Appearance' } },
     onChange: { control: false },
     className: { control: false },
   },
@@ -51,3 +52,5 @@ const Preference = ({ initial }: { initial: ThemePreference }) => {
 }
 
 export const Disabled: Story = { tags: ['!dev'], args: { disabled: true } }
+
+export const Plain: Story = { args: { variant: 'plain' } }

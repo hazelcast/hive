@@ -1,8 +1,9 @@
 .frame {
+  box-sizing: border-box;
   display: flex;
   height: calc(var(--hive-grid) * 160);
   width: calc(var(--hive-grid) * 160);
-  max-width: 100%;
+  max-width: calc(100vw - var(--hive-grid) * 8);
   background: var(--hive-color-neutral-lighter-v4);
   border: var(--hive-border-width) solid var(--hive-color-neutral-v4);
 }

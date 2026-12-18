@@ -7,9 +7,16 @@ import { DocsTabs } from '../.storybook/DocsTabs'
 
 SideNavigation provides a compact desktop rail and a mobile navigation drawer. The example uses one unified list of destinations, grouped by static section labels.
 
-Set `footerVariant="subtle"` to give the existing `footer` slot a full-width, theme-aware surface, top divider, and padding on desktop and mobile. The default retains the existing plain footer. `hideFooterWhenCollapsed` works with either variant and reserves the footer's space while hidden, keeping scrolled items in place.
+Set `footerVariant="subtle"` to give the existing `footer` slot a full-width, theme-aware surface, top divider, and padding on desktop and mobile. The default retains the existing plain footer. With `viewportPinned`, `hideFooterWhenCollapsed` reserves the footer's space while hidden, keeping scrolled items in place.
 
 The application supplies footer content; Hive only styles the wrapper.
+
+Expanded sections keep a one-grid gap between the parent control and child rows.
+Nested item backgrounds are inset by six grid units, keeping active parent and child highlights visually separate without changing label alignment.
+
+Use `SideNavigationExpandableSection` for a section with a disclosure control. It supports controlled `expanded`/`onExpandedChange` state or uncontrolled `defaultExpanded` state. When the rail is collapsed, its content is hidden and inert, and its disclosure reports `aria-expanded="false"`. The component generates a unique content ID for `aria-controls`; clients can keep persisted expansion state in their own storage.
+
+`SideNavigation.classNames` exposes stable styling hooks for `mobileTrigger`, `mobileBackdrop`, `mobilePanel`, and `mobileCloseButton`. Continue to use `className` for the sidebar root and `mobileDialogClassName` for positioning the dialog. Do not select private CSS-module class names or `data-test` attributes from client styles.
 
 <DocsTabs tabs={[
   {
@@ -84,6 +91,7 @@ const RouterAdapter = ({ href, ...props }: SideNavigationLinkProps) =>
         <h2>Names and semantics</h2>
         <p>Provide a descriptive <code>ariaLabel</code>. Native links expose their destination and active links use <code>aria-current="page"</code>. Actions use buttons; unavailable items cannot be activated. With a disabled tooltip, an unavailable item is keyboard focusable so its reason can be read. Collapsed labels remain available to screen readers.</p>
         <p>Item and section labels can contain React nodes. Supply <code>ariaLabel</code> when the rendered content does not provide an appropriate accessible name; it also supplies the collapsed item title. String labels are used as the default title and section name. Custom link adapters must forward <code>aria-label</code>.</p>
+        <p>Expandable sections expose their actual visible state through <code>aria-expanded</code> and reference their content with a unique <code>aria-controls</code> ID. Closed content is hidden, inert, and excluded from the accessibility tree.</p>
         <h2>Keyboard and focus</h2>
         <p>The mobile drawer is a modal dialog. Focus enters its close button, stays within the dialog, and returns to the opener when dismissed. Escape, the close control, and the backdrop request closure. In controlled mode the host must update <code>mobileOpen</code> in response.</p>
         <p>For an external trigger, pass a stable <code>id</code> to <code>SideNavigation</code>, set the trigger's <code>aria-controls</code> to that ID and <code>aria-expanded</code> to the controlled state. The ID identifies the desktop navigation or the mobile dialog panel. Keep the trigger mounted so focus can return. Supply meaningful text for icon-only destinations and avoid using color alone to convey state.</p>

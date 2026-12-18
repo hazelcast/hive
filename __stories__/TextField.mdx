@@ -75,6 +75,12 @@ prefer `NumberField`; for secrets prefer `PasswordField`.
 
         <Canvas of={TextFieldStories.States} />
 
+        <h2>Overlay stacking</h2>
+
+        <p>The decorative border does not use a global z-index. Positioned calendar and chart overlays can cover neighboring fields without a consumer-side stacking override.</p>
+
+        <Canvas of={TextFieldStories.OverlappingOverlay} />
+
         <h2>With Formik</h2>
 
         <p>Use <code>TextFieldFormik</code> for forms managed by Formik. It wires <code>value</code>, <code>onChange</code>, and validation errors automatically — pass <code>name</code> and an optional <code>validate</code> function.</p>

@@ -2,7 +2,7 @@ import React from 'react'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { ResponsiveNavigationProvider, SideNavigation, TopNavigation, useResponsiveNavigation } from '../../../src'
+import { ResponsiveNavigationProvider, SideNavigation, useResponsiveNavigation } from '../../../src'
 
 type Listener = () => void
 
@@ -101,18 +101,18 @@ describe('ResponsiveNavigationProvider', () => {
     expect(screen.getByTestId('state')).toHaveTextContent('false:false')
   })
 
-  it('drives SideNavigation and TopNavigation controlled props', async () => {
+  it('drives SideNavigation and an application-owned trigger', async () => {
     mockViewport(500)
     Object.defineProperty(Element.prototype, 'getAnimations', { configurable: true, value: () => [] })
     const Shell = () => {
       const { isMobile, mobileOpen, setMobileOpen } = useResponsiveNavigation()
       return (
         <>
-          <TopNavigation
-            logo="Logo"
-            mobile={isMobile}
-            mobileMenu={{ label: 'Open menu', expanded: mobileOpen, controls: 'main-navigation', onClick: () => setMobileOpen(true) }}
-          />
+          {isMobile && (
+            <button aria-controls="main-navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
+              Open menu
+            </button>
+          )}
           <SideNavigation
             ariaLabel="Main navigation"
             id="main-navigation"

@@ -70,6 +70,17 @@ const Option: typeof rsComponents.Option = (props) => (
   </rsComponents.Option>
 )
 
+export const NativeTooltipOption: typeof rsComponents.Option = (props) => (
+  <rsComponents.Option {...props} innerProps={{ ...props.innerProps, title: props.label }}>
+    <div className={cn(styles.valueContainer, `${props.selectProps.classNamePrefix || ''}__value-container`)}>
+      <span className={styles.nativeOptionLabel}>{props.children}</span>
+      <span className={cn(styles.trailingNote, `${props.selectProps.classNamePrefix || ''}__trailing-note`)}>
+        {(props.data as SelectFieldOption<unknown>).trailingNote}
+      </span>
+    </div>
+  </rsComponents.Option>
+)
+
 // @ts-ignore
 const IndicatorSeparator: typeof rsComponents.IndicatorSeparator = () => null
 

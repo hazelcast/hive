@@ -27,6 +27,18 @@
   color: var(--alert-color);
 }
 
+.withoutTitle .icon {
+  margin-top: 0;
+}
+
+.withoutTitle .rightSide {
+  padding-top: calc((var(--hive-icon-size-medium) - var(--hive-font-size-body-small) * var(--hive-line-height-body-normal)) / 2);
+}
+
+.withoutTitle .closeButton {
+  margin-top: calc((var(--hive-icon-size-medium) - 1rem) / 2);
+}
+
 .rightSide {
   flex-grow: 1;
   display: flex;
@@ -69,6 +81,11 @@
   line-height: var(--hive-line-height-body-normal);
 }
 
+.alert .body a {
+  color: inherit;
+  font: inherit;
+}
+
 .success {
   --alert-color: var(--hive-color-success-text-v4);
 }
@@ -83,6 +100,10 @@
 
 .critical {
   --alert-color: var(--hive-color-error-text-v4);
+  --alert-surface: light-dark(
+    color-mix(in oklab, var(--hive-color-error-v4) 4%, var(--hive-color-neutral-white-v4)),
+    color-mix(in oklab, var(--alert-color) 12%, var(--hive-color-neutral-white-v4))
+  );
 }
 
 .actions {

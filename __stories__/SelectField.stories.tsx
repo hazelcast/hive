@@ -57,6 +57,8 @@ export default {
         'isClearable',
         'isCreatable',
         'isSearchable',
+        'optionTooltip',
+        'singleValueTooltipVisible',
         'menuIsOpen',
         'required',
       ],
@@ -72,6 +74,8 @@ export default {
     isClearable: { control: 'boolean', table: { category: 'Behavior' } },
     isCreatable: { control: 'boolean', table: { category: 'Behavior' } },
     isSearchable: { control: 'boolean', table: { category: 'Behavior' } },
+    optionTooltip: { control: 'select', options: ['truncated', 'native'], table: { category: 'Behavior' } },
+    singleValueTooltipVisible: { control: 'boolean', table: { category: 'Behavior' } },
     menuIsOpen: { control: 'boolean', table: { category: 'State' } },
   },
   args: {
@@ -105,6 +109,29 @@ export const Playground: Story = {
       },
     },
   },
+}
+
+export const NativeOptionTooltips = () => {
+  const [value, setValue] = useState<string | null>('cluster-1')
+  const clusterOptions = [
+    { value: 'cluster-1', label: 'Production cluster with a long name' },
+    { value: 'cluster-2', label: 'Development cluster with a long name' },
+  ]
+
+  return (
+    <div style={{ width: 160 }}>
+      <SelectField
+        name="cluster"
+        label="Select cluster"
+        options={clusterOptions}
+        value={value}
+        onChange={setValue}
+        optionTooltip="native"
+        singleValueTooltipVisible={false}
+        isSearchable={false}
+      />
+    </div>
+  )
 }
 
 export const Basic = () => {
