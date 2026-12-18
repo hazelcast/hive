@@ -18,8 +18,6 @@ npm run lint      # ESLint
 npm run compile   # Build to lib/
 ```
 
-Run only one Hive preview server, on port 6006. Stop the previous preview before switching branches or worktrees. When reviewing multiple PRs together, use a local-only integration preview; keep each PR's changes on its own branch.
-
 ## Structure
 
 - `src/components/` — all UI components
