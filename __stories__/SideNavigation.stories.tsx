@@ -96,13 +96,14 @@ const NavigationItems = ({
   sections?: NavigationSection[]
 }) => {
   const favoriteItems = sections.flatMap(({ items }) => items).filter(({ id, visible }) => visible !== false && favorites?.includes(id))
-  const renderItem = ({ id, icon, ...item }: NavigationDestination) => {
+  const renderItem = ({ id, icon, ...item }: NavigationDestination, isFavoriteCopy = false) => {
     const Icon = navigationIcons[icon]
     if (!Icon) throw new Error(`Unknown navigation icon "${icon}". Use one of: ${Object.keys(navigationIcons).join(', ')}`)
     return (
       <SideNavigationItem
         key={id}
         {...item}
+        active={item.active && (isFavoriteCopy || !favoriteItems.some((favorite) => favorite.id === id))}
         icon={Icon}
         href={`#${id}`}
         as={id === 'overview' ? linkAdapter : undefined}
@@ -125,10 +126,12 @@ const NavigationItems = ({
   }
   return (
     <>
-      {favoriteItems.length > 0 && <SideNavigationSection label="Favorites">{favoriteItems.map(renderItem)}</SideNavigationSection>}
+      {favoriteItems.length > 0 && (
+        <SideNavigationSection label="Favorites">{favoriteItems.map((item) => renderItem(item, true))}</SideNavigationSection>
+      )}
       {sections.map(({ label, items }) => (
         <SideNavigationSection key={label} label={label}>
-          {items.map(renderItem)}
+          {items.map((item) => renderItem(item))}
         </SideNavigationSection>
       ))}
     </>
@@ -372,8 +375,13 @@ export const OptionalFavorites: Story = {
     await activatePin(cluster.getByRole('button', { name: 'Pin Overview' }))
     const favorites = within(await canvas.findByRole('region', { name: 'Favorites' }))
     await expect(favorites.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '#overview')
+    await expect(favorites.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
+    await expect(cluster.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current')
+    await expect(canvas.getAllByRole('link', { current: 'page' })).toHaveLength(1)
     await activatePin(favorites.getByRole('button', { name: 'Unpin Overview' }))
     await expect(cluster.getByRole('button', { name: 'Pin Overview' })).toBeInTheDocument()
+    await expect(cluster.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
+    await expect(canvas.getAllByRole('link', { current: 'page' })).toHaveLength(1)
   },
 }
 
