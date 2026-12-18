@@ -100,7 +100,7 @@ const AppSidebarContent = ({
       ([entry]) => {
         if (entry) setCanScrollDown(entry.intersectionRatio < 1)
       },
-      { root: scroller, threshold: 1 },
+      { root: scroller, rootMargin: '0px 0px 1px 0px', threshold: 1 },
     )
     observer.observe(end)
     return () => observer.disconnect()
