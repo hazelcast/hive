@@ -1,4 +1,4 @@
-import React, { ReactNode, useCallback } from 'react'
+import React, { ReactNode, useCallback, useLayoutEffect, useRef } from 'react'
 import cn from 'classnames'
 import { ChevronLeft, ChevronRight } from 'react-feather'
 
@@ -57,6 +57,48 @@ const AppSidebarContent = ({
   )
 
   const currentOpen = controlledOpen ?? isOpen
+  const sidebarRef = useRef<HTMLElement>(null)
+  const widthRef = useRef<number | undefined>(undefined)
+  const animationRef = useRef<Animation | undefined>(undefined)
+
+  useLayoutEffect(() => {
+    const sidebar = sidebarRef.current
+    if (!sidebar) return
+    const previousWidth = animationRef.current?.playState === 'running' ? sidebar.getBoundingClientRect().width : widthRef.current
+    animationRef.current?.cancel()
+    const width = sidebar.getBoundingClientRect().width
+    widthRef.current = width
+    const view = sidebar.ownerDocument.defaultView
+    if (previousWidth === undefined || previousWidth === width || !view || view.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return
+    }
+
+    // Measure both intrinsic and fixed widths, since CSS cannot interpolate max-content.
+    const duration = view.getComputedStyle(sidebar).getPropertyValue('--hive-duration-navigation').trim()
+    animationRef.current = sidebar.animate(
+      [
+        { width: `${previousWidth}px`, minWidth: '0' },
+        { width: `${width}px`, minWidth: '0' },
+      ],
+      { duration: parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000), easing: 'ease-in-out' },
+    )
+  }, [currentOpen])
+
+  useLayoutEffect(() => {
+    const sidebar = sidebarRef.current
+    const observer =
+      sidebar && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            if (animationRef.current?.playState !== 'running') widthRef.current = sidebar.getBoundingClientRect().width
+          })
+        : undefined
+    if (sidebar) observer?.observe(sidebar)
+    return () => {
+      observer?.disconnect()
+      animationRef.current?.cancel()
+    }
+  }, [])
+
   const reserveFooterSpace = reserveCollapsedFooter && hideFooterWhenCollapsed
   const hiddenFooter = reserveFooterSpace && !currentOpen
   const setOpen = useCallback(
@@ -72,7 +114,7 @@ const AppSidebarContent = ({
   const isCollapsed = !currentOpen
 
   return (
-    <aside data-test={dataTest} className={cn(styles.root, { [styles.collapsed]: isCollapsed }, className)}>
+    <aside ref={sidebarRef} data-test={dataTest} className={cn(styles.root, { [styles.collapsed]: isCollapsed }, className)}>
       {!hideToggle && (
         <IconButton
           variant="ghost"

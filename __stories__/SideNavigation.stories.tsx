@@ -1,5 +1,6 @@
 import React, { ComponentType, useState } from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
+import { userEvent, waitFor } from 'storybook/test'
 import { Activity, Database, Home, Layers, Menu, Monitor, Settings, Terminal, Trash2, Users } from 'react-feather'
 
 import {
@@ -90,11 +91,10 @@ export default {
 
 type Story = StoryObj<PlaygroundArgs>
 
-const verifyStationaryIcons: NonNullable<Story['play']> = async ({ canvasElement, args }) => {
+const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasElement, args }) => {
   if (args.mobile) return
   const sidebar = canvasElement.querySelector('aside')
-  const toggle = sidebar?.querySelector('button')
-  if (!sidebar || !toggle) throw new Error('Expected desktop navigation and its toggle')
+  if (!sidebar) throw new Error('Expected desktop navigation')
   const getIcons = () => Array.from(sidebar.querySelectorAll('button > span svg, nav a > svg'))
   const icons = getIcons()
   if (!icons.length) throw new Error('Expected navigation icons')
@@ -103,27 +103,44 @@ const verifyStationaryIcons: NonNullable<Story['play']> = async ({ canvasElement
   if (!view) throw new Error('Expected a browser window')
 
   for (let cycle = 0; cycle < 2; cycle++) {
-    toggle.click()
-    const started = view.performance.now()
-    await new Promise<void>((resolve, reject) => {
-      const sample = () => {
-        const currentIcons = getIcons()
-        if (currentIcons.length !== positions.length) {
-          reject(new Error('Navigation icons changed during the sidebar transition'))
-          return
-        }
-        for (const [index, icon] of currentIcons.entries()) {
-          const current = icon.getBoundingClientRect()
-          if (Math.abs(current.x - positions[index].x) > 0.5 || Math.abs(current.y - positions[index].y) > 0.5) {
-            reject(new Error(`Navigation icon ${index} moved during the sidebar transition`))
-            return
-          }
-        }
-        if (view.performance.now() - started < 600) view.requestAnimationFrame(sample)
-        else resolve()
+    const toggle = sidebar.querySelector('button')
+    if (!toggle) throw new Error('Expected a navigation toggle')
+    const initialWidth = sidebar.getBoundingClientRect().width
+    const widths = new Set<number>([Math.round(initialWidth)])
+    const initialLabel = toggle.getAttribute('aria-label')
+    let movement = 0
+    let iconsChanged = false
+    let frame: number
+    const sample = () => {
+      widths.add(Math.round(sidebar.getBoundingClientRect().width))
+      const currentIcons = getIcons()
+      iconsChanged ||= currentIcons.length !== positions.length
+      for (const [index, icon] of currentIcons.entries()) {
+        const current = icon.getBoundingClientRect()
+        const initial = positions[index]
+        if (initial) movement = Math.max(movement, Math.abs(current.x - initial.x), Math.abs(current.y - initial.y))
       }
-      view.requestAnimationFrame(sample)
-    })
+      frame = view.requestAnimationFrame(sample)
+    }
+    frame = view.requestAnimationFrame(sample)
+    try {
+      await userEvent.click(toggle)
+      await waitFor(() => {
+        if (sidebar.querySelector('button')?.getAttribute('aria-label') === initialLabel) {
+          throw new Error('Expected the navigation to toggle')
+        }
+      })
+      await Promise.all(sidebar.getAnimations().map((animation) => animation.finished))
+    } finally {
+      view.cancelAnimationFrame(frame)
+    }
+    if (iconsChanged || movement > 0.5) throw new Error('Navigation icons moved during the sidebar transition')
+    if (Math.abs(sidebar.getBoundingClientRect().width - initialWidth) < 1) {
+      throw new Error('Expected the navigation width to change')
+    }
+    if (!view.matchMedia('(prefers-reduced-motion: reduce)').matches && widths.size < 5) {
+      throw new Error('Expected intermediate navigation widths, not a snapped transition')
+    }
   }
 }
 
@@ -149,7 +166,7 @@ const PlaygroundExample = (args: PlaygroundArgs) => {
 
 export const Playground: Story = {
   render: (args) => <PlaygroundExample key={`${args.mobile}-${args.initialOpen}-${args.initialMobileOpen}`} {...args} />,
-  play: verifyStationaryIcons,
+  play: verifyNavigationTransition,
 }
 
 export const UnifiedComposition: Story = {
@@ -371,7 +388,7 @@ export const ViewportPinnedLayout: Story = {
   ),
   play: async (context) => {
     if (context.canvasElement.ownerDocument.defaultView?.matchMedia('(min-width: 960px)').matches) {
-      await verifyStationaryIcons(context)
+      await verifyNavigationTransition(context)
     }
   },
 }

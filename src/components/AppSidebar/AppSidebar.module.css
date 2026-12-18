@@ -17,7 +17,6 @@
   color: var(--hive-color-text-v4);
   background: var(--hive-color-neutral-white-v4);
   box-shadow: inset calc(var(--hive-border-width) * -1) 0 var(--hive-color-neutral-v4);
-  transition: width var(--hive-duration-navigation) ease-in-out;
 
   * {
     box-sizing: border-box;
@@ -119,10 +118,4 @@
 
 .root .footer.hiddenFooter {
   visibility: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .root {
-    transition: none;
-  }
 }

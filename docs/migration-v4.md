@@ -91,6 +91,8 @@ Expanded sidebars and mobile drawers grow to fit single-line labels and badges i
 
 Section and item icons keep the same horizontal position throughout the rail transition, not just at its endpoints. Collapsed items with icons and the sidebar toggle retain their left alignment instead of centering inside the shrinking width. The sidebar separator no longer consumes layout width, and the toggle keeps a fixed height rather than shrinking when the expanded content overflows.
 
+The shared sidebar frame animates between measured pixel widths so both content-sized and viewport-pinned navigation expand and collapse smoothly. Interrupted toggles start from the current animated width, and reduced-motion preferences disable the width animation.
+
 `AppSidebarItem` buttons, including section toggles, use a native `title` only while the sidebar is collapsed. The title uses `aria-label` when supplied, otherwise the item title. This replaces the outer Radix tooltip, avoiding controlled/uncontrolled warnings when collapsing or expanding. Buttons keep their item or custom accessible label; disabled-reason tooltips are unaffected.
 
 Status icons must use semantic foreground tokens, not raw palette colors or inherited menu text. For example:
