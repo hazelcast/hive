@@ -1,4 +1,4 @@
-import React, { ComponentType, useState } from 'react'
+import React, { ComponentType, useId, useState } from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { Activity, Database, Home, Icon as FeatherIcon, Layers, Menu, Monitor, Settings, Terminal, Trash2, Users } from 'react-feather'
@@ -176,7 +176,8 @@ export default {
     },
     initialOpen: {
       control: 'boolean',
-      description: 'Initial desktop expansion; existing persisted state takes precedence.',
+      description:
+        'Initial desktop expansion; existing persisted state takes precedence when uncontrolled. Playground resets when changed.',
       table: { category: 'State' },
     },
     initialMobileOpen: { control: 'boolean', description: 'Initial uncontrolled mobile drawer state.', table: { category: 'State' } },
@@ -408,14 +409,26 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
 const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs) => {
   const [open, setOpen] = useState(args.initialOpen ?? true)
   const [mobileOpen, setMobileOpen] = useState(args.initialMobileOpen ?? false)
+  const generatedId = useId()
+  const navigationId = args.id ?? generatedId
   const useFavoriteItems = createPersistedState<string[]>(`${args.storageKey ?? 'side-navigation-playground'}:favorites`)
   const [favorites, setFavorites] = useFavoriteItems([])
   const toggleFavorite = (id: string) =>
     setFavorites((items) => (items.includes(id) ? items.filter((item) => item !== id) : [...items, id]))
   return (
     <div className={styles.frame}>
+      {args.mobile && !args.showMobileTrigger && (
+        <IconButton
+          variant="ghost"
+          icon={Menu}
+          ariaLabel="Open navigation (external trigger)"
+          onClick={() => setMobileOpen(true)}
+          {...{ 'aria-controls': navigationId, 'aria-expanded': mobileOpen }}
+        />
+      )}
       <SideNavigation
         {...args}
+        id={navigationId}
         open={open}
         onOpenChange={setOpen}
         mobileOpen={args.mobile ? mobileOpen : undefined}
@@ -436,6 +449,23 @@ const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs)
 export const Playground: Story = {
   args: { sections: playgroundSections },
   render: (args) => <PlaygroundExample key={args.mobile ? `mobile-${args.initialMobileOpen}` : `desktop-${args.initialOpen}`} {...args} />,
+}
+
+export const ExternalTriggerRegression: Story = {
+  ...Playground,
+  tags: ['!dev', '!autodocs'],
+  args: { ...Playground.args, mobile: true, showMobileTrigger: false, initialMobileOpen: false },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const trigger = canvas.getByRole('button', { name: 'Open navigation (external trigger)' })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(trigger)
+    const body = within(canvasElement.ownerDocument.body)
+    const dialog = await body.findByRole('dialog', { name: 'Main navigation' })
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Close Main navigation' }))
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'))
+  },
 }
 
 export const OverflowingNavigation: Story = {
