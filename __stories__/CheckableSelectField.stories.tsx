@@ -7,7 +7,6 @@ import { logger } from '../src'
 import { CheckableSelectField, CheckableSelectProps } from '../src/components/Select/CheckableSelectField'
 import { CheckableSelectFieldFormik } from '../src/components/Select/CheckableSelectFieldFormik'
 import { SelectFieldOption } from '../src/components/Select/helpers'
-import { CheckableSelectField as LegacyCheckableSelectField } from '../src/old'
 
 import s from './Button.stories.module.scss'
 
@@ -250,28 +249,6 @@ export const WithFormik = () => {
   )
 }
 WithFormik.tags = ['!dev']
-
-export const LegacyV3 = () => {
-  const [value, setValue] = useState<string[]>([options[1].value])
-  return (
-    <div className={s.section}>
-      <Caption>
-        The v3 CheckableSelectField is preserved for gradual migration. Import from <strong>@hazelcast/ui/old</strong>.
-      </Caption>
-      <div style={{ width: 360 }}>
-        <LegacyCheckableSelectField
-          name="legacy"
-          label="Legacy v3 CheckableSelectField"
-          options={options}
-          value={value}
-          onChange={setValue}
-          data-test="legacy"
-        />
-      </div>
-    </div>
-  )
-}
-LegacyV3.tags = ['!dev']
 
 type DoDontPair = {
   heading: string

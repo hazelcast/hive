@@ -3,7 +3,6 @@ import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { Form, Formik } from 'formik'
 
 import { logger, TextArea, TextAreaFormik } from '../src'
-import { TextArea as LegacyTextArea } from '../src/old'
 import { formDecorator } from './decorators'
 
 import styles from '../src/components/TextArea.module.css'
@@ -222,10 +221,3 @@ export const WithFormik = () => (
   </Field>
 )
 WithFormik.tags = ['!dev']
-
-export const LegacyV3 = () => (
-  <Field>
-    <LegacyTextArea name="description" label="Character description" value={sample} onChange={noop} />
-  </Field>
-)
-LegacyV3.tags = ['!dev']
