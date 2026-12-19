@@ -5,7 +5,6 @@ import { Form, Formik } from 'formik'
 import { Aperture, Search, Check, X } from 'react-feather'
 
 import { logger, TextField, TextFieldFormik } from '../src'
-import { TextField as LegacyTextField } from '../src/old'
 import { formDecorator } from './decorators'
 
 import styles from '../src/components/TextField.module.css'
@@ -483,17 +482,3 @@ DoVsDont.parameters = {
     },
   },
 }
-
-export const LegacyV3 = () => {
-  const [value, setValue] = useState('hazelcast')
-  return (
-    <div className={s.section}>
-      <Caption>
-        The v3 TextField is preserved for gradual migration. Import from <strong>@hazelcast/ui/old</strong>. New code should use the
-        TextField above.
-      </Caption>
-      <LegacyTextField name="legacy" label="Legacy v3 TextField" value={value} onChange={(e) => setValue(e.target.value)} />
-    </div>
-  )
-}
-LegacyV3.tags = ['!dev']

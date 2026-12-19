@@ -36,12 +36,6 @@ Notification is a compact, single-line in-page banner. Use it for lightweight st
 
         <Canvas of={NotificationStories.LongText} />
 
-        <h2>Legacy v3</h2>
-
-        <p>The v3 Notification is preserved for gradual migration. Import from <code>@hazelcast/ui/old</code>. New code should use the Notification above.</p>
-
-        <Canvas of={NotificationStories.LegacyV3} />
-
         <h2>Props</h2>
 
         <Controls of={NotificationStories.Playground} />
@@ -105,12 +99,6 @@ Notification is a compact, single-line in-page banner. Use it for lightweight st
         <h2>Colour</h2>
 
         <p>Intent is reinforced by the icon and text, never by colour alone. The error variant uses a lighter red tint in light mode so text meets WCAG AA's 4.5:1 contrast requirement; dark-mode colours are unchanged.</p>
-
-        <h2>Migration</h2>
-
-        <p>The previous visual is still available during migration:</p>
-
-        <pre><code>{`import { Notification } from '@hazelcast/ui/old'`}</code></pre>
       </>
     ),
   },
