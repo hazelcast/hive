@@ -31,6 +31,12 @@
   max-width: 100vw;
 }
 
+.root:focus-visible,
+.viewport:focus-visible {
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
+  outline-offset: 2px;
+}
+
 .success {
   --toast-color: var(--hive-color-success-text-v4);
 }
@@ -98,4 +104,9 @@
 
 .closeButton:hover {
   color: light-dark(var(--hive-color-text), var(--hive-color-text-v4));
+}
+
+.closeButton:focus-visible {
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
+  outline-offset: 2px;
 }

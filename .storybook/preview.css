@@ -115,6 +115,12 @@ body.sb-show-main {
   text-decoration: underline;
 }
 
+.sbdocs.sbdocs-content :where(a, button, input, select, textarea, [tabindex]):not(.docs-story *):focus-visible {
+  color-scheme: light;
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
+  outline-offset: 2px;
+}
+
 /* Inline code */
 .sbdocs.sbdocs-content code:not(pre code) {
   background: #f6f8fa;

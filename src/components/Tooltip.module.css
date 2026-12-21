@@ -2,6 +2,11 @@
   display: inline-flex;
 }
 
+.disabledTrigger:focus-visible {
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
+  outline-offset: 2px;
+}
+
 /* ── Keyframes ───────────────────────────────────────────────────── */
 
 @keyframes hive-tooltip-fade-in-down {

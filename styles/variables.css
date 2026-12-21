@@ -36,7 +36,7 @@
   --hive-color-text-secondary: #707482;
   --hive-color-text-subdued: #707482;
   --hive-color-overlay-background: #f0f6ff;
-  --hive-color-accessibility-outline: #74f;
+  --hive-color-accessibility-outline: light-dark(#74f, #aa94ff);
   --hive-color-shadow: #dbdbdb;
   --hive-color-brand: #00bac6;
   --hive-color-brand-text: #10a4b3;
