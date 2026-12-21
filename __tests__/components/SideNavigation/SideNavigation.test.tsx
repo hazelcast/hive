@@ -411,9 +411,9 @@ describe('SideNavigation', () => {
 
   it('hides an expanded section when the sidebar collapses and opens both on selection', async () => {
     const user = userEvent.setup()
-    localStorage.setItem('collapsed-expandable-section', 'false')
+    localStorage.setItem('SideBarMenu', 'false')
     render(
-      <SideNavigation ariaLabel="Main navigation" storageKey="collapsed-expandable-section">
+      <SideNavigation ariaLabel="Main navigation">
         <SideNavigationExpandableSection label="Workspace" defaultExpanded>
           <a href="/overview">Overview</a>
         </SideNavigationExpandableSection>
@@ -501,20 +501,15 @@ describe('SideNavigation', () => {
     expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toBeInTheDocument()
   })
 
-  it('restores a collapsed sidebar after remount and isolates storage keys', () => {
-    const sidebar = (storageKey: string) => <SideNavigation ariaLabel="Main" storageKey={storageKey} />
-    const { unmount } = render(sidebar('first-sidebar'))
+  it('restores a collapsed sidebar after remount', () => {
+    const sidebar = () => <SideNavigation ariaLabel="Main" />
+    const { unmount } = render(sidebar())
     fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
-    expect(localStorage.getItem('first-sidebar')).toBe('false')
+    expect(localStorage.getItem('SideBarMenu')).toBe('false')
     unmount()
 
-    const restored = render(sidebar('first-sidebar'))
+    render(sidebar())
     expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument()
-    restored.rerender(sidebar('second-sidebar'))
-    expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toBeInTheDocument()
-    restored.rerender(sidebar('first-sidebar'))
-    expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument()
-    expect(localStorage.getItem('second-sidebar')).toBeNull()
   })
 
   it('renders rich labels with explicit accessible names and collapsed titles', () => {

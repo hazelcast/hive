@@ -198,12 +198,6 @@ export default {
     },
     className: { control: 'text', table: { category: 'Styling' } },
     classNames: { control: 'object', description: 'Stable class hooks for styling navigation slots.', table: { category: 'Styling' } },
-    storageKey: {
-      control: 'text',
-      description:
-        'localStorage key for uncontrolled desktop expansion. Omit for one sidebar; use distinct stable keys for independent sidebars.',
-      table: { category: 'State' },
-    },
     'data-test': { control: 'text', table: { category: 'Accessibility' } },
   },
   args: {
@@ -216,7 +210,6 @@ export default {
     className: '',
     classNames: {},
     mobileDialogClassName: '',
-    storageKey: 'side-navigation-playground',
     'data-test': 'side-navigation-preview',
   },
 } satisfies Meta<PlaygroundArgs>
@@ -373,7 +366,7 @@ const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs)
   const [mobileOpen, setMobileOpen] = useState(false)
   const generatedId = useId()
   const navigationId = args.id ?? generatedId
-  const useFavoriteItems = createPersistedState<string[]>(`${args.storageKey ?? 'side-navigation-playground'}:favorites`)
+  const useFavoriteItems = createPersistedState<string[]>('side-navigation-playground:favorites')
   const [favorites, setFavorites] = useFavoriteItems([])
   const toggleFavorite = (id: string) =>
     setFavorites((items) => (items.includes(id) ? items.filter((item) => item !== id) : [...items, id]))
@@ -393,7 +386,6 @@ const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs)
         id={navigationId}
         mobileOpen={args.mobile ? mobileOpen : undefined}
         onMobileOpenChange={args.mobile ? setMobileOpen : undefined}
-        storageKey={args.storageKey ?? 'side-navigation-playground'}
       >
         <NavigationItems
           onNavigate={() => setMobileOpen(false)}
@@ -430,7 +422,6 @@ export const ExternalTriggerRegression: Story = {
 
 export const OverflowingNavigation: Story = {
   args: {
-    storageKey: 'side-navigation-overflow-example',
     sections: [
       ...playgroundSections,
       {
@@ -485,11 +476,11 @@ export const TransitionRegression: Story = {
 export const PinnedFavoritesRegression: Story = {
   ...TransitionRegression,
   tags: ['!dev', '!autodocs'],
-  args: { storageKey: 'side-navigation-pinned-favorites-regression', showFavorites: true },
+  args: { showFavorites: true },
 }
 
 export const OptionalFavorites: Story = {
-  args: { storageKey: 'side-navigation-favorites-example', showFavorites: true },
+  args: { showFavorites: true },
   render: (args) => <PlaygroundExample {...args} />,
 }
 
@@ -525,7 +516,7 @@ export const UnifiedComposition: Story = {
   tags: ['!dev'],
   render: () => (
     <div className={styles.frame}>
-      <SideNavigation ariaLabel="Main navigation" storageKey="side-navigation-unified" footer="Version 5.13.0-SNAPSHOT">
+      <SideNavigation ariaLabel="Main navigation" footer="Version 5.13.0-SNAPSHOT">
         <NavigationItems />
       </SideNavigation>
     </div>
@@ -639,7 +630,6 @@ export const PageTemplate: Story = {
           mobileOpen={mobileOpen}
           onMobileOpenChange={setMobileOpen}
           mobileDialogClassName={styles.belowHeader}
-          storageKey="side-navigation-page"
         >
           <NavigationItems onNavigate={() => setMobileOpen(false)} />
         </SideNavigation>
@@ -778,7 +768,6 @@ const ResponsiveShellPage = () => {
         mobile={isMobile}
         mobileOpen={mobileOpen}
         onMobileOpenChange={setMobileOpen}
-        storageKey="side-navigation-shell"
       >
         <NavigationItems onNavigate={() => setMobileOpen(false)} />
       </SideNavigation>

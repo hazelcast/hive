@@ -119,11 +119,11 @@ describe('SideNavigation sidebar frame', () => {
     expect(localStorage.getItem('isOpen::Storage')).toBe('false')
   })
 
-  it('uses global favorites and section keys with a custom storageKey', () => {
+  it('uses global favorites and section keys', () => {
     localStorage.setItem('sideBarFavorites', JSON.stringify(['maps']))
     localStorage.setItem('isOpen::Storage', 'true')
     render(
-      <SideNavigation ariaLabel="Main" storageKey="custom">
+      <SideNavigation ariaLabel="Main">
         <AppSidebarSection id="storage" title="Storage" ariaLabel="Storage" icon={Home} active={false}>
           <AppSidebarItem id="maps" title="Maps" />
         </AppSidebarSection>
@@ -157,7 +157,7 @@ describe('SideNavigation sidebar frame', () => {
     localStorage.setItem('sideBarFavorites', '["maps"]')
     localStorage.setItem('isOpen::Storage', 'true')
     render(
-      <SideNavigation ariaLabel="Main" storageKey="custom">
+      <SideNavigation ariaLabel="Main">
         <AppSidebarSection id="storage" title="Storage" ariaLabel="Storage" icon={Home} active={false}>
           <AppSidebarItem id="maps" title="Maps" />
         </AppSidebarSection>

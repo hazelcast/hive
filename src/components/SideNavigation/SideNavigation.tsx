@@ -15,7 +15,7 @@ export interface SideNavigationClassNames {
   mobileCloseButton?: string
 }
 
-export interface SideNavigationProps extends Omit<AppSidebarProps, 'hideToggle' | 'initialOpen'> {
+export interface SideNavigationProps extends Omit<AppSidebarProps, 'hideToggle' | 'initialOpen' | 'storageKey'> {
   ariaLabel: string
   classNames?: SideNavigationClassNames
   id?: string

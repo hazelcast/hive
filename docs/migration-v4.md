@@ -74,7 +74,7 @@ Native option titles contain the option label and appear whether or not it is tr
 
 ### Side navigation integration
 
-- For one uncontrolled sidebar, omit `storageKey` and use the default. Set a distinct, stable key only when independent sidebars need separate persisted desktop expansion state; controlled `open` state does not use this key. Desktop navigation starts open unless a value is saved for its key. Legacy AppSidebar favorites and section state use their existing shared keys; SideNavigation examples manage favorites separately. Existing keys are not migrated automatically.
+- Desktop navigation starts open unless a persisted state exists. Use controlled `open` and `onOpenChange` when the application needs to own expansion state. Legacy AppSidebar favorites and section state use their existing shared keys; SideNavigation examples manage favorites separately. Existing keys are not migrated automatically.
 - For external controls, provide a stable `id`, connect `aria-controls`, and reflect controlled state with `aria-expanded`. Use `mobileOpen`/`onMobileOpenChange` for the modal drawer. `ResponsiveNavigationProvider` and `useResponsiveNavigation()` optionally share breakpoint and drawer state with the header.
 - Use `mobileDialogClassName` for a drawer's header offset and `--side-navigation-panel-width` / `--side-navigation-backdrop-background` overrides. The header remains outside the modal focus scope.
 - Desktop navigation is always viewport-height and participates in the page layout. Place it beside the entire page, including the header, to span top to bottom. Its expanded width is content-sized (minimum 256px); the collapsed rail is 64px. Flex or grid layouts can reserve the actual width automatically.
