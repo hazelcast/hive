@@ -4,7 +4,7 @@ import { useUID } from 'react-uid'
 
 import { Dialog, DialogProps } from '../src/components/Dialog'
 
-import utilsStyles from './utils.module.scss'
+import utilsStyles from './utils.module.css'
 
 export default {
   title: 'Components/Dialog',

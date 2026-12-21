@@ -7,7 +7,7 @@ import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { Modal, ModalProps } from '../src/components/Modal'
 import { Button, SegmentedControl, SelectField, TextField } from '../src'
 
-import utilsStyles from './utils.module.scss'
+import utilsStyles from './utils.module.css'
 
 // eslint-disable-next-line no-console
 const onClose = () => console.log('onClose')

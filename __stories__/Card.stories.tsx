@@ -4,7 +4,7 @@ import { Meta, StoryObj } from '@storybook/react-webpack5'
 
 import { Alert, Card, IconButton } from '../src'
 
-import styles from './Card.stories.module.scss'
+import styles from './Card.stories.module.css'
 import { CardProps } from '../src/components/Card'
 
 type Story = StoryObj<typeof Card>

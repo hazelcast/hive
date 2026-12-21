@@ -3,7 +3,7 @@ import { Meta, StoryObj } from '@storybook/react-webpack5'
 
 import { SimpleTable } from '../src'
 
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Story = StoryObj<typeof SimpleTable>
 
