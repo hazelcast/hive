@@ -10,7 +10,6 @@ import {
   SideNavigationLinkProps,
   SideNavigationSection,
 } from '../../../src/components/SideNavigation'
-import { AppSidebarItem, AppSidebarSection } from '../../../src/components/AppSidebar'
 import sidebarStyles from '../../../src/components/AppSidebar/AppSidebar.module.css'
 import styles from '../../../src/components/SideNavigation/SideNavigation.module.css'
 
@@ -27,6 +26,21 @@ describe('SideNavigation', () => {
   })
 
   beforeEach(() => localStorage.clear())
+
+  it('leaves legacy favorites and section state untouched', () => {
+    localStorage.setItem('sideBarFavorites', '["maps"]')
+    localStorage.setItem('isOpen::Storage', 'true')
+    render(
+      <SideNavigation ariaLabel="Main">
+        <SideNavigationExpandableSection label="Storage">
+          <SideNavigationItem label="Maps" />
+        </SideNavigationExpandableSection>
+      </SideNavigation>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Storage' }))
+    expect(localStorage.getItem('sideBarFavorites')).toBe('["maps"]')
+    expect(localStorage.getItem('isOpen::Storage')).toBe('true')
+  })
 
   it.each([
     { open: true, reducedMotion: false },
@@ -188,17 +202,6 @@ describe('SideNavigation', () => {
     )
 
     expect(label).toHaveClass(styles.labelExpanded)
-  })
-
-  it('exposes availability without relying on the status-dot color', () => {
-    render(
-      <SideNavigation ariaLabel="Main navigation" open>
-        <AppSidebarItem title="First member" available />
-        <AppSidebarItem title="Second member" available={false} />
-      </SideNavigation>,
-    )
-    expect(screen.getByRole('img', { name: 'Available' })).toBeVisible()
-    expect(screen.getByRole('img', { name: 'Unavailable' })).toBeVisible()
   })
 
   it('indents all expandable children automatically, including wrapped and disabled items', () => {
@@ -639,48 +642,12 @@ describe('SideNavigation', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  it('exposes expanded state and removes closed AppSidebar section items from navigation', async () => {
-    const user = userEvent.setup()
-    const sectionContent = (
-      <AppSidebarSection id="storage" title="Storage" ariaLabel="Storage" icon={Home} active={false}>
-        <AppSidebarItem title="Maps" />
-      </AppSidebarSection>
-    )
-    const { rerender } = render(
-      <SideNavigation ariaLabel="Main" open>
-        {sectionContent}
-      </SideNavigation>,
-    )
-    const section = screen.getByRole('button', { name: 'Storage' })
-    expect(section).toHaveAttribute('aria-expanded', 'false')
-    const contentId = section.getAttribute('aria-controls')
-    const content = contentId ? document.getElementById(contentId) : null
-    expect(contentId).toBeTruthy()
-    expect(content).toHaveAttribute('hidden')
-    expect(content).toHaveAttribute('inert')
-    expect(screen.queryByRole('button', { name: 'Maps' })).not.toBeInTheDocument()
-    await user.click(section)
-    expect(section).toHaveAttribute('aria-expanded', 'true')
-    expect(content).not.toHaveAttribute('hidden')
-    expect(content).not.toHaveAttribute('inert')
-    expect(screen.getByRole('button', { name: 'Maps' })).toBeInTheDocument()
-    rerender(
-      <SideNavigation ariaLabel="Main" open={false}>
-        {sectionContent}
-      </SideNavigation>,
-    )
-    expect(section).toHaveAttribute('aria-expanded', 'false')
-    expect(content).toHaveAttribute('hidden')
-    expect(content).toHaveAttribute('inert')
-    expect(screen.queryByRole('button', { name: 'Maps' })).not.toBeInTheDocument()
-  })
-
   it('uses the supplied accessible name for an expandable section', () => {
     render(
       <SideNavigation ariaLabel="Main">
-        <AppSidebarSection id="storage" title="Storage" ariaLabel="Storage navigation" icon={Home} active={false}>
-          <AppSidebarItem title="Maps" />
-        </AppSidebarSection>
+        <SideNavigationExpandableSection label="Storage" ariaLabel="Storage navigation" icon={Home}>
+          <SideNavigationItem label="Maps" />
+        </SideNavigationExpandableSection>
       </SideNavigation>,
     )
     expect(screen.getByRole('button', { name: 'Storage navigation' })).toHaveAttribute('aria-expanded', 'false')
@@ -693,24 +660,6 @@ describe('SideNavigation', () => {
       </SideNavigation>,
     )
     expect(screen.getByLabelText('SQL')).toHaveAttribute('title', 'SQL')
-  })
-
-  it('places the favorite control after its item in keyboard order', async () => {
-    const user = userEvent.setup()
-    render(
-      <SideNavigation ariaLabel="Main">
-        <AppSidebarSection id="storage" title="Storage" ariaLabel="Storage" icon={Home} active={false}>
-          <AppSidebarItem id="maps" title="Maps" />
-        </AppSidebarSection>
-      </SideNavigation>,
-    )
-    await user.click(screen.getByRole('button', { name: 'Storage' }))
-    await user.tab()
-    expect(screen.getByRole('button', { name: 'Maps' })).toHaveFocus()
-    await user.tab()
-    expect(screen.getByRole('button', { name: 'Favorite Item' })).toHaveFocus()
-    await user.keyboard('{Enter}')
-    expect(JSON.parse(localStorage.getItem('sideBarFavorites') || '[]')).toContain('maps')
   })
 
   it('opens the mobile dialog, focuses close, closes on Escape and restores focus', async () => {

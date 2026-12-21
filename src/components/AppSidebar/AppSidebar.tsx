@@ -5,7 +5,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'react-feather
 import { DataTestProp } from '../../helpers/types'
 import { IconButton } from '../IconButton'
 import { createPersistedState } from '../../hooks'
-import { appSidebarContext, sidebarStorageKey } from './appSidebarContext'
+import { appSidebarContext } from './appSidebarContext'
 
 import styles from './AppSidebar.module.css'
 
@@ -26,8 +26,6 @@ type AppSidebarInternalProps = AppSidebarProps & {
   showScrollIndicator?: boolean
 }
 
-const validFavorites = (value: unknown): string[] => (Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : [])
-
 export const AppSidebarWithStorageNamespace = (props: AppSidebarInternalProps) => (
   <AppSidebarContent key={props.storageKey ?? 'SideBarMenu'} {...props} />
 )
@@ -47,15 +45,7 @@ const AppSidebarContent = ({
   'data-test': dataTest,
 }: AppSidebarInternalProps) => {
   const usePersistedSidebarStorageState = createPersistedState<boolean>(storageKey, { preserveFalsyValues: true })
-  const usePersistedFavoritesState = createPersistedState<string[]>(sidebarStorageKey(storageKey, 'favorites'))
-
-  const [storedFavorites, setStoredFavorites] = usePersistedFavoritesState([])
   const [isOpen, setIsOpen] = usePersistedSidebarStorageState(initialOpen)
-  const favorites = validFavorites(storedFavorites)
-  const setFavorites = useCallback(
-    (update: (value: string[]) => string[]) => setStoredFavorites((value) => update(validFavorites(value))),
-    [setStoredFavorites],
-  )
 
   const currentOpen = controlledOpen ?? isOpen
   const isCollapsed = !currentOpen
@@ -117,7 +107,6 @@ const AppSidebarContent = ({
   )
   const toggle = useCallback(() => setOpen(!currentOpen), [currentOpen, setOpen])
   const open = useCallback(() => setOpen(true), [setOpen])
-  const close = useCallback(() => setOpen(false), [setOpen])
   const ScrollIcon = canScrollDown ? ChevronDown : ChevronUp
   const scrollIndicator = showScrollIndicator && hasOverflow && (
     <div key="scroll-indicator" ref={scrollIndicatorRef} className={styles.scrollIndicator}>
@@ -172,13 +161,7 @@ const AppSidebarContent = ({
       <appSidebarContext.Provider
         value={{
           open,
-          close,
           isOpen: !isCollapsed,
-          storageKey,
-          namespaceStorage: false,
-          toggle,
-          favorites,
-          setFavorites,
         }}
       >
         {showScrollIndicator ? <div className={styles.scrollRegion}>{scrollContent}</div> : scrollContent}

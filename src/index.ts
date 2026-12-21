@@ -69,8 +69,6 @@ export type {
   SideNavigationExpandableSectionProps,
   SideNavigationExpandableSectionClassNames,
 } from './components/SideNavigation'
-export { AppSidebarItem, AppSidebarSection, AppSidebarFavorites, AppSidebarMenuItemCounter } from './components/AppSidebar'
-export type { AppSidebarItemProps, AppSidebarSectionProps } from './components/AppSidebar'
 export { Slider } from './components/Slider'
 export { SliderFormik } from './components/SliderFormik'
 export { Table } from './components/Table/Table'
