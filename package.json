@@ -24,12 +24,14 @@
   },
   "files": [
     "lib",
-    "styles"
+    "styles",
+    "sbom.cdx.json"
   ],
   "scripts": {
     "build-storybook": "storybook build",
     "chromatic": "chromatic --project-token=CHROMATIC_PROJECT_TOKEN",
     "compile": "shx rm -f *.tsbuildinfo && shx rm -rf lib && shx mkdir lib && shx cp -r src/* lib && shx rm -rf lib/*.{tsx,ts} && shx rm -rf 'lib/**/*.{tsx,ts}' && tsc -p tsconfig.build.json",
+    "sbom": "npm sbom --omit dev --sbom-format=cyclonedx > sbom.cdx.json",
     "generate-screenshots": "npm run build-storybook && loki update --reactUri file:./storybook-static --chromeDockerImage 'yukinying/chrome-headless-browser-stable:110.0.5481.77' --chromeFlags='--headless --disable-gpu --hide-scrollbars --no-sandbox --allow-file-access-from-files'",
     "lint": "npm run lint:ts",
     "lint:fix": "npm run lint:ts:fix",
@@ -44,7 +46,8 @@
     "test:visual": "loki --verboseRenderer --requireReference --chromeTolerance 3 --reactUri file:./storybook-static --chromeDockerImage 'yukinying/chrome-headless-browser-stable:110.0.5481.77' --chromeFlags='--headless --disable-gpu --hide-scrollbars --no-sandbox --allow-file-access-from-files'",
     "test:visual:approve": "loki approve",
     "test:watch": "jest --watch",
-    "verify-all": "npm run lint && npm run test && npm run build-storybook && npm run test:visual"
+    "verify-all": "npm run lint && npm run test && npm run build-storybook && npm run test:visual",
+    "prepublishOnly": "npm run sbom"
   },
   "dependencies": {
     "@floating-ui/core": "^1.7.3",
