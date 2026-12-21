@@ -433,20 +433,15 @@ describe('SideNavigation', () => {
     expect(screen.getByRole('link', { name: 'Overview' })).toBeInTheDocument()
   })
 
-  it('styles the footer wrapper only when opted in, including in the mobile drawer', async () => {
+  it('uses the same footer styling on desktop and mobile', async () => {
     const footer = <span>Version</span>
     const { rerender } = render(<SideNavigation ariaLabel="Main navigation" footer={footer} />)
 
     expect(screen.getByText('Version').closest('footer')).toHaveClass(sidebarStyles.footer)
-    expect(screen.getByText('Version').closest('footer')).not.toHaveClass(sidebarStyles.subtleFooter)
 
-    rerender(<SideNavigation ariaLabel="Main navigation" footer={footer} footerVariant="subtle" />)
+    await act(async () => rerender(<SideNavigation ariaLabel="Main navigation" mobile mobileOpen footer={footer} />))
 
-    expect(screen.getByText('Version').closest('footer')).toHaveClass(sidebarStyles.subtleFooter)
-
-    await act(async () => rerender(<SideNavigation ariaLabel="Main navigation" mobile mobileOpen footer={footer} footerVariant="subtle" />))
-
-    expect(screen.getByText('Version').closest('footer')).toHaveClass(sidebarStyles.subtleFooter)
+    expect(screen.getByText('Version').closest('footer')).toHaveClass(sidebarStyles.footer)
   })
 
   it('renders app-provided navigation and permissions with native semantics', () => {
@@ -796,15 +791,12 @@ describe('SideNavigation', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
-  it('closes an initially open uncontrolled drawer when leaving mobile and stays closed on return', async () => {
+  it('shows the mobile drawer only when the host opens it', async () => {
     const onMobileOpenChange = jest.fn()
-    const { rerender } = render(<SideNavigation ariaLabel="Main" mobile initialMobileOpen onMobileOpenChange={onMobileOpenChange} />)
+    const { rerender } = render(<SideNavigation ariaLabel="Main" mobile mobileOpen={false} onMobileOpenChange={onMobileOpenChange} />)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    rerender(<SideNavigation ariaLabel="Main" mobile mobileOpen onMobileOpenChange={onMobileOpenChange} />)
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
-    await act(async () => rerender(<SideNavigation ariaLabel="Main" mobile={false} onMobileOpenChange={onMobileOpenChange} />))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    await act(async () => rerender(<SideNavigation ariaLabel="Main" mobile onMobileOpenChange={onMobileOpenChange} />))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(onMobileOpenChange.mock.calls).toEqual([[false]])
   })
 
   it('requests a controlled drawer close when leaving mobile', async () => {

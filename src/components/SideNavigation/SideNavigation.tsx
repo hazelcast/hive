@@ -21,7 +21,6 @@ export interface SideNavigationProps extends Omit<AppSidebarProps, 'hideToggle' 
   id?: string
   mobile?: boolean
   mobileOpen?: boolean
-  initialMobileOpen?: boolean
   onMobileOpenChange?: (open: boolean) => void
   showScrollIndicator?: boolean
   mobileDialogClassName?: string
@@ -33,25 +32,22 @@ export const SideNavigation = ({
   id,
   mobile = false,
   mobileOpen: controlledMobileOpen,
-  initialMobileOpen = false,
   onMobileOpenChange,
   showScrollIndicator = true,
   mobileDialogClassName,
   children,
   ...sidebarProps
 }: SideNavigationProps) => {
-  const [uncontrolledMobileOpen, setUncontrolledMobileOpen] = useState(initialMobileOpen)
   const generatedId = useId()
   const navigationId = id ?? generatedId
   const closeRef = useRef<HTMLButtonElement>(null)
   const previousMobile = useRef(mobile)
-  const mobileOpen = controlledMobileOpen ?? uncontrolledMobileOpen
+  const mobileOpen = controlledMobileOpen ?? false
   const setMobileOpen = useCallback(
     (value: boolean) => {
-      if (controlledMobileOpen === undefined) setUncontrolledMobileOpen(value)
       onMobileOpenChange?.(value)
     },
-    [controlledMobileOpen, onMobileOpenChange],
+    [onMobileOpenChange],
   )
   useEffect(() => {
     if (previousMobile.current && !mobile && mobileOpen) setMobileOpen(false)

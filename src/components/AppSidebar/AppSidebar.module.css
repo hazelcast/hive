@@ -162,15 +162,6 @@
   }
 }
 
-.root .footer.subtleFooter {
-  box-sizing: border-box;
-  align-self: stretch;
-  flex-shrink: 0;
-  padding: calc(var(--hive-grid) * 3);
-  border-top: var(--hive-border-width) solid var(--hive-color-border-v4);
-  background: var(--hive-color-surface-hover-v4);
-}
-
 .root .footer.stableFooter {
   overflow: hidden;
   min-height: 0;
@@ -182,16 +173,6 @@
     width: max-content;
     min-width: 100%;
     padding: 0 calc(var(--hive-grid) * 4) calc(var(--hive-grid) * 2.5);
-  }
-}
-
-.root .footer.stableFooter.subtleFooter {
-  padding: 0;
-  border-top: 0;
-
-  .footerContent {
-    padding: calc(var(--hive-grid) * 3);
-    border-top: var(--hive-border-width) solid var(--hive-color-border-v4);
   }
 }
 

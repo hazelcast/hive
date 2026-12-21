@@ -18,7 +18,6 @@ export interface AppSidebarProps extends DataTestProp {
   onOpenChange?: (open: boolean) => void
   hideToggle?: boolean
   footer?: ReactNode
-  footerVariant?: 'default' | 'subtle'
   hideFooterWhenCollapsed?: boolean
 }
 
@@ -43,7 +42,6 @@ const AppSidebarContent = ({
   onOpenChange,
   hideToggle = false,
   footer,
-  footerVariant = 'default',
   hideFooterWhenCollapsed = false,
   fullHeight = false,
   stableFooter = false,
@@ -150,7 +148,6 @@ const AppSidebarContent = ({
     <footer
       key="footer"
       className={cn(styles.footer, {
-        [styles.subtleFooter]: footerVariant === 'subtle',
         [styles.stableFooter]: stableFooter,
         [styles.hiddenFooter]: hiddenFooter,
       })}

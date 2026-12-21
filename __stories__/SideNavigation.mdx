@@ -7,7 +7,7 @@ import { DocsTabs } from '../.storybook/DocsTabs'
 
 SideNavigation provides a compact desktop rail and a mobile navigation drawer. The example uses one unified list of destinations, grouped by static section labels.
 
-Set `footerVariant="subtle"` to give the existing `footer` slot a full-width, theme-aware surface, top divider, and padding on desktop and mobile. The default retains the existing plain footer. On desktop, `hideFooterWhenCollapsed` collapses the hidden footer to zero height so the navigation can use the space down to the scroll arrow. A visible collapsed footer wraps its content to fit the rail.
+The application supplies footer content, which uses the same plain styling on desktop and mobile. On desktop, `hideFooterWhenCollapsed` only affects the collapsed rail: when enabled, the footer is removed from the layout; otherwise its content wraps to fit. Collapse the sidebar in Playground to preview the difference.
 
 The application supplies footer content; Hive only styles the wrapper.
 
@@ -25,7 +25,7 @@ Use `SideNavigationExpandableSection` for a section with a disclosure control. I
         <Canvas of={Stories.Playground} />
         <p><a href="./?path=/story/components-sidenavigation--playground" target="_top">Open Playground with live Controls</a> to edit labels, badges, sections and navigation state. JSON edits apply after leaving the editor. This preview is isolated so drawers and pinned layouts cannot cover this documentation. Open the examples below individually to test full-page layouts and mobile behavior.</p>
         <h2>Overflow and favorites</h2>
-        <p>When items overflow, the bottom arrow scrolls down, then points up to return to the start. Set <code>showScrollIndicator</code> to false to opt out. The collapsed control stays at the bottom of the rail.</p>
+        <p>When items overflow, the bottom arrow scrolls down, then points up to return to the start. Set <code>showScrollIndicator</code> to false to opt out; changing it only shows or hides the arrow and does not change the rail's expanded state. The collapsed control stays at the bottom of the rail.</p>
         <p><a href="./?path=/story/components-sidenavigation--overflowing-navigation" target="_top">Open overflow example</a></p>
         <p>Favorites are optional application-owned state. Hover or focus a row to replace its count with a pin; touch devices show both actions. A pinned active destination is highlighted only in Favorites. Disable <code>showFavorites</code> in Playground to test without pins.</p>
         <p><a href="./?path=/story/components-sidenavigation--optional-favorites" target="_top">Open favorites example</a></p>
@@ -48,7 +48,7 @@ Use `SideNavigationExpandableSection` for a section with a disclosure control. I
         <p>Desktop navigation fills the viewport height and stays in the page layout, so its content-sized width is reserved automatically. Place it beside the entire page, including its header, for top-to-bottom navigation. It starts open with a 256px minimum width; the collapsed rail is 64px. The navigation uses a CSS intrinsic-width transition where supported; other browsers snap between widths. Reduced-motion preferences disable the transition.</p>
         <p><a href="./?path=/story/components-sidenavigation--viewport-pinned-layout" target="_top">Open full-height layout</a> and resize the browser to test its desktop and mobile states.</p>
         <h2>Controlled state</h2>
-        <p>Use <code>open</code> and <code>onOpenChange</code> together to control desktop expansion. Without <code>open</code>, the sidebar starts open and persists its state under <code>storageKey</code> (default <code>SideBarMenu</code>); a stored value takes precedence. Use <code>mobileOpen</code> and <code>onMobileOpenChange</code> with the app's trigger to control the drawer. An uncontrolled drawer can initially open with <code>initialMobileOpen</code>, but requires controlled state to reopen after closing. Leaving mobile closes the uncontrolled drawer or requests closure from the host in controlled mode.</p>
+        <p>Use <code>open</code> and <code>onOpenChange</code> together to control desktop expansion. Without <code>open</code>, the sidebar starts open and persists its state under <code>storageKey</code> (default <code>SideBarMenu</code>); a stored value takes precedence. The <code>storageKey</code> is the localStorage key for that persisted desktop state; use a unique key per sidebar instance. Control the mobile drawer with <code>mobileOpen</code> and <code>onMobileOpenChange</code> from the app's trigger. The provider closes the drawer when leaving mobile.</p>
         <p><a href="./?path=/story/components-sidenavigation--controlled" target="_top">Open controlled-state example</a></p>
         <h2>Routing and permissions</h2>
         <p><code>href</code> renders a native link; <code>as</code> accepts an application adapter implementing <code>SideNavigationLinkProps</code>. Forward <code>className</code>, <code>aria-current</code>, <code>title</code>, <code>onClick</code>, <code>target</code>, <code>rel</code>, and children, and map <code>href</code> to the router's destination prop. Without either, the item is a button. Applications determine route activity, filter unauthorized items, and close a controlled mobile drawer on route changes as needed.</p>

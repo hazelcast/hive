@@ -151,7 +151,7 @@ const NavigationItems = ({
   )
 }
 
-type PlaygroundArgs = SideNavigationProps & { showFavorites?: boolean; sections?: NavigationSection[]; startCollapsed?: boolean }
+type PlaygroundArgs = SideNavigationProps & { showFavorites?: boolean; sections?: NavigationSection[] }
 
 export default {
   title: 'Components/SideNavigation',
@@ -169,10 +169,9 @@ export default {
     },
     id: { control: 'text', description: 'Stable target for external controls.', table: { category: 'Accessibility' } },
     mobile: { control: 'boolean', description: 'Render the mobile drawer instead of the desktop rail.', table: { category: 'Layout' } },
-    initialMobileOpen: { control: 'boolean', description: 'Initial uncontrolled mobile drawer state.', table: { category: 'State' } },
     showScrollIndicator: {
       control: 'boolean',
-      description: 'Show the scroll arrow when navigation items overflow.',
+      description: 'Show the overflow arrow. Toggling it does not change the expanded or collapsed state.',
       table: { category: 'Layout' },
     },
     showFavorites: {
@@ -185,19 +184,17 @@ export default {
       description: 'Class for positioning the drawer and backdrop.',
       table: { category: 'Layout' },
     },
-    hideFooterWhenCollapsed: { control: 'boolean', table: { category: 'Layout' } },
+    hideFooterWhenCollapsed: {
+      control: 'boolean',
+      description: 'Only affects the collapsed desktop rail. Collapse the sidebar to preview the footer being hidden.',
+      table: { category: 'Layout' },
+    },
     open: { control: false, description: 'Controlled desktop expansion.', table: { category: 'State' } },
     onOpenChange: { control: false, table: { category: 'Events' } },
     mobileOpen: { control: false, description: 'Controlled mobile drawer state.', table: { category: 'State' } },
     onMobileOpenChange: { control: false, table: { category: 'Events' } },
     children: { control: false },
     footer: { control: 'text', description: 'Footer text. Clear it to remove the footer.', table: { category: 'Content' } },
-    footerVariant: {
-      control: 'inline-radio',
-      options: ['default', 'subtle'],
-      description: 'Default preserves the plain footer; subtle adds a themed surface and top divider.',
-      table: { category: 'Layout' },
-    },
     sections: {
       control: 'object',
       description:
@@ -206,16 +203,17 @@ export default {
     },
     className: { control: 'text', table: { category: 'Styling' } },
     classNames: { control: 'object', description: 'Stable class hooks for styling navigation slots.', table: { category: 'Styling' } },
-    storageKey: { control: 'text', table: { category: 'State' } },
-    startCollapsed: { control: false, table: { disable: true } },
+    storageKey: {
+      control: 'text',
+      description: 'localStorage key for persisted desktop expansion state. Use a unique key for each sidebar instance.',
+      table: { category: 'State' },
+    },
     'data-test': { control: 'text', table: { category: 'Accessibility' } },
   },
   args: {
     ariaLabel: 'Main navigation',
     mobile: false,
-    initialMobileOpen: false,
     showScrollIndicator: true,
-    footerVariant: 'subtle',
     hideFooterWhenCollapsed: true,
     showFavorites: true,
     sections: navigationSections,
@@ -382,9 +380,8 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
   }
 }
 
-const PlaygroundExample = ({ showFavorites, sections, startCollapsed = false, ...args }: PlaygroundArgs) => {
-  const [open, setOpen] = useState(!startCollapsed)
-  const [mobileOpen, setMobileOpen] = useState(args.initialMobileOpen ?? false)
+const PlaygroundExample = ({ showFavorites, sections, ...args }: PlaygroundArgs) => {
+  const [mobileOpen, setMobileOpen] = useState(false)
   const generatedId = useId()
   const navigationId = args.id ?? generatedId
   const useFavoriteItems = createPersistedState<string[]>(`${args.storageKey ?? 'side-navigation-playground'}:favorites`)
@@ -405,8 +402,6 @@ const PlaygroundExample = ({ showFavorites, sections, startCollapsed = false, ..
       <SideNavigation
         {...args}
         id={navigationId}
-        open={open}
-        onOpenChange={setOpen}
         mobileOpen={args.mobile ? mobileOpen : undefined}
         onMobileOpenChange={args.mobile ? setMobileOpen : undefined}
         storageKey={args.storageKey ?? 'side-navigation-playground'}
@@ -424,13 +419,13 @@ const PlaygroundExample = ({ showFavorites, sections, startCollapsed = false, ..
 
 export const Playground: Story = {
   args: { sections: playgroundSections },
-  render: (args) => <PlaygroundExample key={args.mobile ? `mobile-${args.initialMobileOpen}` : 'desktop'} {...args} />,
+  render: (args) => <PlaygroundExample {...args} />,
 }
 
 export const ExternalTriggerRegression: Story = {
   ...Playground,
   tags: ['!dev', '!autodocs'],
-  args: { ...Playground.args, mobile: true, initialMobileOpen: false },
+  args: { ...Playground.args, mobile: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const trigger = canvas.getByRole('button', { name: 'Open navigation (external trigger)' })
@@ -446,7 +441,6 @@ export const ExternalTriggerRegression: Story = {
 
 export const OverflowingNavigation: Story = {
   args: {
-    startCollapsed: true,
     storageKey: 'side-navigation-overflow-example',
     sections: [
       ...playgroundSections,
@@ -546,7 +540,6 @@ export const UnifiedComposition: Story = {
         ariaLabel="Main navigation"
         storageKey="side-navigation-unified"
         footer="Version 5.13.0-SNAPSHOT"
-        footerVariant="subtle"
         hideFooterWhenCollapsed
       >
         <NavigationItems />
@@ -723,7 +716,6 @@ const ViewportPinnedPage = () => {
         open={open}
         onOpenChange={setOpen}
         footer="Version 5.13.0-SNAPSHOT"
-        footerVariant="subtle"
         hideFooterWhenCollapsed
       >
         <NavigationItems onNavigate={() => setMobileOpen(false)} />
