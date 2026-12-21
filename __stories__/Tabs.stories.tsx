@@ -6,14 +6,8 @@ import { TabContextProvider, TabContextProviderControlled } from '../src/compone
 import { TabList } from '../src/components/Tabs/TabList'
 import { AnchorTabProps, ButtonTabProps, Tab } from '../src/components/Tabs/Tab'
 import { TabPanel } from '../src/components/Tabs/TabPanel'
-import {
-  TabContextProvider as LegacyTabContextProvider,
-  TabList as LegacyTabList,
-  Tab as LegacyTab,
-  TabPanel as LegacyTabPanel,
-} from '../src/old'
 import { Icon } from '../src/components/Icon'
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Story = StoryObj<typeof TabList>
 
@@ -195,7 +189,7 @@ Basic.tags = ['!dev']
 export const FullWidth = () => (
   <div className={s.section}>
     <Caption>
-      Use <strong>fullWidth</strong> when tabs should span the entire row. This matches the selected Hive 4.0 design for container-level tab
+      Use <strong>fullWidth</strong> when tabs should span the entire row. This matches the selected HIVE design for container-level tab
       navigation.
     </Caption>
     <TabsDemo fullWidth labels={['Tab 1', 'Tab 2', 'Tab 3']} />
@@ -323,24 +317,3 @@ export const DoVsDont = () => (
   </div>
 )
 DoVsDont.tags = ['!dev']
-
-export const LegacyV3 = () => (
-  <div className={s.section}>
-    <Caption>
-      The v3 Tabs is preserved for gradual migration. Import from <strong>@hazelcast/ui/old</strong>. New code should use the Tabs above.
-    </Caption>
-    <div className={s.row}>
-      <LegacyTabContextProvider>
-        <LegacyTabList ariaLabel="Tabs demo">
-          <LegacyTab value={0}>General</LegacyTab>
-          <LegacyTab value={1}>Security</LegacyTab>
-          <LegacyTab value={2}>Notifications</LegacyTab>
-        </LegacyTabList>
-        <LegacyTabPanel value={0}>Content for General</LegacyTabPanel>
-        <LegacyTabPanel value={1}>Content for Security</LegacyTabPanel>
-        <LegacyTabPanel value={2}>Content for Notifications</LegacyTabPanel>
-      </LegacyTabContextProvider>
-    </div>
-  </div>
-)
-LegacyV3.tags = ['!dev']

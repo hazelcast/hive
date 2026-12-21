@@ -41,11 +41,10 @@
 
 .modal:focus,
 .modal.focus {
-  outline: transparent solid var(--hive-outline-width);
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
   box-shadow:
     0 10px 15px -3px oklch(0 0 0 / 0.1),
-    0 4px 6px -4px oklch(0 0 0 / 0.1),
-    0 0 0 3px oklch(from var(--hive-color-primary-v4) l c h / 0.5);
+    0 4px 6px -4px oklch(0 0 0 / 0.1);
 }
 
 .header {
@@ -167,11 +166,11 @@
 .close:hover,
 .close:focus-visible {
   opacity: 1;
-  outline: none;
 }
 
 .close:focus-visible {
-  box-shadow: 0 0 0 3px oklch(from var(--hive-color-primary-v4) l c h / 0.5);
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
+  outline-offset: 2px;
 }
 
 .body {
@@ -218,5 +217,9 @@
 .helperLink:focus-visible {
   text-decoration: underline;
   color: var(--hive-color-text-v4);
-  outline: none;
+}
+
+.helperLink:focus-visible {
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
+  outline-offset: 2px;
 }

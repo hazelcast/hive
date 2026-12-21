@@ -76,6 +76,11 @@
   cursor: pointer;
 }
 
+.closeButton:focus-visible {
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
+  outline-offset: 2px;
+}
+
 .body {
   font-size: var(--hive-font-size-body-small);
   line-height: var(--hive-line-height-body-normal);

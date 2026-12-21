@@ -1,6 +1,5 @@
 /**
  * Hive design tokens as CSS custom properties.
- * This is the v4 replacement for styles/constants/*.scss.
  *
  * Apply to :root or a theme wrapper element.
  */
@@ -37,7 +36,7 @@
   --hive-color-text-secondary: #707482;
   --hive-color-text-subdued: #707482;
   --hive-color-overlay-background: #f0f6ff;
-  --hive-color-accessibility-outline: #74f;
+  --hive-color-accessibility-outline: light-dark(#74f, #aa94ff);
   --hive-color-shadow: #dbdbdb;
   --hive-color-brand: #00bac6;
   --hive-color-brand-text: #10a4b3;
@@ -50,8 +49,7 @@
   --hive-color-brand-blueberry: #0019fe;
   --hive-color-auth-secondary: #0b2b39;
 
-  /* ─── HIVE 4.0 colors (opt-in, OKLCH) ─────────────────────────── */
-  /* Mirror of $color*V4 Sass tokens in styles/constants/_colors.scss */
+  /* ─── Current colors (OKLCH) ───────────────────────────────────── */
 
   /* Dark values from the "Design System HIVE" Figma dark prototype */
   color-scheme: light;
@@ -117,7 +115,7 @@
   --hive-color-link-v4-dark-mode: oklch(0.69 0.21 264);
   --hive-color-link-v4: light-dark(var(--hive-color-link-v4-light-mode), var(--hive-color-link-v4-dark-mode));
 
-  /* Light values keep what v4 components render today */
+  /* Light values keep what components render today */
   --hive-color-text-on-primary-v4-light-mode: var(--hive-color-text-v4-light-mode);
   --hive-color-text-on-primary-v4-dark-mode: #0a0a0a;
   --hive-color-text-on-primary-v4: light-dark(

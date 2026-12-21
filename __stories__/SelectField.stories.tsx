@@ -8,11 +8,10 @@ import { logger } from '../src'
 import { SelectField, SelectFieldProps } from '../src/components/Select/SelectField'
 import { SelectFieldFormik } from '../src/components/Select/SelectFieldFormik'
 import { SelectFieldOption } from '../src/components/Select/helpers'
-import { SelectField as LegacySelectField } from '../src/old'
 import { LONG_MULTIPLE_WORD_TEXT, LONG_ONE_WORD_TEXT } from './constants'
 
 import styles from '../src/components/Select/SelectField.module.css'
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Args = SelectFieldProps<string>
 type Story = StoryObj<typeof SelectField>
@@ -406,22 +405,6 @@ export const WithFormik = () => {
   )
 }
 WithFormik.tags = ['!dev']
-
-export const LegacyV3 = () => {
-  const [value, setValue] = useState<string | null>(options[1].value)
-  return (
-    <div className={s.section}>
-      <Caption>
-        The v3 SelectField is preserved for gradual migration. Import from <strong>@hazelcast/ui/old</strong>. New code should use the
-        SelectField above.
-      </Caption>
-      <div style={{ width: 320 }}>
-        <LegacySelectField name="legacy" label="Legacy v3 SelectField" options={options} value={value} onChange={setValue} />
-      </div>
-    </div>
-  )
-}
-LegacyV3.tags = ['!dev']
 
 type DoDontPair = {
   heading: string

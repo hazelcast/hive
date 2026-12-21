@@ -5,10 +5,9 @@ import { AlertTriangle, CheckCircle, CloudLightning, Info, Trash2, RefreshCw } f
 import { Meta, StoryObj } from '@storybook/react-webpack5'
 
 import { Modal, ModalProps } from '../src/components/Modal'
-import { Modal as LegacyModal, ModalProps as LegacyModalProps } from '../src/old/Modal'
 import { Button, SegmentedControl, SelectField, TextField } from '../src'
 
-import utilsStyles from './utils.module.scss'
+import utilsStyles from './utils.module.css'
 
 // eslint-disable-next-line no-console
 const onClose = () => console.log('onClose')
@@ -565,25 +564,3 @@ WithMultipleActions.tags = ['!dev']
 WithLongTitle.tags = ['!dev']
 WithHiddenModalActions.tags = ['!dev']
 LongContent.tags = ['!dev']
-
-const LegacyModalWithPortal: FC<LegacyModalProps> = ({ children, className, ...props }) => {
-  const id = `s${useUID()}`
-  return (
-    <div id={id} className={utilsStyles.modalWrapper}>
-      <LegacyModal
-        {...props}
-        className={cn(className, utilsStyles.modal)}
-        parentSelector={() => document.querySelector(`#${id}`) as HTMLElement}
-      >
-        {children}
-      </LegacyModal>
-    </div>
-  )
-}
-
-export const LegacyV3 = () => (
-  <LegacyModalWithPortal title={title} isOpen onClose={onClose} actions={[{ children: 'Action', onClick }]}>
-    {Content}
-  </LegacyModalWithPortal>
-)
-LegacyV3.tags = ['!dev']

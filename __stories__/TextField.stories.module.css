@@ -1,0 +1,8 @@
+.field {
+  margin-bottom: 16px;
+}
+
+.shortField {
+  width: calc(var(--hive-grid) * 25);
+  margin-bottom: 16px;
+}

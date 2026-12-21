@@ -22,10 +22,9 @@ import {
 
 import { IconButton } from '../src/components/IconButton'
 import { ButtonVariant, ButtonColor } from '../src/components/Button'
-import { IconButton as LegacyIconButton } from '../src/old'
 
 import styles from '../src/components/IconButton.module.css'
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Story = StoryObj<typeof IconButton>
 
@@ -472,17 +471,3 @@ DoVsDont.parameters = {
     },
   },
 }
-
-export const LegacyV3 = () => (
-  <div className={s.section}>
-    <Caption>
-      The v3 IconButton is preserved for gradual migration. Import from <strong>@hazelcast/ui/old</strong>. New code should use the
-      IconButton above.
-    </Caption>
-    <div className={s.row}>
-      <LegacyIconButton kind="primary" ariaLabel="Settings" icon={Settings} />
-      <LegacyIconButton kind="transparent" ariaLabel="Settings" icon={Settings} />
-    </div>
-  </div>
-)
-LegacyV3.tags = ['!dev']

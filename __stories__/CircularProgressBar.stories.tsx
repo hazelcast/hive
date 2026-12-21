@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 
 import { CircularProgressBar, Slider } from '../src'
 
-import styles from './CircularProgressBar.stories.module.scss'
+import styles from './CircularProgressBar.stories.module.css'
 
 export default {
   title: 'Components/CircularProgressBar',

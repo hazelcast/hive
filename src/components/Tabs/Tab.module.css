@@ -51,8 +51,8 @@
 }
 
 .tab:focus-visible {
-  outline: var(--hive-outline-width) solid var(--hive-color-primary-v4);
-  outline-offset: 0;
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
+  outline-offset: calc(-1 * var(--hive-outline-width));
   border-radius: var(--hive-border-radius);
   border-bottom-color: currentColor;
 }

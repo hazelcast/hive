@@ -1,33 +1,29 @@
 import React, { ComponentType, ReactNode, useCallback, useContext, useEffect, useId, useRef, useState } from 'react'
 import { Dialog, DialogBackdrop, DialogPanel } from '@headlessui/react'
 import cn from 'classnames'
-import { ChevronDown, ChevronUp, Icon as FeatherIcon, Menu, X } from 'react-feather'
+import { ChevronDown, ChevronUp, Icon as FeatherIcon, X } from 'react-feather'
 
 import { AppSidebarProps, AppSidebarWithStorageNamespace } from '../AppSidebar/AppSidebar'
 import { appSidebarContext } from '../AppSidebar/appSidebarContext'
 import { appSidebarSectionContext } from '../AppSidebar/AppSidebarSection/appSidebarSectionContext'
-import { IconButton } from '../IconButton'
 import { Tooltip } from '../Tooltip'
 import styles from './SideNavigation.module.css'
 
 export interface SideNavigationClassNames {
-  mobileTrigger?: string
   mobileBackdrop?: string
   mobilePanel?: string
   mobileCloseButton?: string
 }
 
-export interface SideNavigationProps extends Omit<AppSidebarProps, 'hideToggle'> {
+export interface SideNavigationProps extends Omit<AppSidebarProps, 'hideToggle' | 'initialOpen' | 'storageKey'> {
   ariaLabel: string
   classNames?: SideNavigationClassNames
   id?: string
   mobile?: boolean
   mobileOpen?: boolean
-  initialMobileOpen?: boolean
   onMobileOpenChange?: (open: boolean) => void
-  showMobileTrigger?: boolean
+  showScrollIndicator?: boolean
   mobileDialogClassName?: string
-  namespaceStorage?: boolean
 }
 
 export const SideNavigation = ({
@@ -36,25 +32,22 @@ export const SideNavigation = ({
   id,
   mobile = false,
   mobileOpen: controlledMobileOpen,
-  initialMobileOpen = false,
   onMobileOpenChange,
-  showMobileTrigger = true,
+  showScrollIndicator = true,
   mobileDialogClassName,
   children,
   ...sidebarProps
 }: SideNavigationProps) => {
-  const [uncontrolledMobileOpen, setUncontrolledMobileOpen] = useState(initialMobileOpen)
   const generatedId = useId()
   const navigationId = id ?? generatedId
   const closeRef = useRef<HTMLButtonElement>(null)
   const previousMobile = useRef(mobile)
-  const mobileOpen = controlledMobileOpen ?? uncontrolledMobileOpen
+  const mobileOpen = controlledMobileOpen ?? false
   const setMobileOpen = useCallback(
     (value: boolean) => {
-      if (controlledMobileOpen === undefined) setUncontrolledMobileOpen(value)
       onMobileOpenChange?.(value)
     },
-    [controlledMobileOpen, onMobileOpenChange],
+    [onMobileOpenChange],
   )
   useEffect(() => {
     if (previousMobile.current && !mobile && mobileOpen) setMobileOpen(false)
@@ -66,20 +59,21 @@ export const SideNavigation = ({
     </nav>
   )
 
-  if (!mobile) return <AppSidebarWithStorageNamespace {...sidebarProps}>{content}</AppSidebarWithStorageNamespace>
+  if (!mobile)
+    return (
+      <AppSidebarWithStorageNamespace
+        {...sidebarProps}
+        showScrollIndicator={showScrollIndicator}
+        fullHeight
+        className={cn(styles.fullHeight, sidebarProps.className)}
+        stableFooter
+      >
+        {content}
+      </AppSidebarWithStorageNamespace>
+    )
 
   return (
     <>
-      {showMobileTrigger && (
-        <IconButton
-          variant="ghost"
-          icon={Menu}
-          ariaLabel={`Open ${ariaLabel}`}
-          className={classNames?.mobileTrigger}
-          onClick={() => setMobileOpen(true)}
-          {...{ 'aria-controls': navigationId, 'aria-expanded': mobileOpen }}
-        />
-      )}
       <Dialog
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
@@ -90,7 +84,13 @@ export const SideNavigation = ({
       >
         <DialogBackdrop transition className={cn(styles.backdrop, classNames?.mobileBackdrop)} />
         <DialogPanel transition id={navigationId} className={cn(styles.panel, classNames?.mobilePanel)}>
-          <AppSidebarWithStorageNamespace {...sidebarProps} className={cn(styles.mobileSidebar, sidebarProps.className)} open hideToggle>
+          <AppSidebarWithStorageNamespace
+            {...sidebarProps}
+            showScrollIndicator={showScrollIndicator}
+            className={cn(styles.mobileSidebar, sidebarProps.className)}
+            open
+            hideToggle
+          >
             <div className={styles.mobileHeader}>
               <button
                 ref={closeRef}
@@ -120,7 +120,11 @@ export const SideNavigationSection = ({ label, ariaLabel, children }: SideNaviga
   const { isOpen } = useContext(appSidebarContext)
   return (
     <section aria-label={ariaLabel ?? (typeof label === 'string' ? label : undefined)} className={styles.section}>
-      {label != null && isOpen && <h2 className={styles.sectionLabel}>{label}</h2>}
+      {label != null && (
+        <h2 className={cn(styles.sectionLabel, { [styles.sectionLabelHidden]: !isOpen })} aria-hidden={!isOpen}>
+          {label}
+        </h2>
+      )}
       {children}
     </section>
   )
@@ -192,7 +196,7 @@ export const SideNavigationExpandableSection = ({
         hidden={!isExpanded}
         inert={!isExpanded}
         aria-hidden={!isExpanded}
-        className={cn(styles.expandableContent, classNames?.content)}
+        className={cn(styles.expandableContent, { [styles.collapsedContent]: !sidebarOpen && expanded }, classNames?.content)}
       >
         <appSidebarSectionContext.Provider value={{}}>{children}</appSidebarSectionContext.Provider>
       </div>
@@ -207,6 +211,7 @@ export interface SideNavigationItemProps {
   badge?: ReactNode
   nested?: boolean
   leadingAction?: ReactNode
+  trailingAction?: ReactNode
   active?: boolean
   color?: 'default' | 'danger'
   disabled?: boolean
@@ -245,6 +250,7 @@ export const SideNavigationItem = ({
   badge,
   nested,
   leadingAction,
+  trailingAction,
   active,
   color = 'default',
   disabled,
@@ -264,12 +270,18 @@ export const SideNavigationItem = ({
   const section = useContext(appSidebarSectionContext)
   if (!visible) return null
   const showLeadingAction = isOpen && Boolean(leadingAction)
+  const hasTrailingAction = Boolean(trailingAction)
+  const isIndented = Boolean(nested || section || leadingAction)
   const textLabel = ariaLabel ?? (typeof label === 'string' ? label : undefined)
   const content = (
     <>
       {ItemIcon && <ItemIcon className={styles.icon} aria-hidden="true" />}
-      <span className={styles.label}>{label}</span>
-      {badge != null && <span className={styles.badge}>{badge}</span>}
+      <span className={cn(styles.label, { [styles.labelExpanded]: isOpen && !!ItemIcon })}>{label}</span>
+      {badge != null && (
+        <span className={styles.badge}>
+          <span className={styles.badgeContent}>{badge}</span>
+        </span>
+      )}
     </>
   )
   const itemClassName = cn(
@@ -280,15 +292,26 @@ export const SideNavigationItem = ({
       [styles.disabled]: disabled,
       [styles.collapsed]: !isOpen,
       [styles.hasIcon]: !!ItemIcon,
-      [styles.indented]: isOpen && (nested || !!section || showLeadingAction),
+      [styles.indented]: isOpen && isIndented,
+      [styles.reservedIndent]: !isOpen && isIndented,
+      [styles.withTrailingAction]: hasTrailingAction,
     },
     className,
   )
   const renderRow = (item: ReactNode) =>
-    showLeadingAction ? (
-      <div className={styles.row}>
+    showLeadingAction || hasTrailingAction ? (
+      <div className={cn(styles.row, { [styles.rowWithTrailingAction]: hasTrailingAction, [styles.rowWithoutBadge]: badge == null })}>
         {item}
-        <div className={styles.leadingAction}>{leadingAction}</div>
+        {showLeadingAction && <div className={styles.leadingAction}>{leadingAction}</div>}
+        {hasTrailingAction && (
+          <div
+            className={cn(styles.trailingAction, { [styles.actionHidden]: !isOpen })}
+            aria-hidden={!isOpen || undefined}
+            inert={!isOpen || undefined}
+          >
+            {trailingAction}
+          </div>
+        )}
       </div>
     ) : (
       item

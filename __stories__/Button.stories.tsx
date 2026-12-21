@@ -3,10 +3,9 @@ import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { ChevronDown, Download, Upload, Send, ArrowRight, Plus, Info, Check, X, Trash2, ExternalLink } from 'react-feather'
 
 import { Button, ButtonProps, ButtonTypeAnchorProps, ButtonVariant, ButtonColor } from '../src/components/Button'
-import { Button as LegacyButton } from '../src/old'
 
 import styles from '../src/components/Button.module.css'
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Story = StoryObj<typeof Button>
 
@@ -636,19 +635,3 @@ DoVsDont.parameters = {
     },
   },
 }
-
-export const LegacyV3 = () => (
-  <div className={s.section}>
-    <Caption>
-      The v3 Button is preserved for gradual migration. Import from <strong>@hazelcast/ui/old</strong>. New code should use the Button
-      above.
-    </Caption>
-    <div className={s.row}>
-      <LegacyButton>Primary</LegacyButton>
-      <LegacyButton variant="outlined">Outlined</LegacyButton>
-      <LegacyButton variant="text">Text</LegacyButton>
-      <LegacyButton color="secondary">Secondary</LegacyButton>
-    </div>
-  </div>
-)
-LegacyV3.tags = ['!dev']

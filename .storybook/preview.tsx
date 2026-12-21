@@ -1,6 +1,6 @@
 import type { Preview } from '@storybook/react-webpack5'
 
-import './preview.scss'
+import './preview.css'
 import 'react-datepicker/dist/react-datepicker.css'
 import '../styles/variables.css'
 import { applyColorScheme, COLOR_SCHEME_STORAGE_KEY, ColorScheme, getSystemColorScheme } from '../src/hooks/useColorScheme'
@@ -26,6 +26,9 @@ window.addEventListener('message', (event: MessageEvent<{ type?: string; scheme?
   localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, JSON.stringify(currentScheme))
   applyColorScheme(currentScheme)
   lastAppliedScheme = currentScheme
+  for (const frame of document.querySelectorAll('iframe')) {
+    frame.contentWindow?.postMessage({ type: 'hive/color-scheme', scheme: currentScheme }, event.origin)
+  }
 })
 
 const preview: Preview = {

@@ -4,11 +4,10 @@ import { Form, Formik } from 'formik'
 import { Check, X } from 'react-feather'
 
 import { logger, Toggle, ToggleFormik } from '../src'
-import { Toggle as LegacyToggle } from '../src/old'
 import { formDecorator } from './decorators'
 
 import styles from '../src/components/Toggle.module.css'
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Story = StoryObj<typeof Toggle>
 
@@ -337,17 +336,3 @@ DoVsDont.parameters = {
     },
   },
 }
-
-export const LegacyV3 = () => {
-  const [checked, setChecked] = useState<boolean>(true)
-  return (
-    <div className={s.section}>
-      <Caption>
-        The v3 Toggle is preserved for gradual migration. Import from <strong>@hazelcast/ui/old</strong>. New code should use the Toggle
-        above.
-      </Caption>
-      <LegacyToggle name="legacy" checked={checked} label="Legacy v3 Toggle" onChange={(e) => setChecked(e.target.checked)} />
-    </div>
-  )
-}
-LegacyV3.tags = ['!dev']

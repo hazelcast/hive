@@ -4,11 +4,10 @@ import { Form, Formik } from 'formik'
 import { Check, X } from 'react-feather'
 
 import { logger, NumberField, NumberFieldFormik } from '../src'
-import { NumberField as LegacyNumberField } from '../src/old'
 import { formDecorator } from './decorators'
 
 import styles from '../src/components/TextField.module.css'
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Story = StoryObj<typeof NumberField>
 
@@ -159,7 +158,7 @@ export const Sizes = () => {
   return (
     <div className={s.section}>
       <Caption>
-        v4 fields use a single size — <strong>Regular</strong>. Use it everywhere for a consistent form rhythm.
+        Fields use a single size — <strong>Regular</strong>. Use it everywhere for a consistent form rhythm.
       </Caption>
       <div className={`${s.grid} ${s.gridSizes}`}>
         <Cell label="Regular">
@@ -393,17 +392,3 @@ DoVsDont.parameters = {
     },
   },
 }
-
-export const LegacyV3 = () => {
-  const [value, setValue] = useState<number | undefined>(42)
-  return (
-    <div className={s.section}>
-      <Caption>
-        The v3 NumberField is preserved for gradual migration. Import from <strong>@hazelcast/ui/old</strong>. New code should use the
-        NumberField above.
-      </Caption>
-      <LegacyNumberField name="legacy" label="Legacy v3 NumberField" value={value} onChange={setValue} />
-    </div>
-  )
-}
-LegacyV3.tags = ['!dev']

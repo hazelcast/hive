@@ -3,10 +3,9 @@ import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { Clipboard } from 'react-feather'
 
 import { Alert, Link } from '../src'
-import { Alert as LegacyAlert } from '../src/old'
 import { AlertAction, AlertActionButton, AlertActionLink } from '../src/components/Alert'
 
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Story = StoryObj<typeof Alert>
 
@@ -189,13 +188,3 @@ export const WithoutTitle = () => (
   </div>
 )
 WithoutTitle.tags = ['!dev']
-
-export const LegacyV3 = () => (
-  <div className={s.section}>
-    <Caption>
-      The pre-v4 alert, still available via <code>@hazelcast/ui/old</code> for gradual migration.
-    </Caption>
-    <LegacyAlert type="success" title="Title of message" content="Alert Description - make it short and clear" closeToast={noOp} />
-  </div>
-)
-LegacyV3.tags = ['!dev']

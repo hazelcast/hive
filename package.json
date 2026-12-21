@@ -1,6 +1,6 @@
 {
   "name": "@hazelcast/ui",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "Hazelcast design system components and utilities",
   "homepage": "https://github.com/hazelcast/hive#readme",
   "bugs": {
@@ -125,13 +125,10 @@
     "postcss": "^8.4.47",
     "postcss-cli": "^12.0.0",
     "postcss-reporter": "^7.1.0",
-    "postcss-scss": "^4.0.9",
     "prettier": "^3.5.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "regenerator-runtime": "^0.14.1",
-    "sass": "^1.85.0",
-    "sass-loader": "^17.1.0",
     "shx": "^0.4.0",
     "storybook": "^10.6.5",
     "style-loader": "^4.0.0",

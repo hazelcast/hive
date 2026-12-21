@@ -56,7 +56,7 @@
 
 .iconButton:focus-visible,
 .iconButton.focus {
-  outline: var(--hive-outline-width) solid var(--hive-color-primary-v4);
+  outline: var(--hive-outline-width) solid var(--hive-color-accessibility-outline);
   outline-offset: 2px;
 }
 

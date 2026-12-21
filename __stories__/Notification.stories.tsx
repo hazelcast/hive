@@ -3,9 +3,8 @@ import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { expect } from 'storybook/test'
 
 import { Alert, Notification } from '../src'
-import { Notification as LegacyNotification } from '../src/old'
 
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Story = StoryObj<typeof Notification>
 
@@ -167,17 +166,3 @@ export const LongText = () => (
   </div>
 )
 LongText.tags = ['!dev']
-
-export const LegacyV3 = () => (
-  <div className={s.section}>
-    <Caption>
-      The pre-v4 notification, still available via <code>@hazelcast/ui/old</code> for gradual migration.
-    </Caption>
-    <Stack>
-      <LegacyNotification type="success" link="Link" linkHref="/">
-        Lorem ipsum dolor sit amet
-      </LegacyNotification>
-    </Stack>
-  </div>
-)
-LegacyV3.tags = ['!dev']
