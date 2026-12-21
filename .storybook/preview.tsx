@@ -26,6 +26,9 @@ window.addEventListener('message', (event: MessageEvent<{ type?: string; scheme?
   localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, JSON.stringify(currentScheme))
   applyColorScheme(currentScheme)
   lastAppliedScheme = currentScheme
+  for (const frame of document.querySelectorAll('iframe')) {
+    frame.contentWindow?.postMessage({ type: 'hive/color-scheme', scheme: currentScheme }, event.origin)
+  }
 })
 
 const preview: Preview = {

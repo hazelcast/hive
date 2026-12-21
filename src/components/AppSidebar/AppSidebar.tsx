@@ -1,6 +1,6 @@
-import React, { ReactNode, useCallback } from 'react'
+import React, { ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import cn from 'classnames'
-import { ChevronLeft, ChevronRight } from 'react-feather'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'react-feather'
 
 import { DataTestProp } from '../../helpers/types'
 import { IconButton } from '../IconButton'
@@ -18,11 +18,13 @@ export interface AppSidebarProps extends DataTestProp {
   onOpenChange?: (open: boolean) => void
   hideToggle?: boolean
   footer?: ReactNode
-  footerVariant?: 'default' | 'subtle'
-  hideFooterWhenCollapsed?: boolean
 }
 
-type AppSidebarInternalProps = AppSidebarProps & { namespaceStorage?: boolean }
+type AppSidebarInternalProps = AppSidebarProps & {
+  fullHeight?: boolean
+  stableFooter?: boolean
+  showScrollIndicator?: boolean
+}
 
 const validFavorites = (value: unknown): string[] => (Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : [])
 
@@ -37,15 +39,15 @@ const AppSidebarContent = ({
   open: controlledOpen,
   initialOpen = true,
   onOpenChange,
-  namespaceStorage = false,
   hideToggle = false,
   footer,
-  footerVariant = 'default',
-  hideFooterWhenCollapsed = false,
+  fullHeight = false,
+  stableFooter = false,
+  showScrollIndicator = false,
   'data-test': dataTest,
 }: AppSidebarInternalProps) => {
   const usePersistedSidebarStorageState = createPersistedState<boolean>(storageKey, { preserveFalsyValues: true })
-  const usePersistedFavoritesState = createPersistedState<string[]>(sidebarStorageKey(storageKey, 'favorites', undefined, namespaceStorage))
+  const usePersistedFavoritesState = createPersistedState<string[]>(sidebarStorageKey(storageKey, 'favorites'))
 
   const [storedFavorites, setStoredFavorites] = usePersistedFavoritesState([])
   const [isOpen, setIsOpen] = usePersistedSidebarStorageState(initialOpen)
@@ -56,6 +58,56 @@ const AppSidebarContent = ({
   )
 
   const currentOpen = controlledOpen ?? isOpen
+  const isCollapsed = !currentOpen
+  const hiddenFooter = Boolean(footer) && stableFooter && isCollapsed
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const scrollEndRef = useRef<HTMLSpanElement>(null)
+  const scrollIndicatorRef = useRef<HTMLDivElement>(null)
+  const scrollId = useId()
+  const [hasOverflow, setHasOverflow] = useState(false)
+  const [canScrollDown, setCanScrollDown] = useState(true)
+
+  useLayoutEffect(() => {
+    if (!showScrollIndicator) return
+    const scroller = scrollRef.current
+    const content = contentRef.current
+    if (!scroller || !content) return
+    const updateOverflow = () => {
+      // The control must not create the overflow that keeps it visible.
+      const indicatorSpace = scrollIndicatorRef.current?.offsetHeight ?? 0
+      setHasOverflow(content.scrollHeight > scroller.clientHeight + indicatorSpace + 1)
+    }
+    updateOverflow()
+    const observer = new ResizeObserver(updateOverflow)
+    observer.observe(scroller)
+    observer.observe(content)
+    return () => observer.disconnect()
+  }, [showScrollIndicator])
+
+  useEffect(() => {
+    const scroller = scrollRef.current
+    const end = scrollEndRef.current
+    if (!showScrollIndicator || !scroller || !end) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry) setCanScrollDown(entry.intersectionRatio < 1)
+      },
+      { root: scroller, rootMargin: '0px 0px 1px 0px', threshold: 1 },
+    )
+    observer.observe(end)
+    return () => observer.disconnect()
+  }, [showScrollIndicator])
+
+  const scrollToEdge = () => {
+    const scroller = scrollRef.current
+    if (!scroller) return
+    scroller.scrollTo({
+      top: canScrollDown ? scroller.scrollHeight : 0,
+      behavior: scroller.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    })
+  }
+
   const setOpen = useCallback(
     (value: boolean) => {
       if (controlledOpen === undefined) setIsOpen(value)
@@ -66,10 +118,48 @@ const AppSidebarContent = ({
   const toggle = useCallback(() => setOpen(!currentOpen), [currentOpen, setOpen])
   const open = useCallback(() => setOpen(true), [setOpen])
   const close = useCallback(() => setOpen(false), [setOpen])
-  const isCollapsed = !currentOpen
+  const ScrollIcon = canScrollDown ? ChevronDown : ChevronUp
+  const scrollIndicator = showScrollIndicator && hasOverflow && (
+    <div key="scroll-indicator" ref={scrollIndicatorRef} className={styles.scrollIndicator}>
+      <button
+        type="button"
+        aria-label={canScrollDown ? 'Scroll navigation down' : 'Scroll navigation up'}
+        aria-controls={scrollId}
+        title={canScrollDown ? 'Scroll to bottom' : 'Scroll to top'}
+        className={styles.scrollMore}
+        onClick={scrollToEdge}
+      >
+        <ScrollIcon aria-hidden="true" className={styles.scrollIcon} />
+      </button>
+    </div>
+  )
+  const scrollContent = (
+    <div ref={scrollRef} id={showScrollIndicator ? scrollId : undefined} className={styles.wrapper}>
+      <div ref={contentRef} className={styles.content}>
+        {children}
+        {showScrollIndicator && <span ref={scrollEndRef} className={styles.scrollEnd} aria-hidden="true" />}
+      </div>
+    </div>
+  )
+  const sidebarFooter = footer && (stableFooter || !isCollapsed) && (
+    <footer
+      key="footer"
+      className={cn(styles.footer, {
+        [styles.stableFooter]: stableFooter,
+        [styles.hiddenFooter]: hiddenFooter,
+      })}
+      aria-hidden={hiddenFooter || undefined}
+      inert={hiddenFooter || undefined}
+    >
+      {stableFooter ? <div className={styles.footerContent}>{footer}</div> : footer}
+    </footer>
+  )
 
   return (
-    <aside data-test={dataTest} className={cn(styles.root, { [styles.collapsed]: isCollapsed }, className)}>
+    <aside
+      data-test={dataTest}
+      className={cn(styles.root, { [styles.collapsed]: isCollapsed, [styles.fullHeight]: fullHeight }, className)}
+    >
       {!hideToggle && (
         <IconButton
           variant="ghost"
@@ -85,18 +175,14 @@ const AppSidebarContent = ({
           close,
           isOpen: !isCollapsed,
           storageKey,
-          namespaceStorage,
+          namespaceStorage: false,
           toggle,
           favorites,
           setFavorites,
         }}
       >
-        <div className={styles.wrapper}>
-          <div className={styles.content}>{children}</div>
-        </div>
-        {footer && (!hideFooterWhenCollapsed || !isCollapsed) && (
-          <footer className={cn(styles.footer, { [styles.subtleFooter]: footerVariant === 'subtle' })}>{footer}</footer>
-        )}
+        {showScrollIndicator ? <div className={styles.scrollRegion}>{scrollContent}</div> : scrollContent}
+        {isCollapsed && !hiddenFooter ? [sidebarFooter, scrollIndicator] : [scrollIndicator, sidebarFooter]}
       </appSidebarContext.Provider>
     </aside>
   )
