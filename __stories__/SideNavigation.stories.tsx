@@ -200,7 +200,8 @@ export default {
     classNames: { control: 'object', description: 'Stable class hooks for styling navigation slots.', table: { category: 'Styling' } },
     storageKey: {
       control: 'text',
-      description: 'localStorage key for persisted desktop expansion state. Use a unique key for each sidebar instance.',
+      description:
+        'localStorage key for uncontrolled desktop expansion. Omit for one sidebar; use distinct stable keys for independent sidebars.',
       table: { category: 'State' },
     },
     'data-test': { control: 'text', table: { category: 'Accessibility' } },
