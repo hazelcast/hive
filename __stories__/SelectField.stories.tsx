@@ -11,7 +11,7 @@ import { SelectFieldOption } from '../src/components/Select/helpers'
 import { LONG_MULTIPLE_WORD_TEXT, LONG_ONE_WORD_TEXT } from './constants'
 
 import styles from '../src/components/Select/SelectField.module.css'
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Args = SelectFieldProps<string>
 type Story = StoryObj<typeof SelectField>

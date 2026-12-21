@@ -1,0 +1,14 @@
+.container {
+  position: relative;
+}
+
+.container .info {
+  position: absolute;
+  top: calc(var(--hive-grid) * 29.5);
+  left: calc(var(--hive-grid) * 19);
+  font-family: var(--hive-font-family-text);
+  font-size: var(--hive-font-size-body-small);
+  letter-spacing: var(--hive-letter-spacing-body-small);
+  line-height: var(--hive-line-height-body-small);
+  font-weight: var(--hive-font-weight-text-regular);
+}
