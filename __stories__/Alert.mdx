@@ -34,12 +34,6 @@ Alert is an inline, in-page message that draws attention to the state of a task 
 
         <Canvas of={AlertStories.WithoutTitle} />
 
-        <h2>Legacy v3</h2>
-
-        <p>The v3 Alert is preserved for gradual migration. Import from <code>@hazelcast/ui/old</code>. New code should use the Alert above.</p>
-
-        <Canvas of={AlertStories.LegacyV3} />
-
         <h2>Props</h2>
 
         <Controls of={AlertStories.Playground} />
@@ -106,12 +100,6 @@ Alert is an inline, in-page message that draws attention to the state of a task 
         <h2>Colour</h2>
 
         <p>Intent is never conveyed by colour alone. The icon and title text carry the meaning. Critical alerts use a lighter red tint in light mode to meet WCAG AA's 4.5:1 text contrast requirement; dark-mode colours are unchanged.</p>
-
-        <h2>Migration</h2>
-
-        <p>The previous visual is still available during migration:</p>
-
-        <pre><code>{`import { Alert } from '@hazelcast/ui/old'`}</code></pre>
       </>
     ),
   },
