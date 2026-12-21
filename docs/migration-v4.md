@@ -1,21 +1,17 @@
 # Migrating to HIVE
 
-`@hazelcast/ui` adopts HIVE with a **gradual migration path**.
+`@hazelcast/ui` is the HIVE design system. This guide summarizes breaking changes and how to migrate legacy usage to current HIVE APIs.
 
 ---
 
-## Gradual migration
+## Legacy `/old` entry point removed
 
-For any component with a breaking change you're not ready to migrate yet, redirect the import to `/old`:
+Earlier releases kept legacy implementations of changed components at `@hazelcast/ui/old`. That entry point has been removed; migrate remaining imports to the current HIVE APIs described below.
 
-```ts
-import { Tooltip } from '@hazelcast/ui/old'
-```
-
-To find all legacy imports still pending migration:
+To find imports that still need migrating:
 
 ```bash
-grep -r "@hazelcast/ui/old" src --include="*.tsx" --include="*.ts"
+grep -rE "@hazelcast/ui/(lib/)?old" src --include="*.tsx" --include="*.ts"
 ```
 
 ---
@@ -24,36 +20,37 @@ grep -r "@hazelcast/ui/old" src --include="*.tsx" --include="*.ts"
 
 <!-- Updated as HIVE is built. -->
 
-| Category | Component                                                   | Change                                                                                                                                                                                                                      | `/old` fallback |
-| -------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Updated  | `SimpleTable`                                               | Radix UI-inspired structure; `.Td` → `.Cell`, `.Th` → `.ColumnHeaderCell`; new `.RowHeaderCell`; new `variant`, `align`, `justify` props; SCSS → CSS                                                                        | ✅              |
-| Updated  | `Tooltip`                                                   | Radix UI base; new props; no render-prop children                                                                                                                                                                           | ✅              |
-| Updated  | `Badge`                                                     | `size` prop removed; borders + 8px radius added                                                                                                                                                                             | ❌              |
-| Updated  | `Button`                                                    | HIVE rebrand; `color` × `variant` axes (variant: contained/outlined/ghost/link, color: primary/secondary/warning/danger); `tooltipColor` removed; `size` reintroduced (`small`/`regular`); `capitalize` removed; SCSS → CSS | ✅              |
-| Updated  | `IconButton`                                                | HIVE rebrand; `kind` → `variant`; `size` is `sm`/`md`/`lg`; `padding` removed; SCSS → CSS                                                                                                                                   | ✅              |
-| New      | `ButtonGroup`                                               | Group of joined `Button`s sharing border-radius and shadow                                                                                                                                                                  | n/a             |
-| New      | `SideNavigation`                                            | Full-height desktop navigation and mobile drawer; defaults open and uses an application-owned mobile trigger                                                                                                                | n/a             |
-| Removed  | `TopNavigation`                                             | Removed along with its type export; migrate header content and controls to an application-owned layout                                                                                                                      | ❌              |
-| Updated  | `Toggle`                                                    | HIVE pill switch; SCSS → CSS; no ON/OFF label                                                                                                                                                                               | ✅              |
-| Updated  | `TextField`                                                 | HIVE rebrand; 36px height; 8px radius; `--hive-*` tokens; SCSS → CSS                                                                                                                                                        | ✅              |
-| Updated  | `TextArea`                                                  | HIVE rebrand; 8px radius; white surface; neutral border, brand focus ring, error border; `--hive-*` tokens; SCSS → CSS                                                                                                      | ✅              |
-| Updated  | `NumberField`                                               | HIVE rebrand; input inherits `TextField` styling; single Regular size (`size` prop removed); stepper buttons re-tokenised to `--hive-*`; SCSS → CSS                                                                         | ✅              |
-| Updated  | `Checkbox`                                                  | HIVE rebrand; primary fill when checked; 4px radius box; focus halo; `--hive-*` tokens; SCSS → CSS                                                                                                                          | ✅              |
-| Updated  | `Tabs`                                                      | HIVE visual redesign; line-tab style with active underline and hover color treatment; no API changes; SCSS → CSS                                                                                                            | ✅              |
-| Updated  | `Modal`                                                     | HIVE redesign; new `intent`, `eyebrow`, `description`, `helperLink` props; tinted header gradient and framed icon tile; Cancel now precedes primary actions in DOM order; SCSS → CSS                                        | ✅              |
-| Updated  | `SelectField` / `MultiSelectField` / `CheckableSelectField` | HIVE rebrand; 36px height; 8px radius; new menu surface + hover/selected states; `--hive-*` tokens; SCSS → CSS                                                                                                              | ✅              |
-| Updated  | `AutocompleteField`                                         | HIVE rebrand; 36px height; 8px radius; new menu surface + hover/selected states; `--hive-*` tokens; SCSS → CSS                                                                                                              | ✅              |
-| Updated  | `PasswordField`                                             | Uses HIVE `TextField` styling; locked to a single compact size (`size` prop removed); reveal eye button gains a circular hover/focus ring matching `NumberField`                                                            | ✅              |
-| Updated  | `InteractiveListFormik`                                     | HIVE redesign for tokenized list-entry input with integrated add button, refreshed item chips, and docs/stories overhaul; API unchanged; SCSS → CSS                                                                         | ✅              |
-| Updated  | `Toast`                                                     | Rebuilt on Radix UI Toast; new `variant` prop (`success/error/warn/info`), replaces `type` (`success/info/warning/critical`); `id`, `open`, `onOpenChange`, `duration` props replace react-toastify coupling; SCSS → CSS    | ✅              |
-| Updated  | `Alert`                                                     | HIVE restyle; tinted surface, matching border and coloured icon/title reusing the Toast colour system; full-width banner; API unchanged; SCSS → CSS                                                                         | ✅              |
-| Updated  | `Notification`                                              | HIVE restyle; tinted surface, matching border and coloured icon/text reusing the Toast colour system; 8px radius; API unchanged; SCSS → CSS                                                                                 | ✅              |
+| Category | Component                                                   | Change                                                                                                                                                                                                                      |
+| -------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Updated  | `SimpleTable`                                               | Radix UI-inspired structure; `.Td` → `.Cell`, `.Th` → `.ColumnHeaderCell`; new `.RowHeaderCell`; new `variant`, `align`, `justify` props; SCSS → CSS                                                                        |
+| Updated  | `Tooltip`                                                   | Radix UI base; new props; no render-prop children                                                                                                                                                                           |
+| Updated  | `Badge`                                                     | `size` prop removed; borders + 8px radius added                                                                                                                                                                             |
+| Updated  | `Button`                                                    | HIVE rebrand; `color` × `variant` axes (variant: contained/outlined/ghost/link, color: primary/secondary/warning/danger); `tooltipColor` removed; `size` reintroduced (`small`/`regular`); `capitalize` removed; SCSS → CSS |
+| Updated  | `IconButton`                                                | HIVE rebrand; `kind` → `variant`; `size` is `sm`/`md`/`lg`; `padding` removed; SCSS → CSS                                                                                                                                   |
+| New      | `ButtonGroup`                                               | Group of joined `Button`s sharing border-radius and shadow                                                                                                                                                                  |
+| New      | `SideNavigation`                                            | Full-height desktop navigation and mobile drawer; defaults open and uses an application-owned mobile trigger                                                                                                                |
+| Removed  | `TopNavigation`                                             | Removed along with its type export; migrate header content and controls to an application-owned layout                                                                                                                      |
+| Updated  | `Toggle`                                                    | HIVE pill switch; SCSS → CSS; no ON/OFF label                                                                                                                                                                               |
+| Updated  | `TextField`                                                 | HIVE rebrand; 36px height; 8px radius; `--hive-*` tokens; SCSS → CSS                                                                                                                                                        |
+| Updated  | `TextArea`                                                  | HIVE rebrand; 8px radius; white surface; neutral border, brand focus ring, error border; `--hive-*` tokens; SCSS → CSS                                                                                                      |
+| Updated  | `NumberField`                                               | HIVE rebrand; inherits HIVE `TextField` input; single Regular size (`size` prop removed); stepper buttons re-tokenised to `--hive-*`; SCSS → CSS                                                                            |
+| Updated  | `Checkbox`                                                  | HIVE rebrand; primary fill when checked; 4px radius box; focus halo; `--hive-*` tokens; SCSS → CSS                                                                                                                          |
+| Updated  | `Tabs`                                                      | HIVE visual redesign; line-tab style with active underline and hover color treatment; no API changes; SCSS → CSS                                                                                                            |
+| Updated  | `Modal`                                                     | HIVE redesign; new `intent`, `eyebrow`, `description`, `helperLink` props; tinted header gradient and framed icon tile; Cancel now precedes primary actions in DOM order; SCSS → CSS                                        |
+| Updated  | `SelectField` / `MultiSelectField` / `CheckableSelectField` | HIVE rebrand; 36px height; 8px radius; new menu surface + hover/selected states; `--hive-*` tokens; SCSS → CSS                                                                                                              |
+| Updated  | `AutocompleteField`                                         | HIVE rebrand; 36px height; 8px radius; new menu surface + hover/selected states; `--hive-*` tokens; SCSS → CSS                                                                                                              |
+| Updated  | `PasswordField`                                             | Uses HIVE `TextField` styling; locked to a single compact size (`size` prop removed); reveal eye button gains a circular hover/focus ring matching `NumberField`                                                            |
+| Updated  | `InteractiveListFormik`                                     | HIVE redesign for tokenized list-entry input with integrated add button, refreshed item chips, and docs/stories overhaul; API unchanged; SCSS → CSS                                                                         |
+| Updated  | `Toast`                                                     | Rebuilt on Radix UI Toast; new `variant` prop (`success/error/warn/info`), replaces `type` (`success/info/warning/critical`); `id`, `open`, `onOpenChange`, `duration` props replace react-toastify coupling; SCSS → CSS    |
+| Updated  | `Alert`                                                     | HIVE restyle; tinted surface, matching border and coloured icon/title reusing the Toast colour system; full-width banner; API unchanged; SCSS → CSS                                                                         |
+| Updated  | `Notification`                                              | HIVE restyle; tinted surface, matching border and coloured icon/text reusing the Toast colour system; 8px radius; API unchanged; SCSS → CSS                                                                                 |
+| Removed  | `@hazelcast/ui/old`                                         | Legacy components and the `/old` entry point are removed; migrate to the main entry                                                                                                                                         |
 
 ---
 
 ## Updated components
 
-Components that changed in a breaking way. Old version available at `@hazelcast/ui/old`.
+Components that changed in a breaking way.
 
 ### Select option tooltips
 
@@ -116,7 +113,7 @@ Use `--hive-color-error-text-v4`, `--hive-color-success-text-v4`, and `--hive-co
 
 ### `TopNavigation` removal
 
-`TopNavigation` and `TopNavigationProps` have been removed from `@hazelcast/ui`; there is no `/old` fallback. Move any branding, navigation, actions, responsive layout and menu behavior previously passed to its props into an application-owned header or page layout. `AppHeader` remains unchanged.
+`TopNavigation` and `TopNavigationProps` have been removed from `@hazelcast/ui`. Move any branding, navigation, actions, responsive layout and menu behavior previously passed to its props into an application-owned header or page layout. `AppHeader` remains unchanged.
 
 For a mobile `SideNavigation` drawer, keep a mounted, accessible trigger in the application layout, give the sidebar a stable `id`, and connect the trigger with `aria-controls` and `aria-expanded`. Control the drawer with `mobileOpen` and `onMobileOpenChange`; preserve routing, permissions and focus behavior in the application. Review and update Management Center and Cloud integrations when adopting this change.
 
@@ -124,11 +121,6 @@ For a mobile `SideNavigation` drawer, keep a mounted, accessible trigger in the 
 ### `<ComponentName>`
 
 <Short description of what changed and why.>
-
-**Old import (temporary fallback):**
-```ts
-import { ComponentName } from '@hazelcast/ui/old'
-```
 
 **Prop changes:**
 | Prop | legacy | HIVE |
@@ -187,12 +179,6 @@ import { Star } from 'react-feather'
 
 Button has been rebranded to HIVE. The styling axis is now **two orthogonal props**: `variant` controls the visual treatment, `color` controls the semantic intent. `size` is removed. `capitalize` is removed. `tooltipColor` is removed.
 
-**Old import (temporary fallback):**
-
-```ts
-import { Button } from '@hazelcast/ui/old'
-```
-
 **Prop changes:**
 
 | Prop                                                                                                      | legacy                          | HIVE                                             |
@@ -245,12 +231,6 @@ import { Button } from '@hazelcast/ui/old'
 
 `IconButton` has been rebranded to match the new `Button`. The `kind` prop is replaced by `variant` + `color`. `size` is removed. `padding` is removed. `iconSize` is removed.
 
-**Old import (temporary fallback):**
-
-```ts
-import { IconButton } from '@hazelcast/ui/old'
-```
-
 **Prop changes:**
 
 | Prop                                                            | legacy                            | HIVE                                      |
@@ -280,12 +260,6 @@ import { IconButton } from '@hazelcast/ui/old'
 ### `Tooltip`
 
 Rebuilt on [Radix UI Tooltip](https://www.radix-ui.com/primitives/docs/components/tooltip). The `placement` / `autoPlacement` prop names are replaced with Radix-aligned equivalents, and the render-prop `children` pattern is replaced with a plain element.
-
-**Old import (temporary fallback):**
-
-```ts
-import { Tooltip } from '@hazelcast/ui/old'
-```
 
 **Prop changes:**
 
@@ -324,12 +298,6 @@ import { Tooltip } from '@hazelcast/ui'
 Visual redesign to the HIVE pill switch: `32×18px` track, `16px` white thumb with shadow, brand color on state, neutral color off state, all driven by HIVE design tokens. The inline `ON` / `OFF` text label has been removed — the track state is communicated purely visually. Styles have also been migrated from SCSS to CSS modules.
 
 The public prop contract is unchanged; only visuals and the internal DOM of the track have changed.
-
-**Old import (temporary fallback):**
-
-```ts
-import { Toggle, ToggleFormik } from '@hazelcast/ui/old'
-```
 
 **Prop changes:**
 
@@ -372,12 +340,6 @@ If you relied on the `ON` / `OFF` text node (e.g. in tests with `getByText('ON')
 Visual redesign to the HIVE input: compact size (`30px`), `8px` border-radius (was `4px`), `4px 12px` padding, `Inter Medium 14px` label, `Inter Regular 14px` input text, neutral border on default, brand outline on focus, error border on invalid. All values now come from `--hive-*` design tokens. Styles have been migrated from SCSS (`TextField.module.scss`) to CSS modules (`TextField.module.css`).
 
 `size` is removed from the new `TextField` API.
-
-**Old import (temporary fallback):**
-
-```ts
-import { TextField, TextFieldFormik } from '@hazelcast/ui/old'
-```
 
 **Prop changes:**
 
@@ -427,12 +389,6 @@ Visual redesign to the HIVE multi-line input: `8px` border-radius (was `4px`), w
 
 `size` is removed from the new `TextArea` API.
 
-**Old import (temporary fallback):**
-
-```ts
-import { TextArea, TextAreaFormik } from '@hazelcast/ui/old'
-```
-
 **Prop changes:**
 
 | Prop   | legacy            | HIVE    |
@@ -461,12 +417,6 @@ Visual alignment to HIVE. `NumberField` is built on `TextField`, so its input su
 
 HIVE fields use a single size, so the `size` prop has been removed from the public API; the field always renders at the Regular size.
 
-**Old import (temporary fallback):**
-
-```ts
-import { NumberField, NumberFieldFormik } from '@hazelcast/ui/old'
-```
-
 **Prop changes:**
 
 | Prop   | legacy                     | HIVE                                                 |
@@ -491,12 +441,6 @@ import { NumberField, NumberFieldFormik } from '@hazelcast/ui/old'
 Visual redesign to the HIVE checkbox: 16×16 box with `4px` radius, `--hive-color-primary-v4` fill when checked, white check icon, `--hive-color-border-v4` outline when unchecked, subtle drop shadow, and a `3px` brand-colored focus halo. Disabled state is communicated via `opacity: 0.5`. Indeterminate (mixed) state remains supported. Styles have been migrated from SCSS (`Checkbox.module.scss`) to CSS modules (`Checkbox.module.css`).
 
 The public prop contract is unchanged; only visuals have changed.
-
-**Old import (temporary fallback):**
-
-```ts
-import { Checkbox, CheckboxFormik } from '@hazelcast/ui/old'
-```
 
 **Prop changes:**
 
@@ -544,12 +488,6 @@ import { Checkbox } from '@hazelcast/ui'
 Visual redesign to HIVE line-tabs with active underline and hover color treatment. The typography and interaction model remain unchanged. Styles have been migrated from SCSS to CSS modules.
 
 The public prop contract is unchanged; only visuals and internal styling have changed.
-
-**Old import (temporary fallback):**
-
-```ts
-import { Tab, TabList, TabPanel, TabContext, TabContextProvider, TabContextProviderControlled } from '@hazelcast/ui/old'
-```
 
 **Prop changes:**
 
@@ -613,19 +551,6 @@ Visual redesign of the entire `react-select`-based stack to the HIVE input + men
 
 The public prop contract is unchanged; only visuals have changed. The same applies to the `*FieldFormik` wrappers.
 
-**Old import (temporary fallback):**
-
-```ts
-import {
-  SelectField,
-  SelectFieldFormik,
-  MultiSelectField,
-  MultiSelectFieldFormik,
-  CheckableSelectField,
-  CheckableSelectFieldFormik,
-} from '@hazelcast/ui/old'
-```
-
 **Visual / token changes:**
 
 | Aspect            | legacy                                               | HIVE                                             |
@@ -648,12 +573,6 @@ Same HIVE redesign as `SelectField`, with the autocomplete-specific dropdown tha
 
 The public prop contract is unchanged.
 
-**Old import (temporary fallback):**
-
-```ts
-import { AutocompleteField, AutocompleteFieldFormik } from '@hazelcast/ui/old'
-```
-
 ---
 
 ### `Modal`
@@ -661,12 +580,6 @@ import { AutocompleteField, AutocompleteFieldFormik } from '@hazelcast/ui/old'
 HIVE redesign with a richer header anatomy and intent-driven theming. The modal container is wider (`max-width: 480px`), uses the neutral-lighter HIVE surface, and the header carries a soft gradient keyed to the new `intent` prop. An optional 40×40 icon tile, an `eyebrow` label, and a `description` paragraph give modals a consistent look across the product. A `helperLink` slot in the footer renders a docs link next to the actions. Styles have been migrated from SCSS to CSS modules.
 
 **DOM order change:** the Cancel button now precedes the primary actions inside the footer so keyboard focus reaches the safer choice first. Existing consumers that asserted on `footer.children` order will need to update those tests.
-
-**Old import (temporary fallback):**
-
-```ts
-import { Modal, setAppElement } from '@hazelcast/ui/old'
-```
 
 **Prop changes:**
 
@@ -721,12 +634,6 @@ import { Modal } from '@hazelcast/ui'
 ### `SimpleTable`
 
 Restyled to match the [Radix UI Table](https://www.radix-ui.com/themes/docs/components/table) component design. The sub-component names and available props have been updated to align with the Radix API. Two compound sub-components (`.Td` and `.Th`) have been renamed; a new `.RowHeaderCell` sub-component is added. The stylesheet has been migrated from SCSS to CSS modules.
-
-**Old import (temporary fallback):**
-
-```ts
-import { SimpleTable } from '@hazelcast/ui/old'
-```
 
 **Prop changes:**
 
@@ -794,14 +701,6 @@ import { SimpleTable } from '@hazelcast/ui'
 
 PasswordField now renders on top of the HIVE `TextField`, so it inherits the HIVE input styling (36px height, 8px radius, `--hive-*` tokens). It is locked to a **single compact size** — the `size` prop and the `TextFieldSize` passthrough have been removed. The reveal eye button gains a circular hover and focus ring, matching the stepper affordance on `NumberField`.
 
-**Old import (temporary fallback):**
-
-```ts
-import { PasswordField } from '@hazelcast/ui/old'
-```
-
-The `/old` build keeps the `size` prop for consumers that aren't ready to drop it yet.
-
 **Prop changes:**
 
 | Prop                   | legacy                       | HIVE                             |
@@ -825,12 +724,6 @@ The `/old` build keeps the `size` prop for consumers that aren't ready to drop i
 ### `Toast`
 
 Rebuilt on [Radix UI Toast](https://www.radix-ui.com/primitives/docs/components/toast). The component is no longer coupled to react-toastify. It renders a single notification with a colored left bar, a variant icon, content, and a close button. Styles have been migrated from SCSS to CSS modules using `--hive-*` design tokens.
-
-**Old import (temporary fallback):**
-
-```ts
-import { Toast } from '@hazelcast/ui/old'
-```
 
 **Prop changes:**
 
@@ -870,12 +763,6 @@ Pair with `Toast.Provider` and `Toast.Viewport` from `@radix-ui/react-toast` (or
 
 InteractiveListFormik has been visually redesigned to HIVE styling: tokenized input surface, integrated add button, and neutral removable item chips for entered values. The component behavior and API remain the same.
 
-**Old import (temporary fallback):**
-
-```ts
-import { InteractiveListFormik } from '@hazelcast/ui/old'
-```
-
 **Prop changes:**
 
 | Prop  | legacy          | HIVE                               |
@@ -899,12 +786,6 @@ import { InteractiveListFormik } from '@hazelcast/ui/old'
 ### `Alert`
 
 `Alert` has been restyled to HIVE. Each intent now reuses the **Toast colour system** — a tinted surface, a matching border, and a coloured icon and title — and the card spans the full width of its container. The component behaviour and public API are unchanged.
-
-**Old import (temporary fallback):**
-
-```ts
-import { Alert } from '@hazelcast/ui/old'
-```
 
 **Prop changes:**
 
@@ -930,12 +811,6 @@ import { Alert } from '@hazelcast/ui/old'
 
 `Notification` has been restyled to HIVE: a tinted surface, a matching border, coloured icon and text (reusing the **Toast colour system**), and an 8px radius. The component behaviour and public API are unchanged.
 
-**Old import (temporary fallback):**
-
-```ts
-import { Notification } from '@hazelcast/ui/old'
-```
-
 **Prop changes:**
 
 | Prop  | legacy          | HIVE                               |
@@ -960,38 +835,13 @@ import { Notification } from '@hazelcast/ui/old'
 
 ---
 
-## Deprecated components
-
-Removed from the main `@hazelcast/ui` entry but available at `@hazelcast/ui/old`.
-
-<!-- Template:
-### `<ComponentName>`
-
-<Why it was removed / what to use instead.>
-
-**Temporary fallback:**
-```ts
-import { ComponentName } from '@hazelcast/ui/old'
-```
-
-**Recommended replacement:**
-```tsx
-import { Replacement } from '@hazelcast/ui'
-<Replacement ... />
-```
--->
+## Removed components
 
 ### `Toast` (legacy)
 
-The original react-toastify–coupled `Toast` (type: `success | info | warning | critical`, `closeToast` prop) has been superseded by the new Radix UI-based `Toast`. The legacy component is kept at `/old` for backward compat.
+The original react-toastify–coupled `Toast` (type: `success | info | warning | critical`, `closeToast` prop) was superseded by the Radix UI-based `Toast` and removed together with `@hazelcast/ui/old`.
 
-**Temporary fallback:**
-
-```ts
-import { Toast } from '@hazelcast/ui/old'
-```
-
-**Recommended replacement:**
+**Replacement:**
 
 ```tsx
 import { Toast } from '@hazelcast/ui'
@@ -1161,9 +1011,9 @@ Supported variants are `success`, `error`, `warn`, and `info`. `closeButton` def
 ## Checklist for client migration
 
 - [ ] Update `@hazelcast/ui` to HIVE
-- [ ] For each updated/deprecated component: migrate or add `/old` import + TODO comment
+- [ ] Migrate each updated or removed component to its current HIVE API
 - [ ] Remove all `@use '@hazelcast/ui/styles/...'` SCSS imports
 - [ ] Update CSS variable overrides (SCSS vars → CSS custom properties)
 - [ ] Run the full test suite
 - [ ] Visual QA
-- [ ] Track remaining `/old` imports: `grep -r "@hazelcast/ui/old" src`
+- [ ] No `@hazelcast/ui/old` or `@hazelcast/ui/lib/old` imports remain

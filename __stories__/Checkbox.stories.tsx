@@ -3,7 +3,6 @@ import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { Form, Formik } from 'formik'
 
 import { Checkbox, CheckboxFormik, Link, logger } from '../src'
-import { Checkbox as LegacyCheckbox } from '../src/old'
 import { formDecorator } from './decorators'
 import { LONG_MULTIPLE_WORD_TEXT, LONG_ONE_WORD_TEXT } from './constants'
 
@@ -317,28 +316,3 @@ export const Colored = () => (
   </div>
 )
 Colored.tags = ['!dev']
-
-export const LegacyV3: Story = {
-  render: () => {
-    const LegacyDemo = () => {
-      const [checked, setChecked] = useState(true)
-      return (
-        <div className={s.section}>
-          <Caption>
-            Pre-v4 visual for reference / migration only. Imported from <code>@hazelcast/ui/old</code>. Available until v5.
-          </Caption>
-          <LegacyCheckbox name="legacy" label="Legacy v3 checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-        </div>
-      )
-    }
-    return <LegacyDemo />
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: 'The pre-HIVE-4 checkbox kept under `@hazelcast/ui/old`. Avoid in new code.',
-      },
-    },
-  },
-}
-LegacyV3.tags = ['!dev']

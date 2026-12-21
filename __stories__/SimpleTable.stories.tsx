@@ -2,7 +2,6 @@ import React from 'react'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
 
 import { SimpleTable } from '../src'
-import { SimpleTable as LegacySimpleTable } from '../src/old'
 
 import s from './Button.stories.module.scss'
 
@@ -158,31 +157,3 @@ export const WithFooter = () => (
   </div>
 )
 WithFooter.tags = ['!dev']
-
-export const LegacyV3 = () => (
-  <div className={s.section}>
-    <Caption>
-      The v3 SimpleTable is preserved for gradual migration. Import from <strong>@hazelcast/ui/old</strong>. New code should use the
-      SimpleTable above.
-    </Caption>
-    <LegacySimpleTable>
-      <LegacySimpleTable.Header>
-        <LegacySimpleTable.Row>
-          <LegacySimpleTable.Th>ID</LegacySimpleTable.Th>
-          <LegacySimpleTable.Th>Name</LegacySimpleTable.Th>
-          <LegacySimpleTable.Th>Role</LegacySimpleTable.Th>
-        </LegacySimpleTable.Row>
-      </LegacySimpleTable.Header>
-      <LegacySimpleTable.Body>
-        {members.map((m) => (
-          <LegacySimpleTable.Row key={m.id}>
-            <LegacySimpleTable.Td>{m.id}</LegacySimpleTable.Td>
-            <LegacySimpleTable.Td>{m.name}</LegacySimpleTable.Td>
-            <LegacySimpleTable.Td>{m.role}</LegacySimpleTable.Td>
-          </LegacySimpleTable.Row>
-        ))}
-      </LegacySimpleTable.Body>
-    </LegacySimpleTable>
-  </div>
-)
-LegacyV3.tags = ['!dev']

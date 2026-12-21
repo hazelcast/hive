@@ -59,10 +59,12 @@ import { Link as RouterLink } from 'react-router-dom'
 import { SideNavigationItem, SideNavigationLinkProps } from '@hazelcast/ui'
 
 const NextAdapter = ({ href, ...props }: SideNavigationLinkProps) =>
-  <NextLink href={href ?? ''} {...props} />
+
+<NextLink href={href ?? ''} {...props} />
 
 const RouterAdapter = ({ href, ...props }: SideNavigationLinkProps) =>
-  <RouterLink to={href ?? ''} {...props} />
+
+<RouterLink to={href ?? ''} {...props} />
 
 <SideNavigationItem label="Home" href="/" as={NextAdapter} />
 <SideNavigationItem label="Settings" href="/settings" as={RouterAdapter} />`}</code></pre>
@@ -88,18 +90,19 @@ const RouterAdapter = ({ href, ...props }: SideNavigationLinkProps) =>
       </>
     ),
 
-  },
-  {
-    id: 'accessibility', label: 'Accessibility', content: (
-      <>
-        <h2>Names and semantics</h2>
-        <p>Provide a descriptive <code>ariaLabel</code>. Native links expose their destination and active links use <code>aria-current="page"</code>. Actions use buttons; unavailable items cannot be activated. With a disabled tooltip, an unavailable item is keyboard focusable so its reason can be read. Collapsed labels remain available to screen readers.</p>
-        <p>Item and section labels can contain React nodes. Supply <code>ariaLabel</code> when the rendered content does not provide an appropriate accessible name; it also supplies the collapsed item title. String labels are used as the default title and section name. Custom link adapters must forward <code>aria-label</code>.</p>
-        <p>Expandable sections expose their actual visible state through <code>aria-expanded</code> and reference their content with a unique <code>aria-controls</code> ID. Closed content is hidden, inert, and excluded from the accessibility tree.</p>
-        <h2>Keyboard and focus</h2>
-        <p>The mobile drawer is a modal dialog. Focus enters its close button, stays within the dialog, and returns to the opener when dismissed. Escape, the close control, and the backdrop request closure. In controlled mode the host must update <code>mobileOpen</code> in response.</p>
-        <p>For an external trigger, pass a stable <code>id</code> to <code>SideNavigation</code>, set the trigger's <code>aria-controls</code> to that ID and <code>aria-expanded</code> to the controlled state. The ID identifies the desktop navigation or the mobile dialog panel. Keep the trigger mounted so focus can return. Supply meaningful text for icon-only destinations and avoid using color alone to convey state.</p>
-      </>
-    ),
-  },
+},
+{
+id: 'accessibility', label: 'Accessibility', content: (
+
+<>
+<h2>Names and semantics</h2>
+<p>Provide a descriptive <code>ariaLabel</code>. Native links expose their destination and active links use <code>aria-current="page"</code>. Actions use buttons; unavailable items cannot be activated. With a disabled tooltip, an unavailable item is keyboard focusable so its reason can be read. Collapsed labels remain available to screen readers.</p>
+<p>Item and section labels can contain React nodes. Supply <code>ariaLabel</code> when the rendered content does not provide an appropriate accessible name; it also supplies the collapsed item title. String labels are used as the default title and section name. Custom link adapters must forward <code>aria-label</code>.</p>
+<p>Expandable sections expose their actual visible state through <code>aria-expanded</code> and reference their content with a unique <code>aria-controls</code> ID. Closed content is hidden, inert, and excluded from the accessibility tree.</p>
+<h2>Keyboard and focus</h2>
+<p>The mobile drawer is a modal dialog. Focus enters its close button, stays within the dialog, and returns to the opener when dismissed. Escape, the close control, and the backdrop request closure. In controlled mode the host must update <code>mobileOpen</code> in response.</p>
+<p>For an external trigger, pass a stable <code>id</code> to <code>SideNavigation</code>, set the trigger's <code>aria-controls</code> to that ID and <code>aria-expanded</code> to the controlled state. The ID identifies the desktop navigation or the mobile dialog panel. Keep the trigger mounted so focus can return. Supply meaningful text for icon-only destinations and avoid using color alone to convey state.</p>
+</>
+),
+},
 ]} />

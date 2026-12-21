@@ -11,7 +11,6 @@ import {
   RenderOptionFunction,
 } from '../src/components/AutocompleteField'
 import { AutocompleteFieldFormik } from '../src/components/AutocompleteFieldFormik'
-import { AutocompleteField as LegacyAutocompleteField } from '../src/old'
 
 import styles from '../src/components/AutocompleteField.module.css'
 import s from './Button.stories.module.scss'
@@ -328,21 +327,6 @@ export const WithFormik = () => {
   )
 }
 WithFormik.tags = ['!dev']
-
-export const LegacyV3 = () => {
-  const [value, setValue] = useState<string | null>(options[1].value)
-  return (
-    <div className={s.section}>
-      <Caption>
-        The v3 AutocompleteField is preserved for gradual migration. Import from <strong>@hazelcast/ui/old</strong>.
-      </Caption>
-      <div style={{ width: 320 }}>
-        <LegacyAutocompleteField name="legacy" label="Legacy v3 AutocompleteField" options={options} value={value} onChange={setValue} />
-      </div>
-    </div>
-  )
-}
-LegacyV3.tags = ['!dev']
 
 type DoDontPair = {
   heading: string
