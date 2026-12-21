@@ -18,7 +18,6 @@ export interface AppSidebarProps extends DataTestProp {
   onOpenChange?: (open: boolean) => void
   hideToggle?: boolean
   footer?: ReactNode
-  hideFooterWhenCollapsed?: boolean
 }
 
 type AppSidebarInternalProps = AppSidebarProps & {
@@ -42,7 +41,6 @@ const AppSidebarContent = ({
   onOpenChange,
   hideToggle = false,
   footer,
-  hideFooterWhenCollapsed = false,
   fullHeight = false,
   stableFooter = false,
   showScrollIndicator = false,
@@ -61,8 +59,7 @@ const AppSidebarContent = ({
 
   const currentOpen = controlledOpen ?? isOpen
   const isCollapsed = !currentOpen
-  const keepHiddenFooter = stableFooter && hideFooterWhenCollapsed
-  const hiddenFooter = Boolean(footer) && keepHiddenFooter && isCollapsed
+  const hiddenFooter = Boolean(footer) && stableFooter && isCollapsed
   const scrollRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const scrollEndRef = useRef<HTMLSpanElement>(null)
@@ -144,7 +141,7 @@ const AppSidebarContent = ({
       </div>
     </div>
   )
-  const sidebarFooter = footer && (!hideFooterWhenCollapsed || !isCollapsed || keepHiddenFooter) && (
+  const sidebarFooter = footer && (stableFooter || !isCollapsed) && (
     <footer
       key="footer"
       className={cn(styles.footer, {

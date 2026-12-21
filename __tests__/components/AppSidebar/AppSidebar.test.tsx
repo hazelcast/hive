@@ -89,16 +89,15 @@ describe('SideNavigation sidebar frame', () => {
     expect(screen.getByRole('button', { name: 'Delete' })).toHaveClass('danger')
   })
 
-  it('keeps hidden desktop footer content mounted but inaccessible', () => {
+  it('hides the desktop footer while collapsed', () => {
     const { rerender } = render(<SideNavigation ariaLabel="Main" open={false} footer="Footer" />)
     expect(screen.getByText('Footer')).toBeInTheDocument()
-    rerender(<SideNavigation ariaLabel="Main" open={false} footer="Footer" hideFooterWhenCollapsed />)
     expect(screen.getByText('Footer').closest('footer')).toHaveAttribute('aria-hidden', 'true')
     expect(screen.getByText('Footer').closest('footer')).toHaveAttribute('inert')
-    rerender(<SideNavigation ariaLabel="Main" open footer="Footer" hideFooterWhenCollapsed />)
+    rerender(<SideNavigation ariaLabel="Main" open footer="Footer" />)
     expect(screen.getByText('Footer').closest('footer')).not.toHaveAttribute('aria-hidden')
     expect(screen.getByText('Footer').closest('footer')).not.toHaveAttribute('inert')
-    rerender(<AppSidebarWithStorageNamespace open={false} footer="Footer" hideFooterWhenCollapsed />)
+    rerender(<AppSidebarWithStorageNamespace open={false} footer="Footer" />)
     expect(screen.queryByText('Footer')).not.toBeInTheDocument()
   })
 

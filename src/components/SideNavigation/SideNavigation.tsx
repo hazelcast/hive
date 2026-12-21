@@ -90,7 +90,6 @@ export const SideNavigation = ({
             className={cn(styles.mobileSidebar, sidebarProps.className)}
             open
             hideToggle
-            hideFooterWhenCollapsed={false}
           >
             <div className={styles.mobileHeader}>
               <button

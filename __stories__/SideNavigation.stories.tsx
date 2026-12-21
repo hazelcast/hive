@@ -184,11 +184,6 @@ export default {
       description: 'Class for positioning the drawer and backdrop.',
       table: { category: 'Layout' },
     },
-    hideFooterWhenCollapsed: {
-      control: 'boolean',
-      description: 'Only affects the collapsed desktop rail. Collapse the sidebar to preview the footer being hidden.',
-      table: { category: 'Layout' },
-    },
     open: { control: false, description: 'Controlled desktop expansion.', table: { category: 'State' } },
     onOpenChange: { control: false, table: { category: 'Events' } },
     mobileOpen: { control: false, description: 'Controlled mobile drawer state.', table: { category: 'State' } },
@@ -214,7 +209,6 @@ export default {
     ariaLabel: 'Main navigation',
     mobile: false,
     showScrollIndicator: true,
-    hideFooterWhenCollapsed: true,
     showFavorites: true,
     sections: navigationSections,
     footer: 'Version 5.13.0-SNAPSHOT',
@@ -249,14 +243,8 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
   const getLayoutAnimations = () => [...sidebar.getAnimations(), ...(sidebar.querySelector('footer')?.getAnimations() ?? [])]
   const verifyNavigationFits = () => {
     const footer = sidebar.querySelector('footer')
-    if (footer && sidebar.querySelector('button')?.getAttribute('aria-label') === 'Expand sidebar' && !args.hideFooterWhenCollapsed) {
-      const content = footer.firstElementChild
-      if (!content || content.scrollWidth > content.clientWidth + 1) throw new Error('Visible collapsed footer content must fit its rail')
-    }
-    if (sidebar.querySelector('button')?.getAttribute('aria-label') === 'Expand sidebar' && args.hideFooterWhenCollapsed) {
-      if ((sidebar.querySelector('footer')?.getBoundingClientRect().height ?? 0) > 0.5) {
-        throw new Error('Hidden footer must not reserve vertical space')
-      }
+    if (footer && sidebar.querySelector('button')?.getAttribute('aria-label') === 'Expand sidebar') {
+      if (footer.getBoundingClientRect().height > 0.5) throw new Error('Collapsed footer must not reserve vertical space')
       const arrow = sidebar.querySelector('button[aria-label^="Scroll navigation"]')
       if (scroller && arrow && Math.abs(scroller.getBoundingClientRect().bottom - arrow.getBoundingClientRect().top) > 0.5) {
         throw new Error('Collapsed navigation must extend down to the scroll arrow without a gap')
@@ -297,14 +285,14 @@ const verifyNavigationTransition: NonNullable<Story['play']> = async ({ canvasEl
       widths.add(Math.round(sidebar.getBoundingClientRect().width))
       const footer = sidebar.querySelector('footer')
       const currentFooterHeight = footer?.scrollHeight
-      if (currentFooterHeight !== undefined && args.hideFooterWhenCollapsed) {
+      if (currentFooterHeight !== undefined) {
         footerHeight ??= currentFooterHeight
         layoutMovement = Math.max(layoutMovement, Math.abs(currentFooterHeight - footerHeight))
       }
       if (scroller && viewportSpace !== undefined) {
         const currentSpace = scroller.getBoundingClientRect().height + (footer?.getBoundingClientRect().height ?? 0)
         layoutMovement = Math.max(layoutMovement, Math.abs(currentSpace - viewportSpace))
-        if (scrollControl && args.hideFooterWhenCollapsed) {
+        if (scrollControl) {
           layoutMovement = Math.max(
             layoutMovement,
             Math.abs(scroller.getBoundingClientRect().bottom - scrollControl.getBoundingClientRect().top),
@@ -536,12 +524,7 @@ export const UnifiedComposition: Story = {
   tags: ['!dev'],
   render: () => (
     <div className={styles.frame}>
-      <SideNavigation
-        ariaLabel="Main navigation"
-        storageKey="side-navigation-unified"
-        footer="Version 5.13.0-SNAPSHOT"
-        hideFooterWhenCollapsed
-      >
+      <SideNavigation ariaLabel="Main navigation" storageKey="side-navigation-unified" footer="Version 5.13.0-SNAPSHOT">
         <NavigationItems />
       </SideNavigation>
     </div>
@@ -716,7 +699,6 @@ const ViewportPinnedPage = () => {
         open={open}
         onOpenChange={setOpen}
         footer="Version 5.13.0-SNAPSHOT"
-        hideFooterWhenCollapsed
       >
         <NavigationItems onNavigate={() => setMobileOpen(false)} />
       </SideNavigation>
