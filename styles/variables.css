@@ -1,6 +1,5 @@
 /**
  * Hive design tokens as CSS custom properties.
- * Prefer these over the Sass constants in styles/constants/*.scss.
  *
  * Apply to :root or a theme wrapper element.
  */
@@ -51,7 +50,6 @@
   --hive-color-auth-secondary: #0b2b39;
 
   /* ─── Current colors (OKLCH) ───────────────────────────────────── */
-  /* Mirror of $color*V4 Sass tokens in styles/constants/_colors.scss */
 
   /* Dark values from the "Design System HIVE" Figma dark prototype */
   color-scheme: light;

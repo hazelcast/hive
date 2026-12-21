@@ -1,7 +1,7 @@
 import React from 'react'
 import { MdxDocsPage } from '../MdxDocsPage'
 import cn from 'classnames'
-import styles from './Intro.module.scss'
+import styles from './Intro.module.css'
 import { Card } from '../../src/components/Card'
 import { Button } from '../../src'
 
@@ -50,9 +50,7 @@ export const Intro = () => {
           </Card>
           <Card contentClassName={cn(styles.cardLink)}>
             <img src="./images/github.png" alt="github" className={cn(styles.linkImg)} />
-            <p>
-              HIVE uses React as the underlying JS framework, it provides developers with React.js components, scss, css, html and assets
-            </p>
+            <p>HIVE uses React as the underlying JS framework, it provides developers with React.js components, css, html and assets</p>
             <Button component="a" href="https://github.com/hazelcast/hive" variant="outlined" color="secondary" target="_blank">
               Get Started
             </Button>

@@ -4,7 +4,7 @@
 
 ## Stack
 
-- React 19, TypeScript, SCSS modules
+- React 19, TypeScript, CSS modules
 - Storybook 8 for component development (`npm run dev`)
 - Jest + Testing Library for unit tests (`npm test`)
 - ESLint + Prettier
@@ -34,5 +34,5 @@ npm run compile   # Build to lib/
 
 - Components export from `src/index.ts`
 - Stories live in `__stories__/`, tests in `__tests__/`
-- CSS modules (`.module.scss`) per component
+- CSS modules (`.module.css`) per component, using the `--hive-*` custom properties from `styles/variables.css`
 - Lint-staged runs on commit (ESLint)

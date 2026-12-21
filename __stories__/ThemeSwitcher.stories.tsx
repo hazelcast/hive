@@ -4,7 +4,7 @@ import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { ThemeSwitcher } from '../src/components/ThemeSwitcher'
 import { useThemePreference } from '../src/hooks/useThemePreference'
 import { ThemePreference } from '../src/utils/colorScheme'
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 export default {
   title: 'Components/ThemeSwitcher',

@@ -8,7 +8,7 @@ import { Form, Formik } from 'formik'
 import { TimeFieldFormik } from '../src/components/TimeFieldFormik'
 
 import styles from '../src/components/TextField.module.css'
-import styleUtils from './utils.module.scss'
+import styleUtils from './utils.module.css'
 
 export default {
   title: 'Components/TimeField',

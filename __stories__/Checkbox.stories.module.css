@@ -1,0 +1,15 @@
+.redLabel .redCheckmark {
+  color: blue;
+}
+
+.redLabel > input:checked ~ .redCheckmark {
+  background-color: red;
+}
+
+.blueLabel .blueCheckmark {
+  color: red;
+}
+
+.blueLabel > input:checked ~ .blueCheckmark {
+  background-color: blue;
+}

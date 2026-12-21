@@ -1,0 +1,94 @@
+body {
+  color: var(--hive-color-text);
+  font-family: var(--hive-font-family-text);
+  font-size: var(--hive-font-size-body-normal);
+  letter-spacing: var(--hive-letter-spacing-body-normal);
+  line-height: var(--hive-line-height-body-normal);
+  font-weight: var(--hive-font-weight-text-regular);
+}
+
+body h1,
+body h2,
+body h3,
+body h4,
+body h5,
+body h6 {
+  font-family: var(--hive-font-family-heading);
+}
+
+body h1 {
+  font-weight: var(--hive-font-weight-heading-regular);
+  font-size: var(--hive-font-size-h1);
+  letter-spacing: var(--hive-letter-spacing-h1);
+  line-height: var(--hive-line-height-h1);
+}
+
+body h2 {
+  font-weight: var(--hive-font-weight-heading-regular);
+  font-size: var(--hive-font-size-h2);
+  letter-spacing: var(--hive-letter-spacing-h2);
+  line-height: var(--hive-line-height-h2);
+}
+
+body h3 {
+  font-weight: var(--hive-font-weight-heading-regular);
+  font-size: var(--hive-font-size-h3);
+  letter-spacing: var(--hive-letter-spacing-h3);
+  line-height: var(--hive-line-height-h3);
+}
+
+.subheading {
+  margin: 0 0 20px;
+  font-weight: var(--hive-font-weight-heading-regular);
+  font-size: var(--hive-font-size-h2);
+  letter-spacing: var(--hive-letter-spacing-h2);
+  line-height: var(--hive-line-height-h2);
+}
+
+.paragraphHeading {
+  font-weight: 400;
+  font-weight: var(--hive-font-weight-heading-regular);
+  font-size: var(--hive-font-size-h3);
+  letter-spacing: var(--hive-letter-spacing-h3);
+  line-height: var(--hive-line-height-h3);
+}
+
+.paragraph {
+  margin: 0 0 20px;
+}
+
+.logoContainer {
+  background-image: url('../../assets/images/bg.jpg');
+  background-repeat: no-repeat;
+  background-size: cover;
+  padding: 80px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.mainContainer {
+  padding: 40px 60px;
+  max-width: 1200px;
+}
+
+.links {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 20px;
+}
+
+.cardLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px;
+}
+
+.linkImg {
+  height: 90px;
+  width: auto;
+}

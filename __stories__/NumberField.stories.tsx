@@ -7,7 +7,7 @@ import { logger, NumberField, NumberFieldFormik } from '../src'
 import { formDecorator } from './decorators'
 
 import styles from '../src/components/TextField.module.css'
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Story = StoryObj<typeof NumberField>
 

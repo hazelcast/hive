@@ -8,7 +8,7 @@ import { CheckableSelectField, CheckableSelectProps } from '../src/components/Se
 import { CheckableSelectFieldFormik } from '../src/components/Select/CheckableSelectFieldFormik'
 import { SelectFieldOption } from '../src/components/Select/helpers'
 
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Args = CheckableSelectProps<string>
 type Story = StoryObj<typeof CheckableSelectField>
