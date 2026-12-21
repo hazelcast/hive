@@ -5,7 +5,7 @@ import { ChevronDown, Download, Upload, Send, ArrowRight, Plus, Info, Check, X, 
 import { Button, ButtonProps, ButtonTypeAnchorProps, ButtonVariant, ButtonColor } from '../src/components/Button'
 
 import styles from '../src/components/Button.module.css'
-import s from './Button.stories.module.scss'
+import s from './Button.stories.module.css'
 
 type Story = StoryObj<typeof Button>
 

@@ -40,14 +40,15 @@ For components with no breaking changes — nothing to do.
 
 ### 5. CSS / SCSS changes
 
-If the client imports SCSS tokens from the library:
+HIVE ships no SCSS: `@hazelcast/ui/styles/constants`, `styles/helpers` and `styles/datepicker*.scss` were removed in 4.2.0. If the client still imports them:
 
 ```scss
-/* v3 — remove these */
+/* remove these */
 @use '@hazelcast/ui/styles/constants' as c;
+@use '@hazelcast/ui/styles/helpers' as h;
 ```
 
-Replace with CSS custom properties. The mapping is in `docs/migration-v4.md` under **CSS variables reference**.
+Replace Sass variables and typography mixins with CSS custom properties, and copy any `helpers` mixins the client still needs into the client. The mapping is in `docs/migration-v4.md` under **CSS variables reference**.
 
 ### 6. Verify
 

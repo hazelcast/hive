@@ -4,8 +4,8 @@ import cn from 'classnames'
 
 import { CalendarRange, CalendarRangeProps } from '../src/components/Calendar/CalendarRange'
 
-import utilsStyles from './utils.module.scss'
-import storyStyles from './Calendar.stories.module.scss'
+import utilsStyles from './utils.module.css'
+import storyStyles from './Calendar.stories.module.css'
 
 type Story = StoryObj<typeof CalendarRange>
 

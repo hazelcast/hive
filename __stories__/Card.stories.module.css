@@ -1,5 +1,3 @@
-@use '../styles/constants' as c;
-
 .customIconClass {
   color: red;
 }

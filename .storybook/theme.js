@@ -1,6 +1,6 @@
 import { create } from 'storybook/theming/create'
 
-// manager.js does not support importing from SCSS
+// manager.js does not load styles/variables.css
 // @TODO: Research and fix
 export const customTheme = create({
   base: 'light',

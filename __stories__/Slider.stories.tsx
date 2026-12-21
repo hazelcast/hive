@@ -7,7 +7,7 @@ import { Slider } from '../src/components/Slider'
 import { SliderFormik } from '../src/components/SliderFormik'
 import { Button } from '../src/components/Button'
 
-import utilStyles from './utils.module.scss'
+import utilStyles from './utils.module.css'
 import styles from '../src/components/Slider.module.css'
 
 export default {
