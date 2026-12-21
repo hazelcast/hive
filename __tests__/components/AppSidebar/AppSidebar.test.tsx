@@ -24,7 +24,7 @@ describe('SideNavigation sidebar frame', () => {
 
   it('updates uncontrolled state and notifies the caller', () => {
     const onOpenChange = jest.fn()
-    render(<SideNavigation ariaLabel="Main" initialOpen onOpenChange={onOpenChange} />)
+    render(<SideNavigation ariaLabel="Main" onOpenChange={onOpenChange} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
 
@@ -33,8 +33,9 @@ describe('SideNavigation sidebar frame', () => {
   })
 
   it.each([true, false])('uses collapsed-only native titles without warnings, initially open: %s', (initialOpen) => {
+    localStorage.setItem('SideBarMenu', JSON.stringify(initialOpen))
     render(
-      <SideNavigation ariaLabel="Main" initialOpen={initialOpen}>
+      <SideNavigation ariaLabel="Main">
         <AppSidebarSection id="storage" title="Storage" ariaLabel="Storage destinations" icon={Home} active={false}>
           <AppSidebarItem title="Maps" />
         </AppSidebarSection>
@@ -88,13 +89,16 @@ describe('SideNavigation sidebar frame', () => {
     expect(screen.getByRole('button', { name: 'Delete' })).toHaveClass('danger')
   })
 
-  it('only hides the footer when explicitly requested', () => {
+  it('hides the desktop footer while collapsed', () => {
     const { rerender } = render(<SideNavigation ariaLabel="Main" open={false} footer="Footer" />)
     expect(screen.getByText('Footer')).toBeInTheDocument()
-    rerender(<SideNavigation ariaLabel="Main" open={false} footer="Footer" hideFooterWhenCollapsed />)
+    expect(screen.getByText('Footer').closest('footer')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByText('Footer').closest('footer')).toHaveAttribute('inert')
+    rerender(<SideNavigation ariaLabel="Main" open footer="Footer" />)
+    expect(screen.getByText('Footer').closest('footer')).not.toHaveAttribute('aria-hidden')
+    expect(screen.getByText('Footer').closest('footer')).not.toHaveAttribute('inert')
+    rerender(<AppSidebarWithStorageNamespace open={false} footer="Footer" />)
     expect(screen.queryByText('Footer')).not.toBeInTheDocument()
-    rerender(<SideNavigation ariaLabel="Main" open footer="Footer" hideFooterWhenCollapsed />)
-    expect(screen.getByText('Footer')).toBeInTheDocument()
   })
 
   it('retains the original favorites and section keys for the default sidebar', () => {
@@ -115,11 +119,11 @@ describe('SideNavigation sidebar frame', () => {
     expect(localStorage.getItem('isOpen::Storage')).toBe('false')
   })
 
-  it('uses global favorites and section keys with a custom storageKey', () => {
+  it('uses global favorites and section keys', () => {
     localStorage.setItem('sideBarFavorites', JSON.stringify(['maps']))
     localStorage.setItem('isOpen::Storage', 'true')
     render(
-      <SideNavigation ariaLabel="Main" storageKey="custom">
+      <SideNavigation ariaLabel="Main">
         <AppSidebarSection id="storage" title="Storage" ariaLabel="Storage" icon={Home} active={false}>
           <AppSidebarItem id="maps" title="Maps" />
         </AppSidebarSection>
@@ -153,7 +157,7 @@ describe('SideNavigation sidebar frame', () => {
     localStorage.setItem('sideBarFavorites', '["maps"]')
     localStorage.setItem('isOpen::Storage', 'true')
     render(
-      <SideNavigation ariaLabel="Main" storageKey="custom">
+      <SideNavigation ariaLabel="Main">
         <AppSidebarSection id="storage" title="Storage" ariaLabel="Storage" icon={Home} active={false}>
           <AppSidebarItem id="maps" title="Maps" />
         </AppSidebarSection>
@@ -161,32 +165,6 @@ describe('SideNavigation sidebar frame', () => {
     )
     expect(screen.getByRole('button', { name: 'Storage' })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByRole('button', { name: 'Favorite Item' })).toHaveClass('isFilled')
-  })
-
-  it('isolates favorites and sections when navigation opts into namespacing', () => {
-    localStorage.setItem('sideBarFavorites', JSON.stringify(['maps']))
-    localStorage.setItem('isOpen::Storage', 'true')
-    const sidebar = (storageKey: string) => (
-      <SideNavigation ariaLabel="Main" storageKey={storageKey} namespaceStorage>
-        <AppSidebarSection id="storage" title="Storage" ariaLabel="Storage" icon={Home} active={false}>
-          <AppSidebarItem id="maps" title="Maps" />
-        </AppSidebarSection>
-      </SideNavigation>
-    )
-    const { rerender } = render(sidebar('first'))
-    expect(screen.getByRole('button', { name: 'Storage' })).toHaveAttribute('aria-expanded', 'false')
-    fireEvent.click(screen.getByRole('button', { name: 'Storage' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Favorite Item' }))
-    expect(screen.getByRole('button', { name: 'Favorite Item' })).toHaveClass('isFilled')
-    rerender(sidebar('second'))
-    expect(screen.getByRole('button', { name: 'Storage' })).toHaveAttribute('aria-expanded', 'false')
-    fireEvent.click(screen.getByRole('button', { name: 'Storage' }))
-    expect(screen.getByRole('button', { name: 'Favorite Item' })).not.toHaveClass('isFilled')
-    rerender(sidebar('first'))
-    expect(screen.getByRole('button', { name: 'Storage' })).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('button', { name: 'Favorite Item' })).toHaveClass('isFilled')
-    expect(localStorage.getItem('sideBarFavorites')).toBe('["maps"]')
-    expect(localStorage.getItem('isOpen::Storage')).toBe('true')
   })
 
   it('does not reopen an active section after the user closes it', () => {
