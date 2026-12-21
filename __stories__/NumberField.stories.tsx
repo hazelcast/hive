@@ -158,7 +158,7 @@ export const Sizes = () => {
   return (
     <div className={s.section}>
       <Caption>
-        v4 fields use a single size — <strong>Regular</strong>. Use it everywhere for a consistent form rhythm.
+        Fields use a single size — <strong>Regular</strong>. Use it everywhere for a consistent form rhythm.
       </Caption>
       <div className={`${s.grid} ${s.gridSizes}`}>
         <Cell label="Regular">

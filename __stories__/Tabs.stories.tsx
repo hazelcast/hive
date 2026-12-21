@@ -189,7 +189,7 @@ Basic.tags = ['!dev']
 export const FullWidth = () => (
   <div className={s.section}>
     <Caption>
-      Use <strong>fullWidth</strong> when tabs should span the entire row. This matches the selected Hive 4.0 design for container-level tab
+      Use <strong>fullWidth</strong> when tabs should span the entire row. This matches the selected HIVE design for container-level tab
       navigation.
     </Caption>
     <TabsDemo fullWidth labels={['Tab 1', 'Tab 2', 'Tab 3']} />

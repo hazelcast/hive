@@ -4,7 +4,7 @@ const toCssVarName = (token: string) => `--hive-${token.replace(/([A-Z])/g, '-$1
 
 const readCssVar = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(toCssVarName(token)).trim()
 
-const v3Tokens = [
+const legacyTokens = [
   'colorPrimaryLight',
   'colorPrimary',
   'colorPrimaryDark',
@@ -80,22 +80,22 @@ export const ColorComparison = () => (
   <table style={{ width: '100%', borderCollapse: 'collapse' }}>
     <thead>
       <tr>
-        <th style={{ textAlign: 'left', padding: '10px 12px', borderBottom: '1px solid #ddd' }}>HIVE 3.0</th>
-        <th style={{ textAlign: 'left', padding: '10px 12px', borderBottom: '1px solid #ddd' }}>HIVE 4.0 (OKLCH)</th>
+        <th style={{ textAlign: 'left', padding: '10px 12px', borderBottom: '1px solid #ddd' }}>Legacy</th>
+        <th style={{ textAlign: 'left', padding: '10px 12px', borderBottom: '1px solid #ddd' }}>Current (OKLCH)</th>
       </tr>
     </thead>
     <tbody>
-      {v3Tokens.map((v3) => {
-        const v4 = `${v3}V4`
-        const v4Value = readCssVar(v4)
+      {legacyTokens.map((legacy) => {
+        const current = `${legacy}V4`
+        const currentValue = readCssVar(current)
         return (
-          <tr key={v3}>
+          <tr key={legacy}>
             <td style={cellStyle}>
-              <Swatch name={v3} value={readCssVar(v3)} />
+              <Swatch name={legacy} value={readCssVar(legacy)} />
             </td>
             <td style={cellStyle}>
-              {v4Value ? (
-                <Swatch name={v4} value={v4Value} />
+              {currentValue ? (
+                <Swatch name={current} value={currentValue} />
               ) : (
                 <span
                   style={{
