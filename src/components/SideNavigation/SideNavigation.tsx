@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp, Icon as FeatherIcon, X } from 'react-feather'
 
 import { AppSidebarProps, AppSidebarWithStorageNamespace } from '../AppSidebar/AppSidebar'
 import { appSidebarContext } from '../AppSidebar/appSidebarContext'
-import { appSidebarSectionContext } from '../AppSidebar/AppSidebarSection/appSidebarSectionContext'
+import { sideNavigationSectionContext } from './sideNavigationSectionContext'
 import { Tooltip } from '../Tooltip'
 import styles from './SideNavigation.module.css'
 
@@ -198,7 +198,7 @@ export const SideNavigationExpandableSection = ({
         aria-hidden={!isExpanded}
         className={cn(styles.expandableContent, { [styles.collapsedContent]: !sidebarOpen && expanded }, classNames?.content)}
       >
-        <appSidebarSectionContext.Provider value={{}}>{children}</appSidebarSectionContext.Provider>
+        <sideNavigationSectionContext.Provider value={{}}>{children}</sideNavigationSectionContext.Provider>
       </div>
     </section>
   )
@@ -267,7 +267,7 @@ export const SideNavigationItem = ({
   'data-test': dataTest,
 }: SideNavigationItemProps) => {
   const { isOpen } = useContext(appSidebarContext)
-  const section = useContext(appSidebarSectionContext)
+  const section = useContext(sideNavigationSectionContext)
   if (!visible) return null
   const showLeadingAction = isOpen && Boolean(leadingAction)
   const hasTrailingAction = Boolean(trailingAction)

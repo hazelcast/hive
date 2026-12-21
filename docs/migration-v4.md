@@ -20,31 +20,32 @@ grep -rE "@hazelcast/ui/(lib/)?old" src --include="*.tsx" --include="*.ts"
 
 <!-- Updated as HIVE is built. -->
 
-| Category | Component                                                   | Change                                                                                                                                                                                                                      |
-| -------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Updated  | `SimpleTable`                                               | Radix UI-inspired structure; `.Td` → `.Cell`, `.Th` → `.ColumnHeaderCell`; new `.RowHeaderCell`; new `variant`, `align`, `justify` props; SCSS → CSS                                                                        |
-| Updated  | `Tooltip`                                                   | Radix UI base; new props; no render-prop children                                                                                                                                                                           |
-| Updated  | `Badge`                                                     | `size` prop removed; borders + 8px radius added                                                                                                                                                                             |
-| Updated  | `Button`                                                    | HIVE rebrand; `color` × `variant` axes (variant: contained/outlined/ghost/link, color: primary/secondary/warning/danger); `tooltipColor` removed; `size` reintroduced (`small`/`regular`); `capitalize` removed; SCSS → CSS |
-| Updated  | `IconButton`                                                | HIVE rebrand; `kind` → `variant`; `size` is `sm`/`md`/`lg`; `padding` removed; SCSS → CSS                                                                                                                                   |
-| New      | `ButtonGroup`                                               | Group of joined `Button`s sharing border-radius and shadow                                                                                                                                                                  |
-| New      | `SideNavigation`                                            | Full-height desktop navigation and mobile drawer; defaults open and uses an application-owned mobile trigger                                                                                                                |
-| Removed  | `TopNavigation`                                             | Removed along with its type export; migrate header content and controls to an application-owned layout                                                                                                                      |
-| Updated  | `Toggle`                                                    | HIVE pill switch; SCSS → CSS; no ON/OFF label                                                                                                                                                                               |
-| Updated  | `TextField`                                                 | HIVE rebrand; 36px height; 8px radius; `--hive-*` tokens; SCSS → CSS                                                                                                                                                        |
-| Updated  | `TextArea`                                                  | HIVE rebrand; 8px radius; white surface; neutral border, purple focus ring, error border; `--hive-*` tokens; SCSS → CSS                                                                                                     |
-| Updated  | `NumberField`                                               | HIVE rebrand; inherits HIVE `TextField` input; single Regular size (`size` prop removed); stepper buttons re-tokenised to `--hive-*`; SCSS → CSS                                                                            |
-| Updated  | `Checkbox`                                                  | HIVE rebrand; primary fill when checked; 4px radius box; focus halo; `--hive-*` tokens; SCSS → CSS                                                                                                                          |
-| Updated  | `Tabs`                                                      | HIVE visual redesign; line-tab style with active underline and hover color treatment; no API changes; SCSS → CSS                                                                                                            |
-| Updated  | `Modal`                                                     | HIVE redesign; new `intent`, `eyebrow`, `description`, `helperLink` props; tinted header gradient and framed icon tile; Cancel now precedes primary actions in DOM order; SCSS → CSS                                        |
-| Updated  | `SelectField` / `MultiSelectField` / `CheckableSelectField` | HIVE rebrand; 36px height; 8px radius; new menu surface + hover/selected states; `--hive-*` tokens; SCSS → CSS                                                                                                              |
-| Updated  | `AutocompleteField`                                         | HIVE rebrand; 36px height; 8px radius; new menu surface + hover/selected states; `--hive-*` tokens; SCSS → CSS                                                                                                              |
-| Updated  | `PasswordField`                                             | Uses HIVE `TextField` styling; locked to a single compact size (`size` prop removed); reveal eye button gains a circular hover/focus ring matching `NumberField`                                                            |
-| Updated  | `InteractiveListFormik`                                     | HIVE redesign for tokenized list-entry input with integrated add button, refreshed item chips, and docs/stories overhaul; API unchanged; SCSS → CSS                                                                         |
-| Updated  | `Toast`                                                     | Rebuilt on Radix UI Toast; new `variant` prop (`success/error/warn/info`), replaces `type` (`success/info/warning/critical`); `id`, `open`, `onOpenChange`, `duration` props replace react-toastify coupling; SCSS → CSS    |
-| Updated  | `Alert`                                                     | HIVE restyle; tinted surface, matching border and coloured icon/title reusing the Toast colour system; full-width banner; API unchanged; SCSS → CSS                                                                         |
-| Updated  | `Notification`                                              | HIVE restyle; tinted surface, matching border and coloured icon/text reusing the Toast colour system; 8px radius; API unchanged; SCSS → CSS                                                                                 |
-| Removed  | `@hazelcast/ui/old`                                         | Legacy components and the `/old` entry point are removed; migrate to the main entry                                                                                                                                         |
+| Category | Component                                                                                 | Change                                                                                                                                                                                                                      |
+| -------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Updated  | `SimpleTable`                                                                             | Radix UI-inspired structure; `.Td` → `.Cell`, `.Th` → `.ColumnHeaderCell`; new `.RowHeaderCell`; new `variant`, `align`, `justify` props; SCSS → CSS                                                                        |
+| Updated  | `Tooltip`                                                                                 | Radix UI base; new props; no render-prop children                                                                                                                                                                           |
+| Updated  | `Badge`                                                                                   | `size` prop removed; borders + 8px radius added                                                                                                                                                                             |
+| Updated  | `Button`                                                                                  | HIVE rebrand; `color` × `variant` axes (variant: contained/outlined/ghost/link, color: primary/secondary/warning/danger); `tooltipColor` removed; `size` reintroduced (`small`/`regular`); `capitalize` removed; SCSS → CSS |
+| Updated  | `IconButton`                                                                              | HIVE rebrand; `kind` → `variant`; `size` is `sm`/`md`/`lg`; `padding` removed; SCSS → CSS                                                                                                                                   |
+| New      | `ButtonGroup`                                                                             | Group of joined `Button`s sharing border-radius and shadow                                                                                                                                                                  |
+| New      | `SideNavigation`                                                                          | Full-height desktop navigation and mobile drawer; defaults open and uses an application-owned mobile trigger                                                                                                                |
+| Removed  | `AppSidebarItem`, `AppSidebarSection`, `AppSidebarFavorites`, `AppSidebarMenuItemCounter` | Use `SideNavigation` and its item, section, and badge APIs; manage favorites in the application                                                                                                                             |
+| Removed  | `TopNavigation`                                                                           | Removed along with its type export; migrate header content and controls to an application-owned layout                                                                                                                      |
+| Updated  | `Toggle`                                                                                  | HIVE pill switch; SCSS → CSS; no ON/OFF label                                                                                                                                                                               |
+| Updated  | `TextField`                                                                               | HIVE rebrand; 36px height; 8px radius; `--hive-*` tokens; SCSS → CSS                                                                                                                                                        |
+| Updated  | `TextArea`                                                                                | HIVE rebrand; 8px radius; white surface; neutral border, purple focus ring, error border; `--hive-*` tokens; SCSS → CSS                                                                                                     |
+| Updated  | `NumberField`                                                                             | HIVE rebrand; inherits HIVE `TextField` input; single Regular size (`size` prop removed); stepper buttons re-tokenised to `--hive-*`; SCSS → CSS                                                                            |
+| Updated  | `Checkbox`                                                                                | HIVE rebrand; primary fill when checked; 4px radius box; focus halo; `--hive-*` tokens; SCSS → CSS                                                                                                                          |
+| Updated  | `Tabs`                                                                                    | HIVE visual redesign; line-tab style with active underline and hover color treatment; no API changes; SCSS → CSS                                                                                                            |
+| Updated  | `Modal`                                                                                   | HIVE redesign; new `intent`, `eyebrow`, `description`, `helperLink` props; tinted header gradient and framed icon tile; Cancel now precedes primary actions in DOM order; SCSS → CSS                                        |
+| Updated  | `SelectField` / `MultiSelectField` / `CheckableSelectField`                               | HIVE rebrand; 36px height; 8px radius; new menu surface + hover/selected states; `--hive-*` tokens; SCSS → CSS                                                                                                              |
+| Updated  | `AutocompleteField`                                                                       | HIVE rebrand; 36px height; 8px radius; new menu surface + hover/selected states; `--hive-*` tokens; SCSS → CSS                                                                                                              |
+| Updated  | `PasswordField`                                                                           | Uses HIVE `TextField` styling; locked to a single compact size (`size` prop removed); reveal eye button gains a circular hover/focus ring matching `NumberField`                                                            |
+| Updated  | `InteractiveListFormik`                                                                   | HIVE redesign for tokenized list-entry input with integrated add button, refreshed item chips, and docs/stories overhaul; API unchanged; SCSS → CSS                                                                         |
+| Updated  | `Toast`                                                                                   | Rebuilt on Radix UI Toast; new `variant` prop (`success/error/warn/info`), replaces `type` (`success/info/warning/critical`); `id`, `open`, `onOpenChange`, `duration` props replace react-toastify coupling; SCSS → CSS    |
+| Updated  | `Alert`                                                                                   | HIVE restyle; tinted surface, matching border and coloured icon/title reusing the Toast colour system; full-width banner; API unchanged; SCSS → CSS                                                                         |
+| Updated  | `Notification`                                                                            | HIVE restyle; tinted surface, matching border and coloured icon/text reusing the Toast colour system; 8px radius; API unchanged; SCSS → CSS                                                                                 |
+| Removed  | `@hazelcast/ui/old`                                                                       | Legacy components and the `/old` entry point are removed; migrate to the main entry                                                                                                                                         |
 
 ---
 
@@ -74,7 +75,7 @@ Native option titles contain the option label and appear whether or not it is tr
 
 ### Side navigation integration
 
-- Desktop navigation starts open unless a persisted state exists. Use controlled `open` and `onOpenChange` when the application needs to own expansion state. Legacy AppSidebar favorites and section state use their existing shared keys; SideNavigation examples manage favorites separately. Existing keys are not migrated automatically.
+- Desktop navigation starts open unless a persisted state exists. Use controlled `open` and `onOpenChange` when the application needs to own expansion state. Favorites and persisted section state are application-owned and existing keys are not migrated automatically.
 - For external controls, provide a stable `id`, connect `aria-controls`, and reflect controlled state with `aria-expanded`. Use `mobileOpen`/`onMobileOpenChange` for the modal drawer. `ResponsiveNavigationProvider` and `useResponsiveNavigation()` optionally share breakpoint and drawer state with the header.
 - Use `mobileDialogClassName` for a drawer's header offset and `--side-navigation-panel-width` / `--side-navigation-backdrop-background` overrides. The header remains outside the modal focus scope.
 - Desktop navigation is always viewport-height and participates in the page layout. Place it beside the entire page, including the header, to span top to bottom. Its expanded width is content-sized (minimum 256px); the collapsed rail is 64px. Flex or grid layouts can reserve the actual width automatically.
@@ -89,7 +90,7 @@ For applications using an earlier SideNavigation preview, replace removed option
 | Earlier option                                     | Replacement                                                                                                                                                            |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `initialOpen`                                      | The default is open; use controlled `open` and `onOpenChange` if another initial state is required. Existing persisted state still takes precedence when uncontrolled. |
-| `namespaceStorage`                                 | Legacy favorites and section keys are shared; migrate any previously namespaced values explicitly or manage this state in the application.                             |
+| `namespaceStorage`                                 | Manage favorites and section state in the application and migrate previously stored values explicitly if needed.                                                       |
 | `showMobileTrigger` and `classNames.mobileTrigger` | Provide and style an application-owned trigger; control the drawer with `mobileOpen` and `onMobileOpenChange`.                                                         |
 | `viewportPinned`                                   | Full-height layout is standard; place the navigation and page shell as siblings.                                                                                       |
 
@@ -836,6 +837,34 @@ InteractiveListFormik has been visually redesigned to HIVE styling: tokenized in
 ---
 
 ## Removed components
+
+### Legacy sidebar components
+
+`AppSidebarItem`, `AppSidebarSection`, `AppSidebarFavorites`, `AppSidebarMenuItemCounter`, and the item and section prop types have been removed. This is a breaking change; migrate consumers before upgrading. The `/old` entry point is not available.
+
+| Legacy API                                  | Replacement                                                                            |
+| ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `AppSidebarItem` `title`                    | `SideNavigationItem` `label`                                                           |
+| `AppSidebarItem` `adornment` or `available` | `badge` with application-provided content and accessible status                        |
+| `AppSidebarSection` `title`                 | `SideNavigationSection` `label`, or `SideNavigationExpandableSection` for a disclosure |
+| `AppSidebarFavorites` and item `id`         | Application-owned favorites and `SideNavigationItem` actions                           |
+| `AppSidebarMenuItemCounter`                 | Application-provided counter in `SideNavigationItem` `badge`                           |
+
+```tsx
+// Before
+<AppSidebarSection title="Workspace">
+  <AppSidebarItem title="Maps" onClick={openMaps} />
+</AppSidebarSection>
+
+// After
+<SideNavigation ariaLabel="Main navigation">
+  <SideNavigationSection label="Workspace">
+    <SideNavigationItem label="Maps" onClick={openMaps} />
+  </SideNavigationSection>
+</SideNavigation>
+```
+
+Favorites and expandable-section state are no longer persisted by the legacy components. If needed, migrate the existing `sideBarFavorites` and `isOpen::<section title>` localStorage values into application-owned state; HIVE does not migrate or delete them. The desktop sidebar expansion state continues to use `SideBarMenu`. Supply routing adapters, favorites actions, permissions, and mobile controls in the application; see the SideNavigation Storybook documentation.
 
 ### `Toast` (legacy)
 
