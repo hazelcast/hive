@@ -182,7 +182,7 @@
   visibility: hidden;
 
   > :is(button, a[href]) {
-    animation: none;
+    opacity: 0;
   }
 }
 
@@ -194,7 +194,7 @@
   margin-inline-end: calc(var(--hive-grid) * 1.5);
 
   > :is(button, a[href]) {
-    animation: sideNavigationFadeIn 500ms ease-in forwards;
+    transition: opacity 500ms ease-in;
   }
 }
 
@@ -256,16 +256,6 @@
   stroke-width: var(--hive-icon-stroke-width);
 }
 
-@keyframes sideNavigationFadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
 .label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -275,7 +265,7 @@
 .labelExpanded {
   min-width: max-content;
   text-overflow: clip;
-  animation: sideNavigationFadeIn 500ms ease-in forwards;
+  transition: opacity 500ms ease-in;
 }
 
 .badge {
@@ -290,7 +280,7 @@
   display: inline-flex;
   align-items: center;
   gap: calc(var(--hive-grid) * 2);
-  animation: sideNavigationFadeIn 500ms ease-in forwards;
+  transition: opacity 500ms ease-in;
 }
 
 .item.item.item.collapsed {
@@ -314,7 +304,7 @@
   }
 
   .badgeContent {
-    animation: none;
+    opacity: 0;
   }
 
   &:not(.hasIcon) .badge {
@@ -361,7 +351,7 @@
   .labelExpanded,
   .badgeContent,
   .trailingAction > :is(button, a[href]) {
-    animation: none;
+    transition: none;
   }
 }
 
