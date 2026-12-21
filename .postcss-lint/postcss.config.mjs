@@ -11,6 +11,7 @@ const browsers = ['last 2 Chrome version', 'last 2 Firefox version', 'last 1 Saf
  * allow is specifying an alternate config path, hence this location
  */
 export default {
+  syntax: 'postcss-scss',
   plugins: [
     doiuse({
       browsers,
@@ -21,11 +22,11 @@ export default {
         'outline',
         // The problem is "vmax", which doiuse can' detect
         'viewport-units',
-        // Native nesting is supported by every browser in the list
+        // Rules are not compatible with scss
         'css-nesting',
         'css-when-else',
       ],
-      ignoreFiles: ['**/lib/**', '**/storybook-static/**', '**/node_modules/**/*.css'],
+      ignoreFiles: ['**/lib/**', '**/storybook-static/**', '**/node_modules/**/*.css', '**/node_modules/**/*.scss'],
     }),
     postcssReporter({ throwError: true }),
   ],

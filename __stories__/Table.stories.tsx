@@ -9,8 +9,8 @@ import { bigDataSet, smallDataSet, smallDataSetWithSubRows } from '../__tests__/
 import { TextField } from '../src'
 import { SortingRule } from '../src/components/Table/tableTypes'
 
-import storyStyles from './TextField.stories.module.css'
-import styles from './utils.module.css'
+import storyStyles from './TextField.stories.module.scss'
+import styles from './utils.module.scss'
 
 export default {
   title: 'Components/Table',

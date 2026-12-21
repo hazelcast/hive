@@ -18,14 +18,12 @@ Use the `@next` dist-tag for the latest canary build: `npm i @hazelcast/ui@next`
 
 The package ships TypeScript compiled to `ES2018` — configure your bundler if you need to support older environments.
 
-Styles are plain CSS modules imported per-component and use the `--hive-*` custom properties. Import the tokens and fonts once, at the app root (on Next.js, [global CSS](https://github.com/vercel/next.js/blob/master/errors/css-global.md) can only be imported there):
+Styles are SCSS modules imported per-component; no global stylesheet is bundled. If you're on Next.js, it [forbids importing non-module CSS/SCSS](https://github.com/vercel/next.js/blob/master/errors/css-global.md) outside `_app.tsx`, so import any global styles you need there, e.g.:
 
 ```typescript
-import '@hazelcast/ui/styles/variables.css'
-import '@hazelcast/ui/styles/typography/open-sans.css'
-import '@hazelcast/ui/styles/typography/pp-telegraf.css'
-// Calendar / CalendarRange also need the react-datepicker base styles
-import 'react-datepicker/dist/react-datepicker.css'
+import '@hazelcast/ui/styles/datepicker.scss'
+// or the CSS modules version
+import '@hazelcast/ui/styles/datepicker.module.scss'
 ```
 
 ### SSR

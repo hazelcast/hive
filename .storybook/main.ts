@@ -1,7 +1,7 @@
 import type { StorybookConfig } from '@storybook/react-webpack5'
 
 import { createRequire } from 'module'
-import { join, dirname } from 'path'
+import { join, dirname, resolve } from 'path'
 
 const require = createRequire(import.meta.url)
 
@@ -50,27 +50,52 @@ const config: StorybookConfig = {
         return true
       }),
       {
-        test: /\.css$/,
-        include: /\.module\.css$/,
+        test: /\.(css|scss)$/,
+        include: /\.module\.s?css$/,
         sideEffects: true,
         use: [
           'style-loader',
           {
             loader: 'css-loader',
             options: {
+              importLoaders: 2,
               modules: {
                 namedExport: false,
                 localIdentName: '[name]___[local]',
               },
             },
           },
+          {
+            loader: 'sass-loader',
+            options: {
+              sassOptions: {
+                includePaths: [resolve('./')],
+              },
+            },
+          },
         ],
       },
       {
-        test: /\.css$/,
-        exclude: /\.module\.css$/,
+        test: /\.(css|scss)$/,
+        exclude: /\.module\.s?css$/,
         sideEffects: true,
-        use: ['style-loader', 'css-loader'],
+        use: [
+          'style-loader',
+          {
+            loader: 'css-loader',
+            options: {
+              importLoaders: 2,
+            },
+          },
+          {
+            loader: 'sass-loader',
+            options: {
+              sassOptions: {
+                includePaths: [resolve('./')],
+              },
+            },
+          },
+        ],
       },
     ]
     return config

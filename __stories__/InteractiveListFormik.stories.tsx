@@ -5,8 +5,8 @@ import { Form, Formik } from 'formik'
 import { Button } from '../src'
 import { InteractiveListInputRef } from '../src/components/InteractiveList'
 import { InteractiveListFormik } from '../src/components/InteractiveListFormik'
-import s from './Button.stories.module.css'
-import sc from './InteractiveListFormik.stories.module.css'
+import s from './Button.stories.module.scss'
+import sc from './InteractiveListFormik.stories.module.scss'
 
 type Values = {
   emails: string[]

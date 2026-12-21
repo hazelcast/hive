@@ -1,8 +1,10 @@
+@use '../styles/constants' as c;
+
 .field {
   margin-bottom: 16px;
 }
 
 .shortField {
-  width: calc(var(--hive-grid) * 25);
+  width: c.$grid * 25;
   margin-bottom: 16px;
 }

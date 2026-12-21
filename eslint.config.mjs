@@ -67,7 +67,8 @@ export default [
         {
           '.js': 'always',
           '.jsx': 'always',
-          css: 'always',
+          'scss': 'always',
+          'css': 'always',
         },
       ],
       'import/no-extraneous-dependencies': [

@@ -1,6 +1,6 @@
 import type { Preview } from '@storybook/react-webpack5'
 
-import './preview.css'
+import './preview.scss'
 import 'react-datepicker/dist/react-datepicker.css'
 import '../styles/variables.css'
 import { applyColorScheme, COLOR_SCHEME_STORAGE_KEY, ColorScheme, getSystemColorScheme } from '../src/hooks/useColorScheme'

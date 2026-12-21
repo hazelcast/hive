@@ -6,7 +6,7 @@ import { logger, TextArea, TextAreaFormik } from '../src'
 import { formDecorator } from './decorators'
 
 import styles from '../src/components/TextArea.module.css'
-import s from './Button.stories.module.css'
+import s from './Button.stories.module.scss'
 
 type Story = StoryObj<typeof TextArea>
 

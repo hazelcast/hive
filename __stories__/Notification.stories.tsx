@@ -4,7 +4,7 @@ import { expect } from 'storybook/test'
 
 import { Alert, Notification } from '../src'
 
-import s from './Button.stories.module.css'
+import s from './Button.stories.module.scss'
 
 type Story = StoryObj<typeof Notification>
 

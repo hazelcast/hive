@@ -1,4 +1,8 @@
 {
-  "*.{js,ts,tsx,json,css,yml}": ["npx prettier --write"],
-  "*.md": ["npx prettier --write"]
+  "*.{js,ts,tsx,json,css,scss,yml}": [
+    "npx prettier --write",
+  ],
+  "*.md": [
+    "npx prettier --write",
+  ]
 }

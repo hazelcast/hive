@@ -865,17 +865,14 @@ import { Button, ButtonGroup } from '@hazelcast/ui'
 
 ## Breaking: CSS changes
 
-HIVE ships no SCSS. The Sass entry points `@hazelcast/ui/styles/constants`, `@hazelcast/ui/styles/helpers` and `@hazelcast/ui/styles/datepicker*.scss` were removed in 4.2.0.
+v4 drops SCSS in favor of pure CSS with custom properties.
 
 ### Remove library SCSS imports
 
 ```scss
-/* remove these */
+/* v3 — remove these */
 @use '@hazelcast/ui/styles/constants' as c;
-@use '@hazelcast/ui/styles/helpers' as h;
 ```
-
-Find them with `grep -rE "@hazelcast/ui/styles/(constants|helpers|datepicker)"`. Replace Sass variables with the custom properties below, and typography mixins (`c.typographyBodySmall` and others) with the matching `--hive-font-*`, `--hive-letter-spacing-*` and `--hive-line-height-*` properties. The `helpers` mixins have no CSS equivalent; copy the ones you still need into your app. For the date picker, import `react-datepicker/dist/react-datepicker.css` directly.
 
 Import the CSS variables file instead (once, at your app root):
 
@@ -998,7 +995,7 @@ Supported variants are `success`, `error`, `warn`, and `info`. `closeButton` def
 
 - [ ] Update `@hazelcast/ui` to v4
 - [ ] Migrate each updated or removed component to its v4 API
-- [ ] Remove all `@use '@hazelcast/ui/styles/...'` SCSS imports (removed in 4.2.0)
+- [ ] Remove all `@use '@hazelcast/ui/styles/...'` SCSS imports
 - [ ] Update CSS variable overrides (SCSS vars → CSS custom properties)
 - [ ] Run the full test suite
 - [ ] Visual QA

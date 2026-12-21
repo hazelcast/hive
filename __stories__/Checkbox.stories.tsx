@@ -7,8 +7,8 @@ import { formDecorator } from './decorators'
 import { LONG_MULTIPLE_WORD_TEXT, LONG_ONE_WORD_TEXT } from './constants'
 
 import styles from '../src/components/Checkbox.module.css'
-import customStyles from './Checkbox.stories.module.css'
-import s from './Button.stories.module.css'
+import customStyles from './Checkbox.stories.module.scss'
+import s from './Button.stories.module.scss'
 
 type Story = StoryObj<typeof Checkbox>
 

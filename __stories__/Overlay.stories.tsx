@@ -3,7 +3,7 @@ import { Meta, StoryFn } from '@storybook/react-webpack5'
 
 import { Button, Card, Tab, TabList, TabPanel, Overlay, TabContextProvider } from '../src'
 
-import styles from './Overlay.stories.module.css'
+import styles from './Overlay.stories.module.scss'
 import { OverlayProps } from '../src/components/Overlay'
 
 const content = (

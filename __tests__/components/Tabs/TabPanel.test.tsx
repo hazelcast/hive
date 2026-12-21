@@ -9,7 +9,7 @@ import { TabPanel } from '../../../src/components/Tabs/TabPanel'
 import { TabList } from '../../../src/components/Tabs/TabList'
 import { Tab } from '../../../src/components/Tabs/Tab'
 
-import styles from '../../../src/components/Tabs/TabPanel.module.css'
+import styles from '../../src/Tabs/TabPanel.module.scss'
 
 jest.mock('react-uid')
 const useUIDMock = useUID as jest.Mock<ReturnType<typeof useUID>>

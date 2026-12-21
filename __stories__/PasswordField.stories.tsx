@@ -8,7 +8,7 @@ import { PasswordField, PasswordFieldProps } from '../src/components/PasswordFie
 import { PasswordFieldFormik } from '../src/components/PasswordFieldFormik'
 
 import styles from '../src/components/TextField.module.css'
-import s from './Button.stories.module.css'
+import s from './Button.stories.module.scss'
 
 type Story = StoryObj<typeof PasswordField>
 

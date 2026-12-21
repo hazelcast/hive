@@ -24,7 +24,7 @@ import { IconButton } from '../src/components/IconButton'
 import { ButtonVariant, ButtonColor } from '../src/components/Button'
 
 import styles from '../src/components/IconButton.module.css'
-import s from './Button.stories.module.css'
+import s from './Button.stories.module.scss'
 
 type Story = StoryObj<typeof IconButton>
 

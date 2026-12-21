@@ -1,5 +1,0 @@
-.tablist {
-  display: flex;
-  justify-content: center;
-  margin-bottom: calc(var(--hive-grid) * 10);
-}

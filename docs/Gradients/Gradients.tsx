@@ -3,7 +3,7 @@ import cn from 'classnames'
 
 import { MdxDocsPage } from '../MdxDocsPage'
 
-import styles from './Gradients.module.css'
+import styles from './Gradients.module.scss'
 
 export const Gradients = () => (
   <MdxDocsPage>

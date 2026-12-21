@@ -5,7 +5,7 @@ import { Clipboard } from 'react-feather'
 import { Alert, Link } from '../src'
 import { AlertAction, AlertActionButton, AlertActionLink } from '../src/components/Alert'
 
-import s from './Button.stories.module.css'
+import s from './Button.stories.module.scss'
 
 type Story = StoryObj<typeof Alert>
 

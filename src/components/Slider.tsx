@@ -341,7 +341,7 @@ export function Slider<T extends SliderValue = number>(props: SliderProps<T>) {
               <div
                 className={styles.fill}
                 data-test="fill"
-                // Since there is no easy way hot to pass properties to CSS, we need to use
+                // Since there is no easy way hot to pass properties to SCSS, we need to use
                 // inline styles.
                 style={
                   isRange

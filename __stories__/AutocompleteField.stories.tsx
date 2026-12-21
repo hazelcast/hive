@@ -13,7 +13,7 @@ import {
 import { AutocompleteFieldFormik } from '../src/components/AutocompleteFieldFormik'
 
 import styles from '../src/components/AutocompleteField.module.css'
-import s from './Button.stories.module.css'
+import s from './Button.stories.module.scss'
 
 type Args = AutocompleteFieldProps
 type Story = StoryObj<typeof AutocompleteField>

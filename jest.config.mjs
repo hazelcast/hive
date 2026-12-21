@@ -22,7 +22,7 @@ export default {
   },
   // https://jestjs.io/docs/en/webpack.html#mocking-css-modules
   moduleNameMapper: {
-    '\\.css$': 'identity-obj-proxy',
+    '\\.(s?css)$': 'identity-obj-proxy',
   },
   setupFilesAfterEnv: ['<rootDir>setupTests.ts'],
 }

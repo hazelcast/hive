@@ -7,7 +7,7 @@ import { TabList } from '../src/components/Tabs/TabList'
 import { AnchorTabProps, ButtonTabProps, Tab } from '../src/components/Tabs/Tab'
 import { TabPanel } from '../src/components/Tabs/TabPanel'
 import { Icon } from '../src/components/Icon'
-import s from './Button.stories.module.css'
+import s from './Button.stories.module.scss'
 
 type Story = StoryObj<typeof TabList>
 

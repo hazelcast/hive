@@ -4,7 +4,7 @@ import { Meta, StoryFn } from '@storybook/react-webpack5'
 import { Tooltip, TooltipProps } from '../src/components/Tooltip'
 import { Button } from '../src/components/Button'
 
-import styles from './Tooltip.stories.module.css'
+import styles from './Tooltip.stories.module.scss'
 
 export default {
   title: 'Components/Tooltip',
