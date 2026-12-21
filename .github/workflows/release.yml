@@ -27,8 +27,8 @@ jobs:
         run: npm run compile
       - name: Publish to npm
         env:
-          # master (v4 line) is still prereleased under the `canary` dist-tag;
-          # v3 is the current stable line and publishes to `latest`.
+          # master is prereleased under the `canary` dist-tag;
+          # the v3 branch publishes to `latest`.
           NPM_TAG: ${{ github.event.pull_request.base.ref == 'master' && 'canary' || 'latest' }}
         run: npm publish --tag "$NPM_TAG"
       - name: Tag release

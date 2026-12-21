@@ -81,7 +81,7 @@ export type TextFieldProps<T extends TextFieldTypes> = TextFieldCoreProps<T> & T
  * Text fields accept several types of data and can impose various restrictions to ensure you get what you need from users. And help and error guidance to ensure they know what to enter.
  *
  * ### General Info
- * - Text Field uses one compact size in v4.
+ * - Text Field uses one compact size.
  * - All the variations can be either with the label, or without label.
  * - Standard label alignment is left-aligned with the field underneath.
  * - If needed, you can use icon on the left side or on the right side inside the Text Input (e.g. Eye icon to show / hide password).

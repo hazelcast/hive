@@ -7,7 +7,6 @@ import { logger } from '../src'
 import { MultiSelectField, MultiSelectProps } from '../src/components/Select/MultiSelectField'
 import { MultiSelectFieldFormik } from '../src/components/Select/MultiSelectFieldFormik'
 import { SelectFieldOption } from '../src/components/Select/helpers'
-import { MultiSelectField as LegacyMultiSelectField } from '../src/old'
 import { LONG_MULTIPLE_WORD_TEXT, LONG_ONE_WORD_TEXT } from './constants'
 
 import styles from '../src/components/Select/SelectField.module.css'
@@ -285,21 +284,6 @@ export const WithFormik = () => {
   )
 }
 WithFormik.tags = ['!dev']
-
-export const LegacyV3 = () => {
-  const [value, setValue] = useState<string[]>([options[1].value, options[2].value])
-  return (
-    <div className={s.section}>
-      <Caption>
-        The v3 MultiSelectField is preserved for gradual migration. Import from <strong>@hazelcast/ui/old</strong>.
-      </Caption>
-      <div style={{ width: 360 }}>
-        <LegacyMultiSelectField name="legacy" label="Legacy v3 MultiSelectField" options={options} value={value} onChange={setValue} />
-      </div>
-    </div>
-  )
-}
-LegacyV3.tags = ['!dev']
 
 type DoDontPair = {
   heading: string
