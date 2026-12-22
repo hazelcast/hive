@@ -51,8 +51,12 @@
     text-overflow: ellipsis;
 
     .sortingIcon {
+      --hive-icon-size-small: calc(var(--hive-grid) * 3);
+
+      display: inline-flex;
       flex-shrink: 0;
-      color: var(--hive-color-primary-v4);
+      align-items: center;
+      color: var(--hive-color-text-secondary-v4);
 
       &.left {
         margin-left: calc(var(--hive-grid) * 1.25);
@@ -62,8 +66,8 @@
         margin-right: calc(var(--hive-grid) * 1.25);
       }
 
-      &:not(.isSorted) {
-        color: var(--hive-color-text-secondary-v4);
+      &.isSorted {
+        color: var(--hive-color-link-v4);
       }
     }
 
@@ -78,11 +82,11 @@
 
         /* Put outline over resizer */
         z-index: var(--hive-z-index-1000);
-        background-color: var(--hive-color-table-row-hover-v4);
+        background-color: var(--hive-color-surface-hover-v4);
       }
 
       &:hover {
-        background-color: var(--hive-color-table-row-hover-v4);
+        background-color: var(--hive-color-surface-hover-v4);
       }
     }
 

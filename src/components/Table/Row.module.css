@@ -18,12 +18,7 @@
       /* Do not remove outline for high-contrast modes */
       /* https://stackoverflow.com/a/52616313 */
       outline: var(--hive-outline-width) solid transparent;
-      background-color: var(--hive-color-table-row-hover-v4);
-    }
-
-    &:hover {
-      font-weight: bold;
-      background-color: var(--hive-color-table-row-hover-v4);
+      background-color: var(--hive-color-surface-hover-v4);
     }
   }
 }
@@ -57,12 +52,7 @@
       /* Do not remove outline for high-contrast modes */
       /* https://stackoverflow.com/a/52616313 */
       outline: var(--hive-outline-width) solid transparent;
-      background-color: var(--hive-color-table-row-hover-v4);
-    }
-
-    &:hover {
-      font-weight: bold;
-      background-color: var(--hive-color-table-row-hover-v4);
+      background-color: var(--hive-color-surface-hover-v4);
     }
   }
 }

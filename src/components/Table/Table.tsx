@@ -23,7 +23,7 @@ import {
   ColumnDef,
   Row as TableRow,
 } from '@tanstack/react-table'
-import { AlertTriangle, ChevronDown, ChevronUp, Search } from 'react-feather'
+import { AlertTriangle, ChevronDown, ChevronRight, Search } from 'react-feather'
 import { useUID } from 'react-uid'
 
 import { DataTestProp } from '../../helpers/types'
@@ -236,13 +236,22 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
                 role="button"
                 data-test="row-expander"
                 aria-expanded={row.getIsExpanded()}
+                aria-label={row.getIsExpanded() ? 'Collapse row' : 'Expand row'}
                 className={styles.expander}
                 onClick={(e) => {
                   e.preventDefault()
+                  e.stopPropagation()
                   row.getToggleExpandedHandler()()
                 }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    row.getToggleExpandedHandler()()
+                  }
+                }}
               >
-                <Icon icon={row.getIsExpanded() ? ChevronUp : ChevronDown} ariaLabel="row-expander" />
+                <Icon icon={row.getIsExpanded() ? ChevronDown : ChevronRight} ariaHidden size="small" />
               </div>
             )
           }
@@ -576,7 +585,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
               </div>
             )}
             {hasFooter && (
-              <div data-test="table-footer-row-group" role="rowgroup" className={footerClassName}>
+              <div data-test="table-footer-row-group" role="rowgroup" className={cn(styles.footer, footerClassName)}>
                 {footerGroups.map((group) => {
                   const { id: footerGroupKey } = group
                   return (

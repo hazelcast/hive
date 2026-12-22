@@ -5,7 +5,6 @@ import { renderAndCheckA11Y } from '../../../src/test-helpers'
 import { Header, HeaderProps } from '../../../src/components/Table/Header'
 
 import styles from '../../src/Table/Header.module.css'
-import iconStyles from '../../src/Icon.module.css'
 
 const Wrapper = ({ children, ...props }: { children: (props: Partial<HeaderProps>) => ReactNode } & object) => (
   <div role="table">
@@ -108,44 +107,40 @@ describe('Header', () => {
     },
   )
 
-  it('renders ChevronDown Icon when sorting in descending order', async () => {
-    await renderAndCheckA11Y(
+  it('distinguishes unsorted, ascending and descending indicators', async () => {
+    const { rerender } = await renderAndCheckA11Y(
       <Wrapper>
         {() => (
-          <Header {...headerPropsBase} canSort isSorted isSortedDesc>
-            Header
+          <Header {...headerPropsBase} canSort>
+            Name
           </Header>
         )}
       </Wrapper>,
     )
 
-    expect(screen.getByTestId('chevron')).toBeInTheDocument()
-
-    const icon = screen.getByTestId('chevron').querySelector('svg')
-
-    expect(icon).toBeInTheDocument()
-    expect(icon!.getAttribute('class')).toBe(`${iconStyles.smallMedium} ${styles.sortingIcon} ${styles.left} ${styles.isSorted}`)
-    expect(icon!.getAttribute('aria-label')).toBe('Descending')
-  })
-
-  it('renders ChevronUp Icon when sorting in ascending order', async () => {
-    await renderAndCheckA11Y(
+    expect(screen.getByRole('img', { name: 'Not Sorted' }).querySelectorAll('svg')).toHaveLength(2)
+    rerender(
       <Wrapper>
         {() => (
           <Header {...headerPropsBase} canSort isSorted isSortedDesc={false}>
-            Header
+            Name
           </Header>
         )}
       </Wrapper>,
     )
-
-    expect(screen.getByTestId('chevron')).toBeInTheDocument()
-
-    const icon = screen.getByTestId('chevron').querySelector('svg')
-
-    expect(icon).toBeInTheDocument()
-    expect(icon!.getAttribute('class')).toBe(`${iconStyles.smallMedium} ${styles.sortingIcon} ${styles.left} ${styles.isSorted}`)
-    expect(icon!.getAttribute('aria-label')).toBe('Ascending')
+    expect(screen.getByRole('columnheader')).toHaveAttribute('aria-sort', 'ascending')
+    expect(screen.getByRole('img', { name: 'Ascending' }).querySelectorAll('svg')).toHaveLength(1)
+    rerender(
+      <Wrapper>
+        {() => (
+          <Header {...headerPropsBase} canSort isSorted isSortedDesc>
+            Name
+          </Header>
+        )}
+      </Wrapper>,
+    )
+    expect(screen.getByRole('columnheader')).toHaveAttribute('aria-sort', 'descending')
+    expect(screen.getByRole('img', { name: 'Descending' }).querySelectorAll('svg')).toHaveLength(1)
   })
 
   it('renders resizer when resizing is enabled', async () => {

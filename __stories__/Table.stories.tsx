@@ -2,12 +2,12 @@ import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { logger } from '../src'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { expect, userEvent, within } from 'storybook/test'
-import { GitBranch } from 'react-feather'
+import { Edit2, GitBranch } from 'react-feather'
 
 import { PaginationChangeProps, Table, TableProps } from '../src/components/Table/Table'
 import { getColumns, Person } from '../__tests__/components/Table/utils'
 import { bigDataSet, smallDataSet, smallDataSetWithSubRows } from '../__tests__/components/Table/consts'
-import { Badge, Button, Card, TextField } from '../src'
+import { Badge, Button, Card, IconButton, SimpleTable, TextField } from '../src'
 import { ColumnType, SortingRule } from '../src/components/Table/tableTypes'
 
 import storyStyles from './TextField.stories.module.css'
@@ -94,6 +94,23 @@ const groupColumns: ColumnType<Group>[] = [
     Cell: ({ value }) => <Badge type={value === 'Healthy' ? 'success' : 'warning'} content={value} />,
   },
   { Header: 'Leader Placement', accessor: 'placement' },
+  {
+    Header: 'Actions',
+    id: 'actions',
+    width: 100,
+    disableSortBy: true,
+    disableResizing: true,
+    Cell: ({ row }) => (
+      <IconButton
+        variant="ghost"
+        color="secondary"
+        icon={Edit2}
+        ariaLabel={`Edit ${row.original.name}`}
+        tooltip="Edit group"
+        onClick={() => logger.log(`Edit ${row.original.name}`)}
+      />
+    ),
+  },
 ]
 
 const TableWithToolbar = ({ variant = 'surface' }: { variant?: 'ghost' | 'surface' }) => {
@@ -169,6 +186,9 @@ export const OnSurfaces: Story = {
         const evenBackground = getComputedStyle(evenCell).backgroundColor
 
         await expect(evenBackground).toBe(oddBackground)
+        await expect(getComputedStyle(rows[0]).borderBottomWidth).toBe('0px')
+        await expect(getComputedStyle(rows[1]).borderTopWidth).toBe('1px')
+        await expect(getComputedStyle(rows[rows.length - 1]).borderBottomWidth).toBe('0px')
 
         if (kind === 'regular') {
           await userEvent.click(evenCell)
@@ -388,7 +408,56 @@ export const WithExpandableRows: Story = {
 
 export const WithExpandableRowsAndCustomContent: Story = {
   args: {
+    variant: 'surface',
+    title: 'Members',
     data: smallDataSet,
-    renderRowSubComponent: ({ original }) => <div>Sub row #{original.id}</div>,
+    renderRowSubComponent: ({ original }) => (
+      <SimpleTable>
+        <SimpleTable.Header>
+          <SimpleTable.Row>
+            <SimpleTable.ColumnHeaderCell>Member</SimpleTable.ColumnHeaderCell>
+            <SimpleTable.ColumnHeaderCell>Age</SimpleTable.ColumnHeaderCell>
+            <SimpleTable.ColumnHeaderCell>Visits</SimpleTable.ColumnHeaderCell>
+          </SimpleTable.Row>
+        </SimpleTable.Header>
+        <SimpleTable.Body>
+          <SimpleTable.Row>
+            <SimpleTable.Cell>{original.name}</SimpleTable.Cell>
+            <SimpleTable.Cell>{original.age}</SimpleTable.Cell>
+            <SimpleTable.Cell>{original.visits}</SimpleTable.Cell>
+          </SimpleTable.Row>
+        </SimpleTable.Body>
+      </SimpleTable>
+    ),
+  },
+}
+
+export const ScrollableExpandableTable: Story = {
+  args: WithExpandableRowsAndCustomContent.args,
+  render: (args) => (
+    <div className={tableStoryStyles.narrow}>
+      <Table {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getAllByRole('button', { name: 'Expand row' })[0])
+
+    const table = canvas.getAllByRole('table')[0]
+    const scroller = table.parentElement!
+    const header = table.querySelector('[data-test="table-header-container"]')!
+    const row = table.querySelector('[data-test="table-cell-row"]')!
+    const cell = row.querySelector('[data-test="table-cell"]')!
+    const panel = table.querySelector('table')!.parentElement!
+    const headerX = header.getBoundingClientRect().x
+    const cellX = cell.getBoundingClientRect().x
+
+    await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth)
+    await expect(Math.round(panel.getBoundingClientRect().width)).toBe(Math.round(row.getBoundingClientRect().width))
+
+    scroller.scrollLeft = 100
+    await expect(Math.round(header.getBoundingClientRect().x - headerX)).toBe(-100)
+    await expect(Math.round(cell.getBoundingClientRect().x - cellX)).toBe(-100)
+    scroller.scrollLeft = 0
   },
 }

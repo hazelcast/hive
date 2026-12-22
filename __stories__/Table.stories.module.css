@@ -18,3 +18,8 @@
 .dark {
   color-scheme: dark;
 }
+
+.narrow {
+  width: calc(var(--hive-grid) * 100);
+  max-width: 100%;
+}

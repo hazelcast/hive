@@ -414,12 +414,14 @@ describe('Table', () => {
 
   it('Custom expandable content', async () => {
     const columns = getColumns({ withFooter: true })
+    const onRowClick = jest.fn()
 
     await renderAndCheckA11Y(
       <Table
         data-test="table-test"
         columns={columns}
         data={smallDataSet}
+        onRowClick={onRowClick}
         renderRowSubComponent={() => <div data-test="custom-expandable-content" />}
       />,
     )
@@ -427,9 +429,20 @@ describe('Table', () => {
     expect(screen.getAllByTestId('row-expander').length).toBe(10)
     expect(screen.queryByTestId('custom-expandable-content')).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getAllByTestId('row-expander')[0])
+    const expander = screen.getAllByTestId('row-expander')[0]
+    await userEvent.click(expander)
 
     expect(screen.getAllByTestId('custom-expandable-content').length).toBe(1)
+    expect(onRowClick).not.toHaveBeenCalled()
+    expect(expander).toHaveAttribute('aria-label', 'Collapse row')
+
+    expander.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.queryByTestId('custom-expandable-content')).not.toBeInTheDocument()
+    expect(expander).toHaveAttribute('aria-label', 'Expand row')
+    await userEvent.keyboard(' ')
+    expect(screen.getByTestId('custom-expandable-content')).toBeInTheDocument()
+    expect(onRowClick).not.toHaveBeenCalled()
   })
 
   it('Columns selection', async () => {

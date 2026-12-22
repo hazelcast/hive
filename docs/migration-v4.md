@@ -75,7 +75,7 @@ const [query, setQuery] = useState('')
 />
 ```
 
-Set `titleTagName` to the appropriate heading level when needed. Remove a surrounding card if switching to the `surface` variant; keep it when using `ghost`. Review any application CSS that assumed the previous table border, row striping, cell height or monospace font.
+Set `titleTagName` to the appropriate heading level when needed. Remove a surrounding card if switching to the `surface` variant; keep it when using `ghost`. All columns scroll together when the table overflows. Expanded content uses a themed inset surface; avoid wrapping it in another card. Review any application CSS that assumed the previous table border, row striping, cell height or monospace font.
 
 ### Select option tooltips
 

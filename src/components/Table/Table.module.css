@@ -69,6 +69,11 @@
   gap: calc(var(--hive-grid) * 2);
 }
 
+.footer > [data-test='table-cell-row'] {
+  border-top: var(--hive-border-width) solid var(--hive-color-border-v4);
+  border-bottom: 0;
+}
+
 .container {
   display: block;
   overflow-x: auto;
@@ -83,8 +88,21 @@
 }
 
 .expander {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--hive-grid) * 8);
+  height: calc(var(--hive-grid) * 8);
+  border-radius: var(--hive-border-radius);
+  color: var(--hive-color-text-v4);
+
   &:hover {
     cursor: pointer;
+    background-color: var(--hive-color-surface-hover-v4);
+  }
+
+  &:active {
+    background-color: var(--hive-color-surface-active-v4);
   }
 
   &:focus-visible {

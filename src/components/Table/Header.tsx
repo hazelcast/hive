@@ -1,8 +1,8 @@
-import React, { useMemo, useCallback, MouseEvent, KeyboardEvent, AriaAttributes, DragEvent, useRef, CSSProperties } from 'react'
-import { ChevronDown, ChevronUp, Menu } from 'react-feather'
+import React, { useCallback, MouseEvent, KeyboardEvent, AriaAttributes, DragEvent, useRef, CSSProperties } from 'react'
+import { ArrowDown, ArrowUp, Menu } from 'react-feather'
 import cn from 'classnames'
 
-import { Icon, IconType } from '../Icon'
+import { Icon } from '../Icon'
 import { keyIsOneOf } from '../../utils/keyboard'
 
 import styles from './Header.module.css'
@@ -57,29 +57,25 @@ export const Header = ({
   const draggable = !!onDrop && !!onDragStart
   let ariaSort: AriaAttributes['aria-sort']
   let ariaLabel: AriaAttributes['aria-label'] = 'Not Sorted'
-  let icon: IconType = ChevronUp
-
   if (isSorted) {
     ariaSort = isSortedDesc ? 'descending' : 'ascending'
     ariaLabel = isSortedDesc ? 'Descending' : 'Ascending'
-    icon = isSortedDesc ? ChevronDown : ChevronUp
   }
 
-  const Chevron = useMemo(
-    () => (
-      <Icon
-        data-test="chevron"
-        className={cn(styles.sortingIcon, {
-          [styles.left]: align === 'left',
-          [styles.right]: align === 'right',
-          [styles.isSorted]: isSorted,
-        })}
-        icon={icon}
-        ariaLabel={ariaLabel}
-        size="smallMedium"
-      />
-    ),
-    [align, ariaLabel, icon, isSorted],
+  const sortIndicator = (
+    <span
+      data-test="sort-indicator"
+      role="img"
+      aria-label={ariaLabel}
+      className={cn(styles.sortingIcon, {
+        [styles.left]: align !== 'right',
+        [styles.right]: align === 'right',
+        [styles.isSorted]: isSorted,
+      })}
+    >
+      {(!isSorted || !isSortedDesc) && <Icon icon={ArrowUp} ariaHidden size="small" />}
+      {(!isSorted || isSortedDesc) && <Icon icon={ArrowDown} ariaHidden size="small" />}
+    </span>
   )
   const DraggableIcon = (
     <Icon
@@ -185,9 +181,9 @@ export const Header = ({
         {...buttonRoleProps}
       >
         {draggable && align === 'right' && DraggableIcon}
-        {canSort && align === 'right' && Chevron}
+        {canSort && align === 'right' && sortIndicator}
         {children}
-        {canSort && (align === 'left' || align === 'center') && Chevron}
+        {canSort && (align === 'left' || align === 'center') && sortIndicator}
         {draggable && (align === 'left' || align === 'center') && DraggableIcon}
       </div>
       {canResize && (

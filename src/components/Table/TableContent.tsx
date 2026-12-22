@@ -124,6 +124,7 @@ export const TableContent = <D extends RowData>(props: TableContentProps<D>) => 
                   role="row"
                   AnchorComponent={AnchorComponent}
                   {...restRowProps}
+                  style={getRowStyle({ totalSize })}
                   ariaRowIndex={row.index + 1 + cellIndexOffset}
                   href={href}
                 >
