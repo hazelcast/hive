@@ -14,8 +14,8 @@ export type HeaderRowProps = RowBase
 export const Row = ({ children, className, style, role, ariaRowIndex, onClick }: PropsWithChildren<RowProps>) => {
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
-      event.preventDefault()
-      if (keyIsOneOf(event, 'Enter') && onClick) {
+      if (event.target === event.currentTarget && keyIsOneOf(event, 'Enter') && onClick) {
+        event.preventDefault()
         onClick()
       }
     },

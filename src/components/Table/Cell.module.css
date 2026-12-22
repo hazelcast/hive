@@ -3,7 +3,7 @@
   display: flex;
   box-sizing: border-box;
   align-items: center;
-  height: calc(var(--hive-grid) * 13);
+  height: calc(var(--hive-grid) * 12);
   padding-right: calc(var(--hive-grid) * 3);
   padding-left: calc(var(--hive-grid) * 3);
   color: var(--hive-color-text-v4);
@@ -26,6 +26,12 @@
 
   &.alignCenter {
     justify-content: center;
+  }
+
+  &.numeric {
+    font-family: var(--hive-font-family-monospace);
+    font-variant-numeric: tabular-nums slashed-zero;
+    letter-spacing: normal;
   }
 
   &.selected {

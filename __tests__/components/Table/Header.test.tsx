@@ -143,6 +143,24 @@ describe('Header', () => {
     expect(screen.getByRole('img', { name: 'Descending' }).querySelectorAll('svg')).toHaveLength(1)
   })
 
+  it('sorts with Enter or Space without blocking Tab', async () => {
+    const sort = jest.fn()
+    await renderAndCheckA11Y(
+      <Wrapper>
+        {() => (
+          <Header {...headerPropsBase} canSort onClick={sort}>
+            Name
+          </Header>
+        )}
+      </Wrapper>,
+    )
+    const button = screen.getByRole('button')
+    fireEvent.keyDown(button, { key: 'Enter' })
+    fireEvent.keyDown(button, { key: ' ' })
+    expect(sort).toHaveBeenCalledTimes(2)
+    expect(fireEvent.keyDown(button, { key: 'Tab' })).toBe(true)
+  })
+
   it('renders resizer when resizing is enabled', async () => {
     const resizeHandler = () => jest.fn()
 

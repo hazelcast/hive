@@ -82,11 +82,11 @@
 
         /* Put outline over resizer */
         z-index: var(--hive-z-index-1000);
-        background-color: var(--hive-color-surface-hover-v4);
+        background-color: color-mix(in srgb, var(--hive-color-text-v4) 10%, var(--hive-color-neutral-white-v4));
       }
 
       &:hover {
-        background-color: var(--hive-color-surface-hover-v4);
+        background-color: color-mix(in srgb, var(--hive-color-text-v4) 10%, var(--hive-color-neutral-white-v4));
       }
     }
 

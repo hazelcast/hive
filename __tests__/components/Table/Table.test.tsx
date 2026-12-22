@@ -10,6 +10,7 @@ import { bigDataSet, smallDataSet } from './consts'
 
 import cellStyles from '../../../src/components/Table/Cell.module.css'
 import headerStyles from '../../../src/components/Table/Header.module.css'
+import tableContentStyles from '../../../src/components/Table/TableContent.module.css'
 import paginationStyles from '../../src/Pagination.module.css'
 
 const rules = axeDefaultOptions?.rules ?? {}
@@ -38,6 +39,25 @@ jest.mock('../../../src/components/Table/utils', () => ({
 }))
 
 describe('Table', () => {
+  it('uses numeric typography for numbers and explicit numeric columns', () => {
+    render(
+      <Table
+        columns={[
+          { Header: 'Count', accessor: 'count' },
+          { Header: 'Formatted', accessor: 'formatted', numeric: true },
+          { Header: 'Code', accessor: 'code', numeric: false },
+          { Header: 'Name', accessor: 'name' },
+        ]}
+        data={[{ count: 0, formatted: '1,200', code: 123, name: 'Group' }]}
+        hidePagination
+      />,
+    )
+    expect(screen.getByText('0').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
+    expect(screen.getByText('1,200').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
+    expect(screen.getByText('123').closest('[role="cell"]')).not.toHaveClass(cellStyles.numeric)
+    expect(screen.getByText('Group').closest('[role="cell"]')).not.toHaveClass(cellStyles.numeric)
+  })
+
   it('renders a reusable heading, search and actions in the table surface', async () => {
     const onAction = jest.fn()
     const columns = [{ Header: 'Name', accessor: 'name' as const }]
@@ -422,6 +442,7 @@ describe('Table', () => {
         columns={columns}
         data={smallDataSet}
         onRowClick={onRowClick}
+        getCustomRowProps={() => ({ className: 'custom-row' })}
         renderRowSubComponent={() => <div data-test="custom-expandable-content" />}
       />,
     )
@@ -433,12 +454,14 @@ describe('Table', () => {
     await userEvent.click(expander)
 
     expect(screen.getAllByTestId('custom-expandable-content').length).toBe(1)
+    expect(expander.closest('[data-test="table-cell-row"]')).toHaveClass('custom-row', tableContentStyles.expanded)
     expect(onRowClick).not.toHaveBeenCalled()
     expect(expander).toHaveAttribute('aria-label', 'Collapse row')
 
     expander.focus()
     await userEvent.keyboard('{Enter}')
     expect(screen.queryByTestId('custom-expandable-content')).not.toBeInTheDocument()
+    expect(expander.closest('[data-test="table-cell-row"]')).not.toHaveClass(tableContentStyles.expanded)
     expect(expander).toHaveAttribute('aria-label', 'Expand row')
     await userEvent.keyboard(' ')
     expect(screen.getByTestId('custom-expandable-content')).toBeInTheDocument()

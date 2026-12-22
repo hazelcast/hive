@@ -252,6 +252,7 @@
 
   --hive-font-family-heading: 'PP Telegraf', 'Helvetica', 'Arial', sans-serif;
   --hive-font-family-text: 'Open Sans', 'Helvetica', 'Arial', sans-serif;
+  --hive-font-family-monospace: 'Ubuntu Mono', monospace;
   --hive-font-weight-heading-regular: 400;
   --hive-font-weight-heading-bold: 500;
   --hive-font-weight-text-regular: 400;

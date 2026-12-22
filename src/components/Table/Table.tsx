@@ -505,7 +505,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
         >
           <div data-test="table" role="table" aria-rowcount={rowCount} aria-labelledby={title ? titleId : undefined}>
             {!hideHeader && (
-              <div data-test="table-header-row-group" role="rowgroup" className={headerClassName}>
+              <div data-test="table-header-row-group" role="rowgroup" className={cn(styles.header, headerClassName)}>
                 {tableInstance.getHeaderGroups().map((headerGroup) => (
                   <HeaderRow
                     key={headerGroup.id}
@@ -608,6 +608,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
                             key={footerKey}
                             colSpan={1}
                             align={columnDef.meta?.align}
+                            numeric={columnDef.meta?.numeric}
                             style={getCellStyle({ size: column.getSize(), maxSize: columnDef.maxSize, minSize: columnDef.minSize })}
                             role="cell"
                           >

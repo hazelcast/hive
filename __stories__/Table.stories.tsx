@@ -7,7 +7,7 @@ import { Edit2, GitBranch } from 'react-feather'
 import { PaginationChangeProps, Table, TableProps } from '../src/components/Table/Table'
 import { getColumns, Person } from '../__tests__/components/Table/utils'
 import { bigDataSet, smallDataSet, smallDataSetWithSubRows } from '../__tests__/components/Table/consts'
-import { Badge, Button, Card, IconButton, SimpleTable, TextField } from '../src'
+import { Badge, Button, Card, IconButton, TextField } from '../src'
 import { ColumnType, SortingRule } from '../src/components/Table/tableTypes'
 
 import storyStyles from './TextField.stories.module.css'
@@ -81,13 +81,13 @@ type Group = { name: string; size: number; status: string; placement: string }
 const groups: Group[] = [
   { name: 'default', size: 3, status: 'Healthy', placement: 'Zone A' },
   { name: 'Group 2', size: 3, status: 'Healthy', placement: 'Zone B' },
-  { name: 'Group 3', size: 3, status: 'Warning', placement: 'Zone A' },
+  { name: 'Group 3', size: 0, status: 'Warning', placement: 'Zone A' },
   { name: 'Group 4', size: 5, status: 'Healthy', placement: 'Zone A' },
 ]
 
 const groupColumns: ColumnType<Group>[] = [
   { Header: 'Group Name', accessor: 'name' },
-  { Header: 'Group Size', accessor: 'size' },
+  { Header: 'Group Size', accessor: 'size', align: 'right' },
   {
     Header: 'Group Status',
     accessor: 'status',
@@ -406,28 +406,28 @@ export const WithExpandableRows: Story = {
   },
 }
 
+const memberColumns = getColumns({})
+
 export const WithExpandableRowsAndCustomContent: Story = {
   args: {
     variant: 'surface',
     title: 'Members',
+    columns: [memberColumns[1], memberColumns[0], ...memberColumns.slice(2)],
     data: smallDataSet,
     renderRowSubComponent: ({ original }) => (
-      <SimpleTable>
-        <SimpleTable.Header>
-          <SimpleTable.Row>
-            <SimpleTable.ColumnHeaderCell>Member</SimpleTable.ColumnHeaderCell>
-            <SimpleTable.ColumnHeaderCell>Age</SimpleTable.ColumnHeaderCell>
-            <SimpleTable.ColumnHeaderCell>Visits</SimpleTable.ColumnHeaderCell>
-          </SimpleTable.Row>
-        </SimpleTable.Header>
-        <SimpleTable.Body>
-          <SimpleTable.Row>
-            <SimpleTable.Cell>{original.name}</SimpleTable.Cell>
-            <SimpleTable.Cell>{original.age}</SimpleTable.Cell>
-            <SimpleTable.Cell>{original.visits}</SimpleTable.Cell>
-          </SimpleTable.Row>
-        </SimpleTable.Body>
-      </SimpleTable>
+      <>
+        <div className={tableStoryStyles.detailsTitle}>Member details</div>
+        <dl className={tableStoryStyles.details}>
+          <div>
+            <dt>Membership</dt>
+            <dd>{original.status}</dd>
+          </div>
+          <div>
+            <dt>Activity</dt>
+            <dd>{original.visits} visits</dd>
+          </div>
+        </dl>
+      </>
     ),
   },
 }
@@ -448,7 +448,7 @@ export const ScrollableExpandableTable: Story = {
     const header = table.querySelector('[data-test="table-header-container"]')!
     const row = table.querySelector('[data-test="table-cell-row"]')!
     const cell = row.querySelector('[data-test="table-cell"]')!
-    const panel = table.querySelector('table')!.parentElement!
+    const panel = table.querySelector('[data-test="table-expanded-content"]')!
     const headerX = header.getBoundingClientRect().x
     const cellX = cell.getBoundingClientRect().x
 

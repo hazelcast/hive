@@ -88,8 +88,8 @@ export const Header = ({
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
-      event.preventDefault()
-      if (keyIsOneOf(event, 'Enter') && onClick) {
+      if (keyIsOneOf(event, 'Enter', ' ') && onClick) {
+        event.preventDefault()
         onClick(event)
       }
     },
