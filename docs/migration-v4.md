@@ -82,7 +82,7 @@ Table header and data cells are 40px high, with compact spacing around titles an
 
 Empty tables hide column headings and show “No data yet”, or “No results found” when searching. The title, search and actions remain visible. Use `noDataTitle` and optional `noDataDescription` to supply application-specific text; the description is shown for both empty and no-results states.
 
-Numeric values use HIVE's monospace font and tabular digits, making numbers easier to scan and zeros distinguishable. Import `@hazelcast/ui/styles/typography/ubuntu-mono.css` alongside the other HIVE fonts. Numbers are detected from the underlying value, including numbers wrapped in native elements. Use `numeric: true` for formatted numeric strings or custom component values, or `numeric: false` to opt out. Set `align: 'right'` on numeric columns for comparison. Review application CSS that assumed the previous table border, row striping, cell height or font.
+Numeric values use the bundled Fira Code Latin subset ([SIL Open Font License 1.1](../styles/typography/fonts/FiraCode-LICENSE.txt)), with tabular digits and slashed zeros. The font loads with the table; unsupported characters fall back to HIVE's monospace font. Numbers are detected from the underlying value, including numbers wrapped in native elements. Use `numeric: true` for formatted numeric strings or custom component values, or `numeric: false` to opt out. Set `align: 'right'` on numeric columns for comparison. Review application CSS that assumed the previous table border, row striping, cell height or font.
 
 ### Card
 

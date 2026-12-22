@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'HIVE Table Mono';
+  src: url('../../../styles/typography/fonts/FiraCode-Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 .td {
   position: relative;
   display: flex;
@@ -29,8 +37,9 @@
   }
 
   &.numeric {
-    font-family: var(--hive-font-family-monospace);
+    font-family: 'HIVE Table Mono', var(--hive-font-family-monospace);
     font-variant-numeric: tabular-nums slashed-zero;
+    font-variant-ligatures: none;
     letter-spacing: normal;
   }
 

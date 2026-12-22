@@ -186,8 +186,35 @@ export const OnSurfaces: Story = {
     const surfaceTable = surface.querySelector('[data-test="table-wrapper"]')!
     const headerRow = surfaceTable.querySelector('[data-test="table-header-row"]')!
     const radius = getComputedStyle(surfaceTable).borderTopLeftRadius
+    const cells = surfaceTable.querySelector('[data-test="table-cell-row"]')!.querySelectorAll('[data-test="table-cell"]')
+    const canvasForFont = document.createElement('canvas')
+    canvasForFont.width = 100
+    canvasForFont.height = 140
+    const context = canvasForFont.getContext('2d', { willReadFrequently: true })!
+    const numeralHeight = (element: Element) => {
+      const { fontFamily, fontSize, fontWeight } = getComputedStyle(element)
+      context.font = `${fontWeight} ${fontSize} ${fontFamily}`
+      const metrics = context.measureText('0123456789')
+      return metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent
+    }
 
+    await document.fonts.ready
     await expect(getComputedStyle(surface).colorScheme).toBe(getComputedStyle(document.documentElement).colorScheme)
+    await expect(Math.abs(numeralHeight(cells[0]) - numeralHeight(cells[1]))).toBeLessThan(0.5)
+    await expect([...document.fonts].some((font) => font.family === 'HIVE Table Mono' && font.status === 'loaded')).toBe(true)
+    context.font = `100px ${getComputedStyle(cells[1]).fontFamily}`
+    context.fillText('0', 10, 110)
+    const zero = context.measureText('0')
+    const left = 10 - zero.actualBoundingBoxLeft
+    const top = 110 - zero.actualBoundingBoxAscent
+    const width = zero.actualBoundingBoxLeft + zero.actualBoundingBoxRight
+    const height = zero.actualBoundingBoxAscent + zero.actualBoundingBoxDescent
+    for (const [x, y] of [
+      [0.6, 0.3],
+      [0.4, 0.7],
+    ]) {
+      await expect(context.getImageData(Math.round(left + width * x), Math.round(top + height * y), 1, 1).data[3]).toBeGreaterThan(80)
+    }
     await expect(getComputedStyle(headerRow).borderTopLeftRadius).toBe(radius)
     await expect(getComputedStyle(headerRow).borderTopRightRadius).toBe(radius)
     await expect(getComputedStyle(headerRow).borderBottomLeftRadius).toBe('0px')
