@@ -9,11 +9,11 @@
   background-color: var(--hive-color-surface-hover-v4);
 }
 
-.customCell[data-test='table-cell'] {
+.customPropsTable .customCell {
   color: var(--hive-color-text-secondary-v4);
 }
 
-.customAccentCell[data-test='table-cell'] {
+.customPropsTable .customAccentCell {
   border-left: var(--hive-grid) solid var(--hive-color-success-text-v4);
   padding-left: calc(var(--hive-grid) * 4);
 }

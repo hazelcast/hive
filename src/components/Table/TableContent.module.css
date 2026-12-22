@@ -3,20 +3,20 @@
   width: max-content;
   min-width: 100%;
 
-  & > [data-test='table-cell-row'] {
+  & > .row {
     border-bottom: 0;
   }
 
-  & > [data-test='table-cell-row'] ~ [data-test='table-cell-row'] {
+  & > .row ~ .row {
     border-top: var(--hive-border-width) solid color-mix(in srgb, var(--hive-color-border-v4) 55%, transparent);
   }
 
-  & > [data-test='table-cell-row']:hover {
+  & > .row:hover {
     background-color: var(--hive-color-surface-hover-v4);
   }
 
-  & > [data-test='table-cell-row'].expanded,
-  & > [data-test='table-cell-row'].expanded:hover {
+  & > .row.expanded,
+  & > .row.expanded:hover {
     background-color: color-mix(in srgb, var(--hive-color-text-v4) 4%, var(--hive-color-neutral-white-v4));
   }
 }

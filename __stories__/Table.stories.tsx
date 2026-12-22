@@ -33,6 +33,36 @@ export default {
 
 type Story = StoryObj<TableProps<Person>>
 
+const expectStylesWithoutTestAttributes = async (container: HTMLElement, elements: Element[]) => {
+  const attributes = Array.from(
+    container.querySelectorAll('[data-test]'),
+    (element) => [element, element.getAttribute('data-test')] as const,
+  )
+  const stylesFor = (element: Element) => {
+    const style = getComputedStyle(element)
+    return [
+      style.color,
+      style.backgroundColor,
+      style.borderTopWidth,
+      style.borderBottomWidth,
+      style.borderLeftWidth,
+      style.borderTopLeftRadius,
+      style.borderTopRightRadius,
+      style.paddingLeft,
+    ]
+  }
+  const before = elements.map(stylesFor)
+
+  try {
+    attributes.forEach(([element]) => element.removeAttribute('data-test'))
+    await expect(elements.map(stylesFor)).toEqual(before)
+  } finally {
+    attributes.forEach(([element, value]) => {
+      if (value !== null) element.setAttribute('data-test', value)
+    })
+  }
+}
+
 export const Default: Story = {}
 
 export const Empty: Story = {
@@ -50,6 +80,11 @@ export const Loading: Story = {
 export const WithFooter: Story = {
   args: {
     columns: getColumns({ withFooter: true }),
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const footerRow = canvasElement.querySelector('[data-test="table-footer-row-group"] [data-test="table-cell-row"]')!
+    await expect(getComputedStyle(footerRow).borderTopWidth).toBe('1px')
+    await expectStylesWithoutTestAttributes(canvasElement, [footerRow])
   },
 }
 
@@ -235,6 +270,20 @@ export const OnSurfaces: Story = {
       await expect(getComputedStyle(rows[0]).borderBottomWidth).toBe('0px')
       await expect(getComputedStyle(rows[1]).borderTopWidth).toBe('1px')
       await expect(getComputedStyle(rows[rows.length - 1]).borderBottomWidth).toBe('0px')
+      await userEvent.hover(rows[0])
+      const header = table.querySelector('[data-test="table-header-row"]')!
+      const firstHeader = header.firstElementChild!
+      const lastHeader = header.lastElementChild!
+      await expectStylesWithoutTestAttributes(table, [
+        header,
+        firstHeader,
+        firstHeader.firstElementChild!,
+        lastHeader,
+        lastHeader.firstElementChild!,
+        rows[0],
+        rows[1],
+      ])
+      await userEvent.unhover(rows[0])
 
       if (kind === 'regular') {
         await userEvent.click(evenCell)
@@ -393,6 +442,7 @@ export const WithCustomRowAndCellProps: Story = {
     },
   },
   args: {
+    className: tableStoryStyles.customPropsTable,
     getCustomRowProps: (row) => {
       if (row.original.age < 15) {
         return {
@@ -419,6 +469,11 @@ export const WithCustomRowAndCellProps: Story = {
       }
       return {}
     },
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const customCells = Array.from(canvasElement.querySelectorAll(`.${tableStoryStyles.customCell}, .${tableStoryStyles.customAccentCell}`))
+    await expect(customCells.length).toBeGreaterThan(0)
+    await expectStylesWithoutTestAttributes(canvasElement, customCells)
   },
 }
 
@@ -490,6 +545,7 @@ export const ScrollableExpandableTable: Story = {
 
     await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth)
     await expect(Math.round(panel.getBoundingClientRect().width)).toBe(Math.round(row.getBoundingClientRect().width))
+    await expectStylesWithoutTestAttributes(canvasElement, [row, panel])
 
     scroller.scrollLeft = 100
     await expect(Math.round(header.getBoundingClientRect().x - headerX)).toBe(-100)

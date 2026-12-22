@@ -513,6 +513,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
                   <HeaderRow
                     key={headerGroup.id}
                     role="row"
+                    className={styles.headerRow}
                     ariaRowIndex={headerIndex}
                     style={getRowStyle({ totalSize: tableInstance.getTotalSize() })}
                   >
@@ -592,6 +593,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
                     // Footer props getters do not provide role attributes
                     <Row
                       key={footerGroupKey}
+                      className={styles.footerRow}
                       ariaRowIndex={rowCount}
                       style={getRowStyle({ totalSize: tableInstance.getTotalSize() })}
                       role="row"

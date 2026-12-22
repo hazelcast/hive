@@ -124,7 +124,7 @@ export const TableContent = <D extends RowData>(props: TableContentProps<D>) => 
                   role="row"
                   AnchorComponent={AnchorComponent}
                   {...restRowProps}
-                  className={cn(row.getIsExpanded() && renderRowSubComponent && styles.expanded)}
+                  className={cn(styles.row, row.getIsExpanded() && renderRowSubComponent && styles.expanded)}
                   style={getRowStyle({ totalSize })}
                   ariaRowIndex={row.index + 1 + cellIndexOffset}
                   href={href}
@@ -146,7 +146,7 @@ export const TableContent = <D extends RowData>(props: TableContentProps<D>) => 
               {...restRowProps}
               style={getRowStyle({ totalSize })}
               {...customRowProps}
-              className={cn(customRowProps?.className, row.getIsExpanded() && renderRowSubComponent && styles.expanded)}
+              className={cn(styles.row, customRowProps?.className, row.getIsExpanded() && renderRowSubComponent && styles.expanded)}
               ariaRowIndex={row.index + 1 + cellIndexOffset}
               onClick={
                 onRowClick

@@ -70,26 +70,26 @@
   gap: calc(var(--hive-grid) * 2);
 }
 
-.footer > [data-test='table-cell-row'] {
+.footer > .footerRow {
   border-top: var(--hive-border-width) solid var(--hive-color-border-v4);
   border-bottom: 0;
 }
 
-.header > [data-test='table-header-row'] {
+.header > .headerRow {
   background-color: color-mix(in srgb, var(--hive-color-text-v4) 5%, var(--hive-color-neutral-white-v4));
 }
 
-.header > [data-test='table-header-row']:first-child {
+.header > .headerRow:first-child {
   border-top-left-radius: var(--hive-border-radius);
   border-top-right-radius: var(--hive-border-radius);
 
-  & > [data-test='table-header-container']:first-child,
-  & > [data-test='table-header-container']:first-child > [data-test='table-header-content'] {
+  & > :first-child,
+  & > :first-child > :first-child {
     border-top-left-radius: inherit;
   }
 
-  & > [data-test='table-header-container']:last-child,
-  & > [data-test='table-header-container']:last-child > [data-test='table-header-content'] {
+  & > :last-child,
+  & > :last-child > :first-child {
     border-top-right-radius: inherit;
   }
 }
