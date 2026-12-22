@@ -1,22 +1,21 @@
-.previews {
-  display: grid;
-  gap: calc(var(--hive-grid) * 6);
-}
-
-.light,
-.dark {
+.surfacePreview {
   display: grid;
   gap: calc(var(--hive-grid) * 4);
   padding: calc(var(--hive-grid) * 4);
   background-color: var(--hive-color-neutral-lighter-v4);
 }
 
-.light {
-  color-scheme: light;
+.customRow {
+  background-color: var(--hive-color-surface-hover-v4);
 }
 
-.dark {
-  color-scheme: dark;
+.customCell[data-test='table-cell'] {
+  color: var(--hive-color-text-secondary-v4);
+}
+
+.customAccentCell[data-test='table-cell'] {
+  border-left: var(--hive-grid) solid var(--hive-color-success-text-v4);
+  padding-left: calc(var(--hive-grid) * 4);
 }
 
 .narrow {

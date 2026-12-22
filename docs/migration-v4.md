@@ -78,6 +78,8 @@ const [query, setQuery] = useState('')
 
 Set `titleTagName` to the appropriate heading level when needed. Remove a surrounding card if switching to the `surface` variant; keep it when using `ghost`. All columns scroll together when the table overflows. Expanded content uses a themed inset surface; avoid wrapping it in another card.
 
+Table header and data cells are 40px high, with compact spacing around titles and controls. The header has rounded top corners matching cards.
+
 Empty tables hide column headings and show “No data yet”, or “No results found” when searching. The title, search and actions remain visible. Use `noDataTitle` and optional `noDataDescription` to supply application-specific text; the description is shown for both empty and no-results states.
 
 Numeric values use HIVE's monospace font and tabular digits, making numbers easier to scan and zeros distinguishable. Import `@hazelcast/ui/styles/typography/ubuntu-mono.css` alongside the other HIVE fonts. Numbers are detected from the underlying value, including numbers wrapped in native elements. Use `numeric: true` for formatted numeric strings or custom component values, or `numeric: false` to opt out. Set `align: 'right'` on numeric columns for comparison. Review application CSS that assumed the previous table border, row striping, cell height or font.

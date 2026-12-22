@@ -36,7 +36,7 @@
   .th {
     display: flex;
     align-items: center;
-    height: calc(var(--hive-grid) * 12);
+    height: calc(var(--hive-grid) * 10);
     padding-left: calc(var(--hive-grid) * 3);
     padding-right: calc(var(--hive-grid) * 3);
     color: var(--hive-color-text-secondary-v4);

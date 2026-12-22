@@ -3,7 +3,7 @@
   display: flex;
   box-sizing: border-box;
   align-items: center;
-  height: calc(var(--hive-grid) * 12);
+  height: calc(var(--hive-grid) * 10);
   padding-right: calc(var(--hive-grid) * 3);
   padding-left: calc(var(--hive-grid) * 3);
   color: var(--hive-color-text-v4);

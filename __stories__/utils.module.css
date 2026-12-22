@@ -53,13 +53,9 @@
 }
 
 .customTableContent [role='row']:nth-child(odd) [role='cell'] {
-  background: #ccc;
+  background: color-mix(in srgb, var(--hive-color-text-v4) 6%, var(--hive-color-neutral-white-v4));
 }
 
 .customTableHeader [role='columnheader'] {
-  background: lightblue;
-}
-
-.customTableHeader [role='columnheader'] span {
-  color: #000;
+  background: var(--hive-color-surface-hover-v4);
 }

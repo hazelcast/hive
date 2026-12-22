@@ -163,50 +163,55 @@ export const EmbeddedInCard: Story = {
 
 export const OnSurfaces: Story = {
   render: () => (
-    <div className={tableStoryStyles.previews}>
-      {(['light', 'dark'] as const).map((scheme) => (
-        <div key={scheme} data-testid={`${scheme}-surface`} className={tableStoryStyles[scheme]}>
-          <TableWithToolbar />
-          <div data-testid={`${scheme}-regular`}>
-            <Table
-              columns={getColumns({})}
-              data={smallDataSet.slice(0, 3)}
-              disableSortBy
-              hidePagination
-              onRowClick={() => {}}
-              onCopy={() => {}}
-            />
-          </div>
-          <div data-testid={`${scheme}-linked`}>
-            <Table columns={getColumns({})} data={smallDataSet.slice(0, 3)} disableSortBy hidePagination getHref={(row) => `#${row.id}`} />
-          </div>
-        </div>
-      ))}
+    <div data-testid="surface-preview" className={tableStoryStyles.surfacePreview}>
+      <TableWithToolbar />
+      <div data-testid="regular">
+        <Table
+          columns={getColumns({})}
+          data={smallDataSet.slice(0, 3)}
+          disableSortBy
+          hidePagination
+          onRowClick={() => {}}
+          onCopy={() => {}}
+        />
+      </div>
+      <div data-testid="linked">
+        <Table columns={getColumns({})} data={smallDataSet.slice(0, 3)} disableSortBy hidePagination getHref={(row) => `#${row.id}`} />
+      </div>
     </div>
   ),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const canvas = within(canvasElement)
+    const surface = canvas.getByTestId('surface-preview')
+    const surfaceTable = surface.querySelector('[data-test="table-wrapper"]')!
+    const headerRow = surfaceTable.querySelector('[data-test="table-header-row"]')!
+    const radius = getComputedStyle(surfaceTable).borderTopLeftRadius
 
-    for (const scheme of ['light', 'dark'] as const) {
-      for (const kind of ['regular', 'linked'] as const) {
-        const surface = canvas.getByTestId(`${scheme}-surface`)
-        const table = within(surface).getByTestId(`${scheme}-${kind}`)
-        const content = table.querySelector('[data-test="table-content"]')!
-        const rows = content.querySelectorAll('[data-test="table-cell-row"]')
-        const oddCell = rows[0].querySelector('[data-test="table-cell"]')!
-        const evenCell = rows[1].querySelector('[data-test="table-cell"]')!
-        const oddBackground = getComputedStyle(oddCell).backgroundColor
-        const evenBackground = getComputedStyle(evenCell).backgroundColor
+    await expect(getComputedStyle(surface).colorScheme).toBe(getComputedStyle(document.documentElement).colorScheme)
+    await expect(getComputedStyle(headerRow).borderTopLeftRadius).toBe(radius)
+    await expect(getComputedStyle(headerRow).borderTopRightRadius).toBe(radius)
+    await expect(getComputedStyle(headerRow).borderBottomLeftRadius).toBe('0px')
+    await expect(getComputedStyle(headerRow).borderBottomRightRadius).toBe('0px')
+    for (const kind of ['regular', 'linked'] as const) {
+      const table = within(surface).getByTestId(kind)
+      const content = table.querySelector('[data-test="table-content"]')!
+      const rows = content.querySelectorAll('[data-test="table-cell-row"]')
+      const oddCell = rows[0].querySelector('[data-test="table-cell"]')!
+      const evenCell = rows[1].querySelector('[data-test="table-cell"]')!
+      const oddBackground = getComputedStyle(oddCell).backgroundColor
+      const evenBackground = getComputedStyle(evenCell).backgroundColor
 
-        await expect(evenBackground).toBe(oddBackground)
-        await expect(getComputedStyle(rows[0]).borderBottomWidth).toBe('0px')
-        await expect(getComputedStyle(rows[1]).borderTopWidth).toBe('1px')
-        await expect(getComputedStyle(rows[rows.length - 1]).borderBottomWidth).toBe('0px')
+      await expect(getComputedStyle(oddCell).colorScheme).toBe(getComputedStyle(document.documentElement).colorScheme)
+      await expect(oddCell.getBoundingClientRect().height).toBe(40)
+      await expect(table.querySelector('[data-test="table-header-container"]')!.getBoundingClientRect().height).toBe(40)
+      await expect(evenBackground).toBe(oddBackground)
+      await expect(getComputedStyle(rows[0]).borderBottomWidth).toBe('0px')
+      await expect(getComputedStyle(rows[1]).borderTopWidth).toBe('1px')
+      await expect(getComputedStyle(rows[rows.length - 1]).borderBottomWidth).toBe('0px')
 
-        if (kind === 'regular') {
-          await userEvent.click(evenCell)
-          await expect(getComputedStyle(evenCell).backgroundColor).not.toBe(evenBackground)
-        }
+      if (kind === 'regular') {
+        await userEvent.click(evenCell)
+        await expect(getComputedStyle(evenCell).backgroundColor).not.toBe(evenBackground)
       }
     }
   },
@@ -364,9 +369,7 @@ export const WithCustomRowAndCellProps: Story = {
     getCustomRowProps: (row) => {
       if (row.original.age < 15) {
         return {
-          style: {
-            background: 'white',
-          },
+          className: tableStoryStyles.customRow,
         }
       }
       return {}
@@ -376,22 +379,15 @@ export const WithCustomRowAndCellProps: Story = {
         if (cell.column.id === 'age') {
           return {
             warning: 'Younger than 15',
-            style: {
-              color: '#707482',
-            },
+            className: tableStoryStyles.customCell,
           }
         }
         return {
-          style: {
-            color: '#707482',
-          },
+          className: tableStoryStyles.customCell,
         }
       } else if (cell.column.id === 'ID') {
         return {
-          style: {
-            borderLeft: '0.25rem solid limegreen',
-            paddingLeft: '1rem',
-          },
+          className: tableStoryStyles.customAccentCell,
         }
       }
       return {}

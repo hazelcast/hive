@@ -1,7 +1,7 @@
 .customIconClass {
-  color: red;
+  color: var(--hive-color-error-text-v4);
 }
 
 .customTitleClass {
-  color: lime;
+  color: var(--hive-color-success-text-v4);
 }
