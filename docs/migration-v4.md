@@ -23,6 +23,7 @@ grep -rE "@hazelcast/ui/(lib/)?old" src --include="*.tsx" --include="*.ts"
 | Category | Component                                                                                 | Change                                                                                                                                                                                                                      |
 | -------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Updated  | `SimpleTable`                                                                             | Radix UI-inspired structure; `.Td` → `.Cell`, `.Th` → `.ColumnHeaderCell`; new `.RowHeaderCell`; new `variant`, `align`, `justify` props; SCSS → CSS                                                                        |
+| Updated  | `Table`                                                                                   | Borderless by default; optional surface, title, description, search and actions; redesigned rows and headers                                                                                                                |
 | Updated  | `Tooltip`                                                                                 | Radix UI base; new props; no render-prop children                                                                                                                                                                           |
 | Updated  | `Badge`                                                                                   | `size` prop removed; borders + 8px radius added                                                                                                                                                                             |
 | Updated  | `Button`                                                                                  | HIVE rebrand; `color` × `variant` axes (variant: contained/outlined/ghost/link, color: primary/secondary/warning/danger); `tooltipColor` removed; `size` reintroduced (`small`/`regular`); `capitalize` removed; SCSS → CSS |
@@ -52,6 +53,29 @@ grep -rE "@hazelcast/ui/(lib/)?old" src --include="*.tsx" --include="*.ts"
 ## Updated components
 
 Components that changed in a breaking way.
+
+### Table
+
+`Table` no longer adds a border or rounded corners by default. Rows use horizontal separators instead of stripes and vertical grid lines, and cells use HIVE text typography. Tables already inside a card can keep their existing wrapper and use the default `ghost` variant. For a standalone table, use `variant="surface"` to provide a single framed surface without a separate card.
+
+The optional title, description, search and actions are part of the table layout. Search is controlled by the consumer; pass the same value as `searchValue` to use the table's existing local filtering, or omit `searchValue` when filtering on the server.
+
+```tsx
+const [query, setQuery] = useState('')
+
+<Table
+  variant="surface"
+  title="Members"
+  description="Members in this cluster"
+  actions={<Button onClick={exportMembers}>Export</Button>}
+  search={{ value: query, onChange: setQuery, ariaLabel: 'Search members', placeholder: 'Search members...' }}
+  searchValue={query}
+  columns={columns}
+  data={members}
+/>
+```
+
+Set `titleTagName` to the appropriate heading level when needed. Remove a surrounding card if switching to the `surface` variant; keep it when using `ghost`. Review any application CSS that assumed the previous table border, row striping, cell height or monospace font.
 
 ### Select option tooltips
 

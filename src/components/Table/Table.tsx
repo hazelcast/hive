@@ -23,7 +23,8 @@ import {
   ColumnDef,
   Row as TableRow,
 } from '@tanstack/react-table'
-import { AlertTriangle, ChevronDown, ChevronUp } from 'react-feather'
+import { AlertTriangle, ChevronDown, ChevronUp, Search } from 'react-feather'
+import { useUID } from 'react-uid'
 
 import { DataTestProp } from '../../helpers/types'
 import { Pagination, PaginationProps } from '../Pagination'
@@ -34,7 +35,9 @@ import { HeaderRow, Row, RowProps } from './Row'
 import { Loader } from '../Loader'
 import { EmptyState } from '../EmptyState'
 import { usePrevious } from '../../hooks/usePrevious'
-import { Icon } from '../Icon'
+import { Icon, IconProps } from '../Icon'
+import { CardProps } from '../Card'
+import { TextField } from '../TextField'
 import { TableContent } from './TableContent'
 import { ROW_EXPANDER_COLUMN_ID } from './constants'
 import { useColumnsSelection, ContextMenu } from './features/columnsSelection'
@@ -104,6 +107,18 @@ type CustomTableProps<D extends RowData> = {
   tableId?: string
   overlayLoading?: boolean
   className?: string
+  variant?: 'ghost' | 'surface'
+  title?: string
+  titleTagName?: CardProps['titleTagName']
+  headingIcon?: IconProps['icon']
+  description?: ReactNode
+  actions?: ReactNode
+  search?: {
+    value: string
+    onChange: (value: string) => void
+    ariaLabel: string
+    placeholder?: string
+  }
   hideHeader?: boolean
   searchValue?: string
   headerClassName?: string
@@ -176,6 +191,13 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
   pageIndex: incomingPageIndex,
   initialState = { paginationOptions: { pageIndex: incomingPageIndex || 0, pageSize: defaultPageSize } },
   className = '',
+  variant = 'ghost',
+  title,
+  titleTagName: Title = 'h2',
+  headingIcon,
+  description,
+  actions,
+  search,
   headerClassName = '',
   contentClassName = '',
   footerClassName = '',
@@ -192,6 +214,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
   onStateChange,
 }: TableProps<D>): ReactElement => {
   const getOncopy = useRefValue(onCopy)
+  const titleId = useUID()
   const getCanExpand = useRefValue(canExpand)
   const getRenderRowSubComponent = useRefValue(renderRowSubComponent)
   const [contextMenuAnchorEl, setContextMenuAnchorEl] = useState<HTMLDivElement | null>(null)
@@ -410,10 +433,11 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
     }
   }, [onRowSelect, selectedRowIds])
 
-  const hasData = data.length > 0
+  const filteredRowCount = tableInstance.getFilteredRowModel().rows.length
+  const hasFilteredData = filteredRowCount > 0
 
   // If at least one of the columns has footer then we display the footer row
-  const hasFooter = !loading && hasData && columns.some((col) => !!col.footer)
+  const hasFooter = !loading && hasFilteredData && columns.some((col) => !!col.footer)
 
   // Header row has always aria-rowindex = 1.
   const headerIndex = 1
@@ -425,13 +449,52 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
 
   const content = (
     <>
-      <div data-test={dataTest ?? 'table-wrapper'} className={className}>
+      <div data-test={dataTest ?? 'table-wrapper'} className={cn(styles.wrapper, { [styles.surface]: variant === 'surface' }, className)}>
+        {(title || headingIcon || description || actions || search) && (
+          <div className={styles.heading}>
+            <div className={styles.headingRow}>
+              {(title || headingIcon || description) && (
+                <div className={styles.headingText}>
+                  {(title || headingIcon) && (
+                    <div className={styles.titleRow}>
+                      {headingIcon && <Icon icon={headingIcon} ariaHidden />}
+                      {title && (
+                        <Title id={titleId} className={styles.title}>
+                          {title}
+                        </Title>
+                      )}
+                    </div>
+                  )}
+                  {description && <div className={styles.description}>{description}</div>}
+                </div>
+              )}
+              {(search || actions) && (
+                <div className={styles.controls}>
+                  {search && (
+                    <TextField
+                      name="table-search"
+                      type="search"
+                      inputIcon={Search}
+                      value={search.value}
+                      onChange={(event) => search.onChange(event.target.value)}
+                      ariaLabel={search.ariaLabel}
+                      showAriaLabel
+                      placeholder={search.placeholder}
+                      className={styles.search}
+                    />
+                  )}
+                  {actions && <div className={styles.actions}>{actions}</div>}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
         <div
           className={cn(styles.container, {
             [styles.spaceBottom]: !hidePagination,
           })}
         >
-          <div data-test="table" role="table" aria-rowcount={rowCount}>
+          <div data-test="table" role="table" aria-rowcount={rowCount} aria-labelledby={title ? titleId : undefined}>
             {!hideHeader && (
               <div data-test="table-header-row-group" role="rowgroup" className={headerClassName}>
                 {tableInstance.getHeaderGroups().map((headerGroup) => (
@@ -478,7 +541,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
                   <Loader />
                 </Cell>
               </Row>
-            ) : hasData ? (
+            ) : hasFilteredData ? (
               <HotKeys keyName="ctrl+c, command+c" onKeyUp={onKeyUp}>
                 <div data-test="table-cell-row-group" className={styles.hotKeys}>
                   <TableContent
@@ -550,7 +613,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
             )}
           </div>
         </div>
-        {!hidePagination && hasData && (
+        {!hidePagination && hasFilteredData && (
           <Pagination
             pageCount={pageCount}
             currentPage={pageIndex + 1}
@@ -579,7 +642,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
             }}
             pageSize={pageSize}
             setPageSize={setPageSize}
-            numberOfItems={totalCount ?? data.length}
+            numberOfItems={totalCount ?? (manualPagination ? data.length : filteredRowCount)}
             pageSizeOptions={paginationOptions?.pageSizeOptions ?? [5, 10, 20]}
           />
         )}

@@ -3,15 +3,15 @@
   display: flex;
   box-sizing: border-box;
   align-items: center;
-  height: calc(var(--hive-grid) * 6);
-  padding-right: calc(var(--hive-grid) * 5);
-  padding-left: calc(var(--hive-grid) * 5);
+  height: calc(var(--hive-grid) * 13);
+  padding-right: calc(var(--hive-grid) * 3);
+  padding-left: calc(var(--hive-grid) * 3);
   color: var(--hive-color-text-v4);
   background-color: inherit;
   flex-grow: 1;
   flex-basis: auto;
   flex-shrink: 0;
-  font-family: 'Ubuntu Mono', monospace;
+  font-family: var(--hive-font-family-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -30,10 +30,6 @@
 
   &.selected {
     background: var(--hive-color-table-selection-v4) !important;
-  }
-
-  &:not(:last-of-type) {
-    border-right: var(--hive-border-width) solid var(--hive-color-table-separator-v4);
   }
 }
 
@@ -54,5 +50,5 @@
 }
 
 .truncated {
-  font-family: 'Ubuntu Mono', monospace;
+  font-family: inherit;
 }

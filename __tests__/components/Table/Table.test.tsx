@@ -1,6 +1,6 @@
 import React from 'react'
 import startCase from 'lodash/startCase'
-import { fireEvent, screen, within, act } from '@testing-library/react'
+import { fireEvent, screen, within, act, render, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { axeDefaultOptions, renderAndCheckA11Y } from '../../../src/test-helpers'
 
@@ -38,6 +38,63 @@ jest.mock('../../../src/components/Table/utils', () => ({
 }))
 
 describe('Table', () => {
+  it('renders a reusable heading, search and actions in the table surface', async () => {
+    const onAction = jest.fn()
+    const columns = [{ Header: 'Name', accessor: 'name' as const }]
+    const data = [{ name: 'Alpha' }, { name: 'Beta' }]
+
+    const Example = () => {
+      const [query, setQuery] = React.useState('')
+
+      return (
+        <Table
+          variant="surface"
+          title="Members"
+          titleTagName="h3"
+          description="Member details"
+          actions={<button onClick={onAction}>Export</button>}
+          search={{ value: query, onChange: setQuery, ariaLabel: 'Search members', placeholder: 'Search members...' }}
+          searchValue={query}
+          columns={columns}
+          data={data}
+          hidePagination
+        />
+      )
+    }
+
+    await renderAndCheckA11Y(<Example />)
+    expect(screen.getByRole('heading', { name: 'Members', level: 3 })).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Members' })).toBeInTheDocument()
+    expect(screen.getByText('Member details')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Export' }))
+    expect(onAction).toHaveBeenCalledTimes(1)
+
+    const search = screen.getByRole('searchbox', { name: 'Search members' })
+    await userEvent.type(search, 'Alpha')
+    expect(screen.getByText('Alpha')).toBeInTheDocument()
+    expect(screen.queryByText('Beta')).not.toBeInTheDocument()
+    await userEvent.clear(search)
+    await userEvent.type(search, 'unknown')
+    expect(screen.getByText('The table is empty')).toBeInTheDocument()
+    await userEvent.clear(search)
+    expect(screen.getByText('Beta')).toBeInTheDocument()
+  })
+
+  it('allows the search control to be used without local filtering', async () => {
+    const onChange = jest.fn()
+    render(
+      <Table
+        columns={[{ Header: 'Name', accessor: 'name' }]}
+        data={[{ name: 'Alpha' }]}
+        search={{ value: '', onChange, ariaLabel: 'Search remotely' }}
+        hidePagination
+      />,
+    )
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search remotely' }), 'b')
+    expect(onChange).toHaveBeenCalledWith('b')
+    expect(screen.getByText('Alpha')).toBeInTheDocument()
+  })
+
   it('renders table and pagination with correct props', async () => {
     const columns = getColumns({})
 
@@ -317,6 +374,20 @@ describe('Table', () => {
       expect(screen.getByTestId('pagination-range-of-shown-items')).toHaveTextContent(
         `1 – ${smallDataSet.length} of ${smallDataSet.length}`,
       )
+    })
+
+    it('shows filtered totals and hides pagination and footer when there are no matches', async () => {
+      const columns = [{ Header: 'Name', accessor: 'name' as const, Footer: 'Names' }]
+      const data = [{ name: 'Alpha' }, { name: 'Beta' }]
+      const { rerender } = render(<Table columns={columns} data={data} searchValue="Alpha" />)
+
+      await waitFor(() => expect(screen.getByTestId('pagination-range-of-shown-items')).toHaveTextContent('1 – 1 of 1'))
+      rerender(<Table columns={columns} data={data} searchValue="missing" />)
+      await waitFor(() => expect(screen.getByText('The table is empty')).toBeInTheDocument())
+      expect(screen.queryByTestId('pagination')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('table-footer-row-group')).not.toBeInTheDocument()
+      rerender(<Table columns={columns} data={data} searchValue="" />)
+      await waitFor(() => expect(screen.getByTestId('pagination-range-of-shown-items')).toHaveTextContent('1 – 2 of 2'))
     })
   })
 

@@ -1,0 +1,20 @@
+.previews {
+  display: grid;
+  gap: calc(var(--hive-grid) * 6);
+}
+
+.light,
+.dark {
+  display: grid;
+  gap: calc(var(--hive-grid) * 4);
+  padding: calc(var(--hive-grid) * 4);
+  background-color: var(--hive-color-neutral-lighter-v4);
+}
+
+.light {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}

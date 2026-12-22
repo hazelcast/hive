@@ -2,15 +2,17 @@ import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { logger } from '../src'
 import { Meta, StoryObj } from '@storybook/react-webpack5'
 import { expect, userEvent, within } from 'storybook/test'
+import { GitBranch } from 'react-feather'
 
 import { PaginationChangeProps, Table, TableProps } from '../src/components/Table/Table'
 import { getColumns, Person } from '../__tests__/components/Table/utils'
 import { bigDataSet, smallDataSet, smallDataSetWithSubRows } from '../__tests__/components/Table/consts'
-import { TextField } from '../src'
-import { SortingRule } from '../src/components/Table/tableTypes'
+import { Badge, Button, Card, TextField } from '../src'
+import { ColumnType, SortingRule } from '../src/components/Table/tableTypes'
 
 import storyStyles from './TextField.stories.module.css'
 import styles from './utils.module.css'
+import tableStoryStyles from './Table.stories.module.css'
 
 export default {
   title: 'Components/Table',
@@ -74,19 +76,67 @@ export const WithClickableAnchorRows: Story = {
   },
 }
 
-export const RowStripingOnSurfaces: Story = {
+type Group = { name: string; size: number; status: string; placement: string }
+
+const groups: Group[] = [
+  { name: 'default', size: 3, status: 'Healthy', placement: 'Zone A' },
+  { name: 'Group 2', size: 3, status: 'Healthy', placement: 'Zone B' },
+  { name: 'Group 3', size: 3, status: 'Warning', placement: 'Zone A' },
+  { name: 'Group 4', size: 5, status: 'Healthy', placement: 'Zone A' },
+]
+
+const groupColumns: ColumnType<Group>[] = [
+  { Header: 'Group Name', accessor: 'name' },
+  { Header: 'Group Size', accessor: 'size' },
+  {
+    Header: 'Group Status',
+    accessor: 'status',
+    Cell: ({ value }) => <Badge type={value === 'Healthy' ? 'success' : 'warning'} content={value} />,
+  },
+  { Header: 'Leader Placement', accessor: 'placement' },
+]
+
+const TableWithToolbar = ({ variant = 'surface' }: { variant?: 'ghost' | 'surface' }) => {
+  const [query, setQuery] = useState('')
+
+  return (
+    <Table
+      variant={variant}
+      title="CP Group Metrics"
+      headingIcon={GitBranch}
+      description="Configured group size, status and leader placement."
+      actions={
+        <Button variant="outlined" color="secondary" onClick={() => logger.log('Export report')}>
+          Export Report
+        </Button>
+      }
+      search={{ value: query, onChange: setQuery, ariaLabel: 'Search groups', placeholder: 'Search groups...' }}
+      searchValue={query}
+      columns={groupColumns}
+      data={groups}
+      hidePagination
+    />
+  )
+}
+
+export const WithToolbar: Story = {
+  render: () => <TableWithToolbar />,
+}
+
+export const EmbeddedInCard: Story = {
   render: () => (
-    <div style={{ display: 'grid', gap: 24 }}>
+    <Card variant="bordered">
+      <TableWithToolbar variant="ghost" />
+    </Card>
+  ),
+}
+
+export const OnSurfaces: Story = {
+  render: () => (
+    <div className={tableStoryStyles.previews}>
       {(['light', 'dark'] as const).map((scheme) => (
-        <div
-          key={scheme}
-          data-testid={`${scheme}-surface`}
-          style={{
-            colorScheme: scheme,
-            backgroundColor: scheme === 'dark' ? 'var(--hive-color-neutral-white-v4-dark-mode)' : 'white',
-            padding: 16,
-          }}
-        >
+        <div key={scheme} data-testid={`${scheme}-surface`} className={tableStoryStyles[scheme]}>
+          <TableWithToolbar />
           <div data-testid={`${scheme}-regular`}>
             <Table
               columns={getColumns({})}
@@ -97,7 +147,7 @@ export const RowStripingOnSurfaces: Story = {
               onCopy={() => {}}
             />
           </div>
-          <div data-testid={`${scheme}-linked`} style={{ marginTop: 16 }}>
+          <div data-testid={`${scheme}-linked`}>
             <Table columns={getColumns({})} data={smallDataSet.slice(0, 3)} disableSortBy hidePagination getHref={(row) => `#${row.id}`} />
           </div>
         </div>
@@ -115,17 +165,14 @@ export const RowStripingOnSurfaces: Story = {
         const rows = content.querySelectorAll('[data-test="table-cell-row"]')
         const oddCell = rows[0].querySelector('[data-test="table-cell"]')!
         const evenCell = rows[1].querySelector('[data-test="table-cell"]')!
-        const base = getComputedStyle(content).backgroundColor
-        const oddBackground = base === 'rgba(0, 0, 0, 0)' ? getComputedStyle(surface).backgroundColor : base
+        const oddBackground = getComputedStyle(oddCell).backgroundColor
         const evenBackground = getComputedStyle(evenCell).backgroundColor
 
-        await expect(getComputedStyle(oddCell).backgroundColor).toBe('rgba(0, 0, 0, 0)')
-        await expect(evenBackground).not.toBe(oddBackground)
+        await expect(evenBackground).toBe(oddBackground)
 
         if (kind === 'regular') {
           await userEvent.click(evenCell)
           await expect(getComputedStyle(evenCell).backgroundColor).not.toBe(evenBackground)
-          await expect(getComputedStyle(evenCell).backgroundColor).not.toBe(oddBackground)
         }
       }
     }

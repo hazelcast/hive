@@ -32,16 +32,14 @@
   flex-grow: 1;
   flex-basis: auto;
   flex-shrink: 0;
-  background: var(--hive-color-table-header-v4);
-  border-right: 1px solid var(--hive-color-table-separator-v4);
 
   .th {
     display: flex;
     align-items: center;
     height: calc(var(--hive-grid) * 12);
-    padding-left: calc(var(--hive-grid) * 5);
-    padding-right: calc(var(--hive-grid) * 5);
-    color: var(--hive-color-text-v4);
+    padding-left: calc(var(--hive-grid) * 3);
+    padding-right: calc(var(--hive-grid) * 3);
+    color: var(--hive-color-text-secondary-v4);
     box-sizing: border-box;
     font-family: var(--hive-font-family-text);
     font-size: var(--hive-font-size-body-small);
