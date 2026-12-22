@@ -5,7 +5,7 @@
 .surface {
   padding: calc(var(--hive-grid) * 5);
   background: var(--hive-color-neutral-white-v4);
-  border: var(--hive-border-width) solid var(--hive-color-border-v4);
+  border: var(--hive-border-width) solid var(--hive-color-card-border-v4);
   border-radius: var(--hive-border-radius);
 }
 
@@ -86,10 +86,32 @@
   &.spaceBottom {
     margin-bottom: calc(var(--hive-grid) * 2);
   }
+}
 
-  .empty {
-    margin-top: calc(var(--hive-grid) * 8);
-  }
+.empty {
+  display: flex;
+  min-height: calc(var(--hive-grid) * 32);
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--hive-grid) * 6);
+  gap: calc(var(--hive-grid) * 2);
+  text-align: center;
+  font-family: var(--hive-font-family-text);
+}
+
+.emptyTitle {
+  color: var(--hive-color-text-v4);
+  font-size: var(--hive-font-size-body-small);
+  line-height: var(--hive-line-height-body-small);
+  font-weight: var(--hive-font-weight-text-medium);
+}
+
+.emptyDescription {
+  color: var(--hive-color-text-secondary-v4);
+  font-size: var(--hive-font-size-body-small);
+  line-height: var(--hive-line-height-body-small);
 }
 
 .expander {

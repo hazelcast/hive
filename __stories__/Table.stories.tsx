@@ -113,7 +113,15 @@ const groupColumns: ColumnType<Group>[] = [
   },
 ]
 
-const TableWithToolbar = ({ variant = 'surface' }: { variant?: 'ghost' | 'surface' }) => {
+const TableWithToolbar = ({
+  variant = 'surface',
+  data = groups,
+  noDataDescription,
+}: {
+  variant?: 'ghost' | 'surface'
+  data?: Group[]
+  noDataDescription?: string
+}) => {
   const [query, setQuery] = useState('')
 
   return (
@@ -130,7 +138,8 @@ const TableWithToolbar = ({ variant = 'surface' }: { variant?: 'ghost' | 'surfac
       search={{ value: query, onChange: setQuery, ariaLabel: 'Search groups', placeholder: 'Search groups...' }}
       searchValue={query}
       columns={groupColumns}
-      data={groups}
+      data={data}
+      noDataDescription={noDataDescription}
       hidePagination
     />
   )
@@ -138,6 +147,10 @@ const TableWithToolbar = ({ variant = 'surface' }: { variant?: 'ghost' | 'surfac
 
 export const WithToolbar: Story = {
   render: () => <TableWithToolbar />,
+}
+
+export const EmptyWithToolbar: Story = {
+  render: () => <TableWithToolbar data={[]} noDataDescription="Groups will appear here when available." />,
 }
 
 export const EmbeddedInCard: Story = {

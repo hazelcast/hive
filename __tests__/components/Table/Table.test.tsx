@@ -45,15 +45,24 @@ describe('Table', () => {
         columns={[
           { Header: 'Count', accessor: 'count' },
           { Header: 'Formatted', accessor: 'formatted', numeric: true },
-          { Header: 'Code', accessor: 'code', numeric: false },
+          {
+            Header: 'Wrapped',
+            accessor: ({ wrapped }) => (
+              <span>
+                <span>{wrapped}</span>
+              </span>
+            ),
+          },
+          { Header: 'Code', accessor: ({ code }) => <span>{code}</span>, numeric: false },
           { Header: 'Name', accessor: 'name' },
         ]}
-        data={[{ count: 0, formatted: '1,200', code: 123, name: 'Group' }]}
+        data={[{ count: 0, formatted: '1,200', wrapped: 10, code: 123, name: 'Group' }]}
         hidePagination
       />,
     )
     expect(screen.getByText('0').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
     expect(screen.getByText('1,200').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
+    expect(screen.getByText('10').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
     expect(screen.getByText('123').closest('[role="cell"]')).not.toHaveClass(cellStyles.numeric)
     expect(screen.getByText('Group').closest('[role="cell"]')).not.toHaveClass(cellStyles.numeric)
   })
@@ -95,7 +104,10 @@ describe('Table', () => {
     expect(screen.queryByText('Beta')).not.toBeInTheDocument()
     await userEvent.clear(search)
     await userEvent.type(search, 'unknown')
-    expect(screen.getByText('The table is empty')).toBeInTheDocument()
+    expect(screen.getByText('No results found')).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument()
+    expect(search).toBeInTheDocument()
     await userEvent.clear(search)
     expect(screen.getByText('Beta')).toBeInTheDocument()
   })
@@ -279,7 +291,30 @@ describe('Table', () => {
     expect(screen.queryByTestId('table')).toBeInTheDocument()
     expect(screen.queryByTestId('table-footer-row-group')).not.toBeInTheDocument()
     expect(screen.queryByTestId('table-no-data')).toBeInTheDocument()
+    expect(screen.getByText('No data yet')).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('empty-state-icon')).not.toBeInTheDocument()
     expect(screen.queryByTestId('pagination')).not.toBeInTheDocument()
+  })
+
+  it('displays custom empty content and keeps the table controls', async () => {
+    await renderAndCheckA11Y(
+      <Table
+        columns={[{ Header: 'Name', accessor: 'name' }]}
+        data={[]}
+        title="Members"
+        search={{ value: '', onChange: jest.fn(), ariaLabel: 'Search members' }}
+        actions={<button>Export</button>}
+        noDataTitle="No members yet"
+        noDataDescription="Members will appear here."
+      />,
+    )
+    expect(screen.getByRole('heading', { name: 'Members' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search members' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('No members yetMembers will appear here.')
+    expect(screen.getByRole('table')).toHaveAttribute('aria-rowcount', '1')
+    expect(screen.queryByRole('columnheader')).not.toBeInTheDocument()
   })
 
   it('renders table with loader when data exists', async () => {
@@ -302,6 +337,14 @@ describe('Table', () => {
     expect(screen.queryByTestId('table-footer-row-group')).not.toBeInTheDocument()
     expect(screen.queryByTestId('table-no-data')).not.toBeInTheDocument()
     expect(screen.queryByTestId('pagination')).not.toBeInTheDocument()
+  })
+
+  it('shows loading rather than an empty state when overlay loading has no data', async () => {
+    await renderAndCheckA11Y(<Table loading overlayLoading columns={getColumns({})} data={[]} hidePagination />)
+    expect(screen.queryByTestId('table-no-data')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('columnheader').length).toBeGreaterThan(0)
+    expect(screen.getByRole('img', { name: 'Loader icon' })).toBeInTheDocument()
+    expect(screen.getByRole('table')).toHaveAttribute('aria-rowcount', '2')
   })
 
   it('renders table without header', async () => {
@@ -403,7 +446,7 @@ describe('Table', () => {
 
       await waitFor(() => expect(screen.getByTestId('pagination-range-of-shown-items')).toHaveTextContent('1 – 1 of 1'))
       rerender(<Table columns={columns} data={data} searchValue="missing" />)
-      await waitFor(() => expect(screen.getByText('The table is empty')).toBeInTheDocument())
+      await waitFor(() => expect(screen.getByText('No results found')).toBeInTheDocument())
       expect(screen.queryByTestId('pagination')).not.toBeInTheDocument()
       expect(screen.queryByTestId('table-footer-row-group')).not.toBeInTheDocument()
       rerender(<Table columns={columns} data={data} searchValue="" />)

@@ -23,7 +23,7 @@
     width: 100%;
     height: 1px;
     margin-top: calc(var(--hive-grid) * 4);
-    background: var(--hive-color-border-v4);
+    background: var(--hive-color-card-border-v4);
   }
 
   .content {
@@ -48,7 +48,7 @@
 .bordered {
   padding: calc(var(--hive-grid) * 5);
   border-radius: var(--hive-border-radius);
-  border: var(--hive-border-width) solid var(--hive-color-border-v4);
+  border: var(--hive-border-width) solid var(--hive-color-card-border-v4);
 
   .heading {
     font-weight: var(--hive-font-weight-heading-regular);

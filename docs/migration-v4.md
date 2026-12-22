@@ -24,6 +24,7 @@ grep -rE "@hazelcast/ui/(lib/)?old" src --include="*.tsx" --include="*.ts"
 | -------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Updated  | `SimpleTable`                                                                             | Radix UI-inspired structure; `.Td` → `.Cell`, `.Th` → `.ColumnHeaderCell`; new `.RowHeaderCell`; new `variant`, `align`, `justify` props; SCSS → CSS                                                                        |
 | Updated  | `Table`                                                                                   | Borderless by default; optional surface, title, description, search and actions; redesigned rows and headers                                                                                                                |
+| Updated  | `Card`                                                                                    | Bordered cards and separators use a subtler theme-aware border color                                                                                                                                                        |
 | Updated  | `Tooltip`                                                                                 | Radix UI base; new props; no render-prop children                                                                                                                                                                           |
 | Updated  | `Badge`                                                                                   | `size` prop removed; borders + 8px radius added                                                                                                                                                                             |
 | Updated  | `Button`                                                                                  | HIVE rebrand; `color` × `variant` axes (variant: contained/outlined/ghost/link, color: primary/secondary/warning/danger); `tooltipColor` removed; `size` reintroduced (`small`/`regular`); `capitalize` removed; SCSS → CSS |
@@ -77,7 +78,13 @@ const [query, setQuery] = useState('')
 
 Set `titleTagName` to the appropriate heading level when needed. Remove a surrounding card if switching to the `surface` variant; keep it when using `ghost`. All columns scroll together when the table overflows. Expanded content uses a themed inset surface; avoid wrapping it in another card.
 
-Numeric values use HIVE's monospace font and tabular digits, making numbers easier to scan and zeros distinguishable. Import `@hazelcast/ui/styles/typography/ubuntu-mono.css` alongside the other HIVE fonts. Numbers are detected from the underlying value; use `numeric: true` for formatted numeric strings or `numeric: false` to opt out. Set `align: 'right'` on numeric columns for comparison. Review application CSS that assumed the previous table border, row striping, cell height or font.
+Empty tables hide column headings and show “No data yet”, or “No results found” when searching. The title, search and actions remain visible. Use `noDataTitle` and optional `noDataDescription` to supply application-specific text; the description is shown for both empty and no-results states.
+
+Numeric values use HIVE's monospace font and tabular digits, making numbers easier to scan and zeros distinguishable. Import `@hazelcast/ui/styles/typography/ubuntu-mono.css` alongside the other HIVE fonts. Numbers are detected from the underlying value, including numbers wrapped in native elements. Use `numeric: true` for formatted numeric strings or custom component values, or `numeric: false` to opt out. Set `align: 'right'` on numeric columns for comparison. Review application CSS that assumed the previous table border, row striping, cell height or font.
+
+### Card
+
+Bordered cards and their optional separators use `--hive-color-card-border-v4`, a subtler theme-aware color. The standalone table surface uses the same border color.
 
 ### Select option tooltips
 

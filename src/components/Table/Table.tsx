@@ -23,7 +23,7 @@ import {
   ColumnDef,
   Row as TableRow,
 } from '@tanstack/react-table'
-import { AlertTriangle, ChevronDown, ChevronRight, Search } from 'react-feather'
+import { ChevronDown, ChevronRight, Search } from 'react-feather'
 import { useUID } from 'react-uid'
 
 import { DataTestProp } from '../../helpers/types'
@@ -33,7 +33,6 @@ import { EnhancedCellRenderer, EnhancedHeaderFooterRenderer } from './EnhancedRe
 import { Header } from './Header'
 import { HeaderRow, Row, RowProps } from './Row'
 import { Loader } from '../Loader'
-import { EmptyState } from '../EmptyState'
 import { usePrevious } from '../../hooks/usePrevious'
 import { Icon, IconProps } from '../Icon'
 import { CardProps } from '../Card'
@@ -126,6 +125,7 @@ type CustomTableProps<D extends RowData> = {
   footerClassName?: string
   contentClassName?: string
   noDataTitle?: ReactNode
+  noDataDescription?: ReactNode
   // Custom props getter for Row
   getCustomRowProps?: (rowInfo: RowType<D>) => RowProps
   // Custom props getter for Cell
@@ -187,7 +187,8 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
   getCustomRowProps,
   getCustomCellProps,
   loading,
-  noDataTitle = 'The table is empty',
+  noDataTitle,
+  noDataDescription,
   pageIndex: incomingPageIndex,
   initialState = { paginationOptions: { pageIndex: incomingPageIndex || 0, pageSize: defaultPageSize } },
   className = '',
@@ -444,6 +445,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
 
   const filteredRowCount = tableInstance.getFilteredRowModel().rows.length
   const hasFilteredData = filteredRowCount > 0
+  const isSearching = !!(searchValue?.trim() || search?.value.trim())
 
   // If at least one of the columns has footer then we display the footer row
   const hasFooter = !loading && hasFilteredData && columns.some((col) => !!col.footer)
@@ -454,7 +456,8 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
   const cellIndexOffset = pageSize * pageIndex + headerIndex
   // Total row count.
 
-  const rowCount = data.length + headerIndex + (hasFooter ? 1 : 0)
+  const emptyRowCount = loading && !hideHeader ? 2 : 1
+  const rowCount = !hasFilteredData ? emptyRowCount : data.length + headerIndex + (hasFooter ? 1 : 0)
 
   const content = (
     <>
@@ -504,7 +507,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
           })}
         >
           <div data-test="table" role="table" aria-rowcount={rowCount} aria-labelledby={title ? titleId : undefined}>
-            {!hideHeader && (
+            {!hideHeader && (loading || hasFilteredData) && (
               <div data-test="table-header-row-group" role="rowgroup" className={cn(styles.header, headerClassName)}>
                 {tableInstance.getHeaderGroups().map((headerGroup) => (
                   <HeaderRow
@@ -544,7 +547,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
               </div>
             )}
             {/* eslint-disable-next-line no-nested-ternary */}
-            {!overlayLoading && loading ? (
+            {loading && (!overlayLoading || !hasFilteredData) ? (
               <Row role="row">
                 <Cell role="cell" align="center" colSpan={columns.length} data-test="table-loader-cell">
                   <Loader />
@@ -574,13 +577,10 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
             ) : (
               <div role="row">
                 <div role="cell">
-                  <EmptyState
-                    data-test="table-no-data"
-                    className={styles.empty}
-                    title={noDataTitle}
-                    icon={AlertTriangle}
-                    iconLabel="Alert"
-                  />
+                  <div data-test="table-no-data" className={styles.empty} role="status">
+                    <div className={styles.emptyTitle}>{noDataTitle ?? (isSearching ? 'No results found' : 'No data yet')}</div>
+                    {noDataDescription && <div className={styles.emptyDescription}>{noDataDescription}</div>}
+                  </div>
                 </div>
               </div>
             )}
