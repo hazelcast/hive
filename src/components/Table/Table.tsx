@@ -23,7 +23,8 @@ import {
   ColumnDef,
   Row as TableRow,
 } from '@tanstack/react-table'
-import { AlertTriangle, ChevronDown, ChevronUp } from 'react-feather'
+import { ChevronDown, ChevronRight, Search } from 'react-feather'
+import { useUID } from 'react-uid'
 
 import { DataTestProp } from '../../helpers/types'
 import { Pagination, PaginationProps } from '../Pagination'
@@ -32,9 +33,10 @@ import { EnhancedCellRenderer, EnhancedHeaderFooterRenderer } from './EnhancedRe
 import { Header } from './Header'
 import { HeaderRow, Row, RowProps } from './Row'
 import { Loader } from '../Loader'
-import { EmptyState } from '../EmptyState'
 import { usePrevious } from '../../hooks/usePrevious'
-import { Icon } from '../Icon'
+import { Icon, IconProps } from '../Icon'
+import { CardProps } from '../Card'
+import { TextField } from '../TextField'
 import { TableContent } from './TableContent'
 import { ROW_EXPANDER_COLUMN_ID } from './constants'
 import { useColumnsSelection, ContextMenu } from './features/columnsSelection'
@@ -104,6 +106,18 @@ type CustomTableProps<D extends RowData> = {
   tableId?: string
   overlayLoading?: boolean
   className?: string
+  variant?: 'ghost' | 'surface'
+  title?: string
+  titleTagName?: CardProps['titleTagName']
+  headingIcon?: IconProps['icon']
+  description?: ReactNode
+  actions?: ReactNode
+  search?: {
+    value: string
+    onChange: (value: string) => void
+    ariaLabel: string
+    placeholder?: string
+  }
   hideHeader?: boolean
   searchValue?: string
   headerClassName?: string
@@ -111,6 +125,7 @@ type CustomTableProps<D extends RowData> = {
   footerClassName?: string
   contentClassName?: string
   noDataTitle?: ReactNode
+  noDataDescription?: ReactNode
   // Custom props getter for Row
   getCustomRowProps?: (rowInfo: RowType<D>) => RowProps
   // Custom props getter for Cell
@@ -172,10 +187,18 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
   getCustomRowProps,
   getCustomCellProps,
   loading,
-  noDataTitle = 'The table is empty',
+  noDataTitle,
+  noDataDescription,
   pageIndex: incomingPageIndex,
   initialState = { paginationOptions: { pageIndex: incomingPageIndex || 0, pageSize: defaultPageSize } },
   className = '',
+  variant = 'ghost',
+  title,
+  titleTagName: Title = 'h2',
+  headingIcon,
+  description,
+  actions,
+  search,
   headerClassName = '',
   contentClassName = '',
   footerClassName = '',
@@ -192,6 +215,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
   onStateChange,
 }: TableProps<D>): ReactElement => {
   const getOncopy = useRefValue(onCopy)
+  const titleId = useUID()
   const getCanExpand = useRefValue(canExpand)
   const getRenderRowSubComponent = useRefValue(renderRowSubComponent)
   const [contextMenuAnchorEl, setContextMenuAnchorEl] = useState<HTMLDivElement | null>(null)
@@ -213,13 +237,22 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
                 role="button"
                 data-test="row-expander"
                 aria-expanded={row.getIsExpanded()}
+                aria-label={row.getIsExpanded() ? 'Collapse row' : 'Expand row'}
                 className={styles.expander}
                 onClick={(e) => {
                   e.preventDefault()
+                  e.stopPropagation()
                   row.getToggleExpandedHandler()()
                 }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    row.getToggleExpandedHandler()()
+                  }
+                }}
               >
-                <Icon icon={row.getIsExpanded() ? ChevronUp : ChevronDown} ariaLabel="row-expander" />
+                <Icon icon={row.getIsExpanded() ? ChevronDown : ChevronRight} ariaHidden size="small" />
               </div>
             )
           }
@@ -410,10 +443,12 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
     }
   }, [onRowSelect, selectedRowIds])
 
-  const hasData = data.length > 0
+  const filteredRowCount = tableInstance.getFilteredRowModel().rows.length
+  const hasFilteredData = filteredRowCount > 0
+  const isSearching = !!(searchValue?.trim() || search?.value.trim())
 
   // If at least one of the columns has footer then we display the footer row
-  const hasFooter = !loading && hasData && columns.some((col) => !!col.footer)
+  const hasFooter = !loading && hasFilteredData && columns.some((col) => !!col.footer)
 
   // Header row has always aria-rowindex = 1.
   const headerIndex = 1
@@ -421,23 +456,64 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
   const cellIndexOffset = pageSize * pageIndex + headerIndex
   // Total row count.
 
-  const rowCount = data.length + headerIndex + (hasFooter ? 1 : 0)
+  const emptyRowCount = loading && !hideHeader ? 2 : 1
+  const rowCount = !hasFilteredData ? emptyRowCount : data.length + headerIndex + (hasFooter ? 1 : 0)
 
   const content = (
     <>
-      <div data-test={dataTest ?? 'table-wrapper'} className={className}>
+      <div data-test={dataTest ?? 'table-wrapper'} className={cn(styles.wrapper, { [styles.surface]: variant === 'surface' }, className)}>
+        {(title || headingIcon || description || actions || search) && (
+          <div className={styles.heading}>
+            <div className={styles.headingRow}>
+              {(title || headingIcon || description) && (
+                <div className={styles.headingText}>
+                  {(title || headingIcon) && (
+                    <div className={styles.titleRow}>
+                      {headingIcon && <Icon icon={headingIcon} ariaHidden />}
+                      {title && (
+                        <Title id={titleId} className={styles.title}>
+                          {title}
+                        </Title>
+                      )}
+                    </div>
+                  )}
+                  {description && <div className={styles.description}>{description}</div>}
+                </div>
+              )}
+              {(search || actions) && (
+                <div className={styles.controls}>
+                  {search && (
+                    <TextField
+                      name="table-search"
+                      type="search"
+                      inputIcon={Search}
+                      value={search.value}
+                      onChange={(event) => search.onChange(event.target.value)}
+                      ariaLabel={search.ariaLabel}
+                      showAriaLabel
+                      placeholder={search.placeholder}
+                      className={styles.search}
+                    />
+                  )}
+                  {actions && <div className={styles.actions}>{actions}</div>}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
         <div
           className={cn(styles.container, {
             [styles.spaceBottom]: !hidePagination,
           })}
         >
-          <div data-test="table" role="table" aria-rowcount={rowCount}>
-            {!hideHeader && (
-              <div data-test="table-header-row-group" role="rowgroup" className={headerClassName}>
+          <div data-test="table" role="table" aria-rowcount={rowCount} aria-labelledby={title ? titleId : undefined}>
+            {!hideHeader && (loading || hasFilteredData) && (
+              <div data-test="table-header-row-group" role="rowgroup" className={cn(styles.header, headerClassName)}>
                 {tableInstance.getHeaderGroups().map((headerGroup) => (
                   <HeaderRow
                     key={headerGroup.id}
                     role="row"
+                    className={styles.headerRow}
                     ariaRowIndex={headerIndex}
                     style={getRowStyle({ totalSize: tableInstance.getTotalSize() })}
                   >
@@ -472,13 +548,13 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
               </div>
             )}
             {/* eslint-disable-next-line no-nested-ternary */}
-            {!overlayLoading && loading ? (
+            {loading && (!overlayLoading || !hasFilteredData) ? (
               <Row role="row">
                 <Cell role="cell" align="center" colSpan={columns.length} data-test="table-loader-cell">
                   <Loader />
                 </Cell>
               </Row>
-            ) : hasData ? (
+            ) : hasFilteredData ? (
               <HotKeys keyName="ctrl+c, command+c" onKeyUp={onKeyUp}>
                 <div data-test="table-cell-row-group" className={styles.hotKeys}>
                   <TableContent
@@ -502,24 +578,22 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
             ) : (
               <div role="row">
                 <div role="cell">
-                  <EmptyState
-                    data-test="table-no-data"
-                    className={styles.empty}
-                    title={noDataTitle}
-                    icon={AlertTriangle}
-                    iconLabel="Alert"
-                  />
+                  <div data-test="table-no-data" className={styles.empty} role="status">
+                    <div className={styles.emptyTitle}>{noDataTitle ?? (isSearching ? 'No results found' : 'No data yet')}</div>
+                    {noDataDescription && <div className={styles.emptyDescription}>{noDataDescription}</div>}
+                  </div>
                 </div>
               </div>
             )}
             {hasFooter && (
-              <div data-test="table-footer-row-group" role="rowgroup" className={footerClassName}>
+              <div data-test="table-footer-row-group" role="rowgroup" className={cn(styles.footer, footerClassName)}>
                 {footerGroups.map((group) => {
                   const { id: footerGroupKey } = group
                   return (
                     // Footer props getters do not provide role attributes
                     <Row
                       key={footerGroupKey}
+                      className={styles.footerRow}
                       ariaRowIndex={rowCount}
                       style={getRowStyle({ totalSize: tableInstance.getTotalSize() })}
                       role="row"
@@ -536,6 +610,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
                             key={footerKey}
                             colSpan={1}
                             align={columnDef.meta?.align}
+                            numeric={columnDef.meta?.numeric}
                             style={getCellStyle({ size: column.getSize(), maxSize: columnDef.maxSize, minSize: columnDef.minSize })}
                             role="cell"
                           >
@@ -550,7 +625,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
             )}
           </div>
         </div>
-        {!hidePagination && hasData && (
+        {!hidePagination && hasFilteredData && (
           <Pagination
             pageCount={pageCount}
             currentPage={pageIndex + 1}
@@ -579,7 +654,7 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
             }}
             pageSize={pageSize}
             setPageSize={setPageSize}
-            numberOfItems={totalCount ?? data.length}
+            numberOfItems={totalCount ?? (manualPagination ? data.length : filteredRowCount)}
             pageSizeOptions={paginationOptions?.pageSizeOptions ?? [5, 10, 20]}
           />
         )}

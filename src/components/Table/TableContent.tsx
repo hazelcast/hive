@@ -109,7 +109,7 @@ export const TableContent = <D extends RowData>(props: TableContentProps<D>) => 
         const expandedRow =
           row.getIsExpanded() && renderRowSubComponent ? (
             <HotKeys disabled>
-              <div tabIndex={-1} className={styles.subRowWrapper} onContextMenu={handleOnContextMenu}>
+              <div data-test="table-expanded-content" tabIndex={-1} className={styles.subRowWrapper} onContextMenu={handleOnContextMenu}>
                 {renderRowSubComponent(prepareRow(row))}
               </div>
             </HotKeys>
@@ -124,6 +124,8 @@ export const TableContent = <D extends RowData>(props: TableContentProps<D>) => 
                   role="row"
                   AnchorComponent={AnchorComponent}
                   {...restRowProps}
+                  className={cn(styles.row, row.getIsExpanded() && renderRowSubComponent && styles.expanded)}
+                  style={getRowStyle({ totalSize })}
                   ariaRowIndex={row.index + 1 + cellIndexOffset}
                   href={href}
                 >
@@ -135,13 +137,16 @@ export const TableContent = <D extends RowData>(props: TableContentProps<D>) => 
           }
         }
 
+        const customRowProps = getCustomRowProps?.(prepareRow(row))
+
         return (
           <React.Fragment key={rowKey}>
             <Row
               role="row"
               {...restRowProps}
               style={getRowStyle({ totalSize })}
-              {...(getCustomRowProps ? getCustomRowProps(prepareRow(row)) : {})}
+              {...customRowProps}
+              className={cn(styles.row, customRowProps?.className, row.getIsExpanded() && renderRowSubComponent && styles.expanded)}
               ariaRowIndex={row.index + 1 + cellIndexOffset}
               onClick={
                 onRowClick

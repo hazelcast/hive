@@ -1,6 +1,6 @@
 import React from 'react'
 import startCase from 'lodash/startCase'
-import { fireEvent, screen, within, act } from '@testing-library/react'
+import { fireEvent, screen, within, act, render, waitFor } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { axeDefaultOptions, renderAndCheckA11Y } from '../../../src/test-helpers'
 
@@ -10,6 +10,7 @@ import { bigDataSet, smallDataSet } from './consts'
 
 import cellStyles from '../../../src/components/Table/Cell.module.css'
 import headerStyles from '../../../src/components/Table/Header.module.css'
+import tableContentStyles from '../../../src/components/Table/TableContent.module.css'
 import paginationStyles from '../../src/Pagination.module.css'
 
 const rules = axeDefaultOptions?.rules ?? {}
@@ -38,6 +39,94 @@ jest.mock('../../../src/components/Table/utils', () => ({
 }))
 
 describe('Table', () => {
+  it('uses numeric typography for numbers and explicit numeric columns', () => {
+    render(
+      <Table
+        columns={[
+          { Header: 'Count', accessor: 'count' },
+          { Header: 'Formatted', accessor: 'formatted', numeric: true },
+          {
+            Header: 'Wrapped',
+            accessor: ({ wrapped }) => (
+              <span>
+                <span>{wrapped}</span>
+              </span>
+            ),
+          },
+          { Header: 'Code', accessor: ({ code }) => <span>{code}</span>, numeric: false },
+          { Header: 'Name', accessor: 'name' },
+        ]}
+        data={[{ count: 0, formatted: '1,200', wrapped: 10, code: 123, name: 'Group' }]}
+        hidePagination
+      />,
+    )
+    expect(screen.getByText('0').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
+    expect(screen.getByText('1,200').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
+    expect(screen.getByText('10').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
+    expect(screen.getByText('123').closest('[role="cell"]')).not.toHaveClass(cellStyles.numeric)
+    expect(screen.getByText('Group').closest('[role="cell"]')).not.toHaveClass(cellStyles.numeric)
+  })
+
+  it('renders a reusable heading, search and actions in the table surface', async () => {
+    const onAction = jest.fn()
+    const columns = [{ Header: 'Name', accessor: 'name' as const }]
+    const data = [{ name: 'Alpha' }, { name: 'Beta' }]
+
+    const Example = () => {
+      const [query, setQuery] = React.useState('')
+
+      return (
+        <Table
+          variant="surface"
+          title="Members"
+          titleTagName="h3"
+          description="Member details"
+          actions={<button onClick={onAction}>Export</button>}
+          search={{ value: query, onChange: setQuery, ariaLabel: 'Search members', placeholder: 'Search members...' }}
+          searchValue={query}
+          columns={columns}
+          data={data}
+          hidePagination
+        />
+      )
+    }
+
+    await renderAndCheckA11Y(<Example />)
+    expect(screen.getByRole('heading', { name: 'Members', level: 3 })).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Members' })).toBeInTheDocument()
+    expect(screen.getByText('Member details')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Export' }))
+    expect(onAction).toHaveBeenCalledTimes(1)
+
+    const search = screen.getByRole('searchbox', { name: 'Search members' })
+    await userEvent.type(search, 'Alpha')
+    expect(screen.getByText('Alpha')).toBeInTheDocument()
+    expect(screen.queryByText('Beta')).not.toBeInTheDocument()
+    await userEvent.clear(search)
+    await userEvent.type(search, 'unknown')
+    expect(screen.getByText('No results found')).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument()
+    expect(search).toBeInTheDocument()
+    await userEvent.clear(search)
+    expect(screen.getByText('Beta')).toBeInTheDocument()
+  })
+
+  it('allows the search control to be used without local filtering', async () => {
+    const onChange = jest.fn()
+    render(
+      <Table
+        columns={[{ Header: 'Name', accessor: 'name' }]}
+        data={[{ name: 'Alpha' }]}
+        search={{ value: '', onChange, ariaLabel: 'Search remotely' }}
+        hidePagination
+      />,
+    )
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search remotely' }), 'b')
+    expect(onChange).toHaveBeenCalledWith('b')
+    expect(screen.getByText('Alpha')).toBeInTheDocument()
+  })
+
   it('renders table and pagination with correct props', async () => {
     const columns = getColumns({})
 
@@ -202,7 +291,30 @@ describe('Table', () => {
     expect(screen.queryByTestId('table')).toBeInTheDocument()
     expect(screen.queryByTestId('table-footer-row-group')).not.toBeInTheDocument()
     expect(screen.queryByTestId('table-no-data')).toBeInTheDocument()
+    expect(screen.getByText('No data yet')).toBeInTheDocument()
+    expect(screen.queryByRole('columnheader')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('empty-state-icon')).not.toBeInTheDocument()
     expect(screen.queryByTestId('pagination')).not.toBeInTheDocument()
+  })
+
+  it('displays custom empty content and keeps the table controls', async () => {
+    await renderAndCheckA11Y(
+      <Table
+        columns={[{ Header: 'Name', accessor: 'name' }]}
+        data={[]}
+        title="Members"
+        search={{ value: '', onChange: jest.fn(), ariaLabel: 'Search members' }}
+        actions={<button>Export</button>}
+        noDataTitle="No members yet"
+        noDataDescription="Members will appear here."
+      />,
+    )
+    expect(screen.getByRole('heading', { name: 'Members' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search members' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('No members yetMembers will appear here.')
+    expect(screen.getByRole('table')).toHaveAttribute('aria-rowcount', '1')
+    expect(screen.queryByRole('columnheader')).not.toBeInTheDocument()
   })
 
   it('renders table with loader when data exists', async () => {
@@ -225,6 +337,14 @@ describe('Table', () => {
     expect(screen.queryByTestId('table-footer-row-group')).not.toBeInTheDocument()
     expect(screen.queryByTestId('table-no-data')).not.toBeInTheDocument()
     expect(screen.queryByTestId('pagination')).not.toBeInTheDocument()
+  })
+
+  it('shows loading rather than an empty state when overlay loading has no data', async () => {
+    await renderAndCheckA11Y(<Table loading overlayLoading columns={getColumns({})} data={[]} hidePagination />)
+    expect(screen.queryByTestId('table-no-data')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('columnheader').length).toBeGreaterThan(0)
+    expect(screen.getByRole('img', { name: 'Loader icon' })).toBeInTheDocument()
+    expect(screen.getByRole('table')).toHaveAttribute('aria-rowcount', '2')
   })
 
   it('renders table without header', async () => {
@@ -318,6 +438,20 @@ describe('Table', () => {
         `1 – ${smallDataSet.length} of ${smallDataSet.length}`,
       )
     })
+
+    it('shows filtered totals and hides pagination and footer when there are no matches', async () => {
+      const columns = [{ Header: 'Name', accessor: 'name' as const, Footer: 'Names' }]
+      const data = [{ name: 'Alpha' }, { name: 'Beta' }]
+      const { rerender } = render(<Table columns={columns} data={data} searchValue="Alpha" />)
+
+      await waitFor(() => expect(screen.getByTestId('pagination-range-of-shown-items')).toHaveTextContent('1 – 1 of 1'))
+      rerender(<Table columns={columns} data={data} searchValue="missing" />)
+      await waitFor(() => expect(screen.getByText('No results found')).toBeInTheDocument())
+      expect(screen.queryByTestId('pagination')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('table-footer-row-group')).not.toBeInTheDocument()
+      rerender(<Table columns={columns} data={data} searchValue="" />)
+      await waitFor(() => expect(screen.getByTestId('pagination-range-of-shown-items')).toHaveTextContent('1 – 2 of 2'))
+    })
   })
 
   it('SubRows', async () => {
@@ -343,12 +477,15 @@ describe('Table', () => {
 
   it('Custom expandable content', async () => {
     const columns = getColumns({ withFooter: true })
+    const onRowClick = jest.fn()
 
     await renderAndCheckA11Y(
       <Table
         data-test="table-test"
         columns={columns}
         data={smallDataSet}
+        onRowClick={onRowClick}
+        getCustomRowProps={() => ({ className: 'custom-row' })}
         renderRowSubComponent={() => <div data-test="custom-expandable-content" />}
       />,
     )
@@ -356,9 +493,22 @@ describe('Table', () => {
     expect(screen.getAllByTestId('row-expander').length).toBe(10)
     expect(screen.queryByTestId('custom-expandable-content')).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getAllByTestId('row-expander')[0])
+    const expander = screen.getAllByTestId('row-expander')[0]
+    await userEvent.click(expander)
 
     expect(screen.getAllByTestId('custom-expandable-content').length).toBe(1)
+    expect(expander.closest('[data-test="table-cell-row"]')).toHaveClass('custom-row', tableContentStyles.expanded)
+    expect(onRowClick).not.toHaveBeenCalled()
+    expect(expander).toHaveAttribute('aria-label', 'Collapse row')
+
+    expander.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.queryByTestId('custom-expandable-content')).not.toBeInTheDocument()
+    expect(expander.closest('[data-test="table-cell-row"]')).not.toHaveClass(tableContentStyles.expanded)
+    expect(expander).toHaveAttribute('aria-label', 'Expand row')
+    await userEvent.keyboard(' ')
+    expect(screen.getByTestId('custom-expandable-content')).toBeInTheDocument()
+    expect(onRowClick).not.toHaveBeenCalled()
   })
 
   it('Columns selection', async () => {

@@ -1,0 +1,50 @@
+.surfacePreview {
+  display: grid;
+  gap: calc(var(--hive-grid) * 4);
+  padding: calc(var(--hive-grid) * 4);
+  background-color: var(--hive-color-neutral-lighter-v4);
+}
+
+.customRow {
+  background-color: var(--hive-color-surface-hover-v4);
+}
+
+.customPropsTable .customCell {
+  color: var(--hive-color-text-secondary-v4);
+}
+
+.customPropsTable .customAccentCell {
+  border-left: var(--hive-grid) solid var(--hive-color-success-text-v4);
+  padding-left: calc(var(--hive-grid) * 4);
+}
+
+.narrow {
+  width: calc(var(--hive-grid) * 100);
+  max-width: 100%;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--hive-grid) * 32), 1fr));
+  gap: calc(var(--hive-grid) * 4);
+  max-width: calc(var(--hive-grid) * 150);
+  margin: 0;
+}
+
+.details dt {
+  color: var(--hive-color-text-secondary-v4);
+  font-size: var(--hive-font-size-body-small);
+}
+
+.details dd {
+  margin: var(--hive-grid) 0 0;
+  color: var(--hive-color-text-v4);
+  font-size: var(--hive-font-size-body-small);
+  font-weight: var(--hive-font-weight-text-medium);
+}
+
+.detailsTitle {
+  margin: 0 0 calc(var(--hive-grid) * 3);
+  font-size: var(--hive-font-size-body-small);
+  font-weight: var(--hive-font-weight-text-bold);
+}

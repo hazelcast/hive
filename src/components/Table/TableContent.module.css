@@ -1,9 +1,32 @@
 .content {
   position: relative;
-  background-color: light-dark(transparent, var(--hive-color-neutral-lighter-v4));
+  width: max-content;
+  min-width: 100%;
+
+  & > .row {
+    border-bottom: 0;
+  }
+
+  & > .row ~ .row {
+    border-top: var(--hive-border-width) solid color-mix(in srgb, var(--hive-color-border-v4) 55%, transparent);
+  }
+
+  & > .row:hover {
+    background-color: var(--hive-color-surface-hover-v4);
+  }
+
+  & > .row.expanded,
+  & > .row.expanded:hover {
+    background-color: color-mix(in srgb, var(--hive-color-text-v4) 4%, var(--hive-color-neutral-white-v4));
+  }
 }
 
 .subRowWrapper {
+  --hive-table-surface: color-mix(in srgb, var(--hive-color-text-v4) 4%, var(--hive-color-neutral-white-v4));
+
+  padding: calc(var(--hive-grid) * 3) calc(var(--hive-grid) * 6) calc(var(--hive-grid) * 5) calc(var(--hive-grid) * 15);
+  background-color: var(--hive-table-surface);
+
   &:focus {
     outline: none;
   }

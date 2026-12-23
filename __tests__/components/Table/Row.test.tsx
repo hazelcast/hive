@@ -122,13 +122,16 @@ describe('Row', () => {
 
   it('Should call onClick on Enter key press', async () => {
     const onClick = jest.fn()
-    await renderAndCheckA11Y(<Row onClick={onClick} />)
+    await renderAndCheckA11Y(
+      <Row onClick={onClick}>
+        <button>Action</button>
+      </Row>,
+    )
 
     expect(onClick).toHaveBeenCalledTimes(0)
 
-    act(() => {
-      fireEvent.keyDown(screen.getByTestId('table-cell-row'), { key: 'Tab' })
-    })
+    expect(fireEvent.keyDown(screen.getByTestId('table-cell-row'), { key: 'Tab' })).toBe(true)
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Action' }), { key: 'Enter' })
 
     expect(onClick).toHaveBeenCalledTimes(0)
 

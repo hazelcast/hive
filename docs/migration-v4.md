@@ -23,6 +23,8 @@ grep -rE "@hazelcast/ui/(lib/)?old" src --include="*.tsx" --include="*.ts"
 | Category | Component                                                                                 | Change                                                                                                                                                                                                                      |
 | -------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Updated  | `SimpleTable`                                                                             | Radix UI-inspired structure; `.Td` → `.Cell`, `.Th` → `.ColumnHeaderCell`; new `.RowHeaderCell`; new `variant`, `align`, `justify` props; SCSS → CSS                                                                        |
+| Updated  | `Table`                                                                                   | Borderless by default; optional surface, title, description, search and actions; redesigned rows and headers                                                                                                                |
+| Updated  | `Card`                                                                                    | Bordered cards and separators use a subtler theme-aware border color                                                                                                                                                        |
 | Updated  | `Tooltip`                                                                                 | Radix UI base; new props; no render-prop children                                                                                                                                                                           |
 | Updated  | `Badge`                                                                                   | `size` prop removed; borders + 8px radius added                                                                                                                                                                             |
 | Updated  | `Button`                                                                                  | HIVE rebrand; `color` × `variant` axes (variant: contained/outlined/ghost/link, color: primary/secondary/warning/danger); `tooltipColor` removed; `size` reintroduced (`small`/`regular`); `capitalize` removed; SCSS → CSS |
@@ -52,6 +54,39 @@ grep -rE "@hazelcast/ui/(lib/)?old" src --include="*.tsx" --include="*.ts"
 ## Updated components
 
 Components that changed in a breaking way.
+
+### Table
+
+`Table` no longer adds a border or rounded corners by default. Rows use horizontal separators instead of stripes and vertical grid lines, and cells use HIVE text typography. Tables already inside a card can keep their existing wrapper and use the default `ghost` variant. For a standalone table, use `variant="surface"` to provide a single framed surface without a separate card.
+
+The optional title, description, search and actions are part of the table layout. Search is controlled by the consumer; pass the same value as `searchValue` to use the table's existing local filtering, or omit `searchValue` when filtering on the server.
+
+```tsx
+const [query, setQuery] = useState('')
+
+<Table
+  variant="surface"
+  title="Members"
+  description="Members in this cluster"
+  actions={<Button onClick={exportMembers}>Export</Button>}
+  search={{ value: query, onChange: setQuery, ariaLabel: 'Search members', placeholder: 'Search members...' }}
+  searchValue={query}
+  columns={columns}
+  data={members}
+/>
+```
+
+Set `titleTagName` to the appropriate heading level when needed. Remove a surrounding card if switching to the `surface` variant; keep it when using `ghost`. All columns scroll together when the table overflows. Expanded content uses a themed inset surface; avoid wrapping it in another card.
+
+Table header and data cells are 40px high, with compact spacing around titles and controls. The header has rounded top corners matching cards.
+
+Empty tables hide column headings and show “No data yet”, or “No results found” when searching. The title, search and actions remain visible. Use `noDataTitle` and optional `noDataDescription` to supply application-specific text; the description is shown for both empty and no-results states.
+
+Numeric values use Menlo or Consolas when available, with a bundled Fira Code Latin subset ([SIL Open Font License 1.1](../styles/typography/fonts/FiraCode-LICENSE.txt)) as a fallback. These fonts provide tabular digits and slashed zeros; the bundled font is requested only when a local font is unavailable and numeric cells need it. Unsupported characters fall back to HIVE's monospace font. The subset omits contextual ligatures, which are disabled for numeric cells. Numbers are detected from the underlying value, including numbers wrapped in native elements. Use `numeric: true` for formatted numeric strings or custom component values, or `numeric: false` to opt out. Set `align: 'right'` on numeric columns for comparison. Review application CSS that assumed the previous table border, row striping, cell height or font.
+
+### Card
+
+Bordered cards and their optional separators use `--hive-color-card-border-v4`, a subtler theme-aware color. The standalone table surface uses the same border color.
 
 ### Select option tooltips
 

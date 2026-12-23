@@ -1,17 +1,30 @@
+@font-face {
+  font-family: 'HIVE Table Mono';
+  src:
+    local('Menlo-Regular'),
+    local('Menlo Regular'),
+    local('Consolas'),
+    local('Consolas Regular'),
+    url('../../../styles/typography/fonts/FiraCode-Regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 .td {
   position: relative;
   display: flex;
   box-sizing: border-box;
   align-items: center;
-  height: calc(var(--hive-grid) * 6);
-  padding-right: calc(var(--hive-grid) * 5);
-  padding-left: calc(var(--hive-grid) * 5);
+  height: calc(var(--hive-grid) * 10);
+  padding-right: calc(var(--hive-grid) * 3);
+  padding-left: calc(var(--hive-grid) * 3);
   color: var(--hive-color-text-v4);
   background-color: inherit;
   flex-grow: 1;
   flex-basis: auto;
   flex-shrink: 0;
-  font-family: 'Ubuntu Mono', monospace;
+  font-family: var(--hive-font-family-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -28,12 +41,15 @@
     justify-content: center;
   }
 
-  &.selected {
-    background: var(--hive-color-table-selection-v4) !important;
+  &.numeric {
+    font-family: 'HIVE Table Mono', var(--hive-font-family-monospace);
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-variant-ligatures: none;
+    letter-spacing: normal;
   }
 
-  &:not(:last-of-type) {
-    border-right: var(--hive-border-width) solid var(--hive-color-table-separator-v4);
+  &.selected {
+    background: var(--hive-color-table-selection-v4) !important;
   }
 }
 
@@ -54,5 +70,5 @@
 }
 
 .truncated {
-  font-family: 'Ubuntu Mono', monospace;
+  font-family: inherit;
 }

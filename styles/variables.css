@@ -103,6 +103,7 @@
   /* Figma #3c4043 is 1.57:1; lightened to meet WCAG 1.4.11 (3:1) */
   --hive-color-border-v4-dark-mode: #747679;
   --hive-color-border-v4: light-dark(var(--hive-color-border-v4-light-mode), var(--hive-color-border-v4-dark-mode));
+  --hive-color-card-border-v4: light-dark(var(--hive-color-neutral), var(--hive-color-neutral-v4-dark-mode));
   /* TODO(hzc-8220): hover, active and link have no dark value in Figma yet */
 
   --hive-color-surface-hover-v4-light-mode: oklch(0.97 0 0);
@@ -252,6 +253,7 @@
 
   --hive-font-family-heading: 'PP Telegraf', 'Helvetica', 'Arial', sans-serif;
   --hive-font-family-text: 'Open Sans', 'Helvetica', 'Arial', sans-serif;
+  --hive-font-family-monospace: 'Ubuntu Mono', monospace;
   --hive-font-weight-heading-regular: 400;
   --hive-font-weight-heading-bold: 500;
   --hive-font-weight-text-regular: 400;
