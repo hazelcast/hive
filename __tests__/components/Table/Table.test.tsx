@@ -9,6 +9,7 @@ import { Table } from '../../../src/components/Table/Table'
 import { bigDataSet, smallDataSet } from './consts'
 
 import cellStyles from '../../../src/components/Table/Cell.module.css'
+import typographyStyles from '../../../src/components/Table/numericTypography.module.css'
 import headerStyles from '../../../src/components/Table/Header.module.css'
 import tableContentStyles from '../../../src/components/Table/TableContent.module.css'
 import paginationStyles from '../../src/Pagination.module.css'
@@ -39,12 +40,15 @@ jest.mock('../../../src/components/Table/utils', () => ({
 }))
 
 describe('Table', () => {
-  it('uses numeric typography for numbers and explicit numeric columns', () => {
+  it('uses numeric typography for table values by default and respects explicit overrides', () => {
     render(
       <Table
         columns={[
           { Header: 'Count', accessor: 'count' },
-          { Header: 'Formatted', accessor: 'formatted', numeric: true },
+          { Header: 'Formatted', accessor: 'formatted' },
+          { Header: 'Latency', accessor: 'latency' },
+          { Header: 'Address', accessor: 'address', Footer: 'Footer 0' },
+          { Header: 'Explicit', accessor: 'explicit', numeric: true },
           {
             Header: 'Wrapped',
             accessor: ({ wrapped }) => (
@@ -53,18 +57,18 @@ describe('Table', () => {
               </span>
             ),
           },
-          { Header: 'Code', accessor: ({ code }) => <span>{code}</span>, numeric: false },
+          { Header: 'Code', accessor: ({ code }) => <span>{code}</span>, numeric: false, Footer: 'Plain 0' },
           { Header: 'Name', accessor: 'name' },
         ]}
-        data={[{ count: 0, formatted: '1,200', wrapped: 10, code: 123, name: 'Group' }]}
+        data={[{ count: 0, formatted: '0 B', latency: '0ms', address: '10.0.0.1', explicit: '001', wrapped: 10, code: 123, name: 'Group' }]}
         hidePagination
       />,
     )
-    expect(screen.getByText('0').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
-    expect(screen.getByText('1,200').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
-    expect(screen.getByText('10').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
-    expect(screen.getByText('123').closest('[role="cell"]')).not.toHaveClass(cellStyles.numeric)
-    expect(screen.getByText('Group').closest('[role="cell"]')).not.toHaveClass(cellStyles.numeric)
+    for (const value of ['0', '0 B', '0ms', '10.0.0.1', '001', '10', 'Group', 'Footer 0']) {
+      expect(screen.getByText(value).closest('[role="cell"]')).toHaveClass(typographyStyles.numeric)
+    }
+    expect(screen.getByText('123').closest('[role="cell"]')).not.toHaveClass(typographyStyles.numeric)
+    expect(screen.getByText('Plain 0').closest('[role="cell"]')).not.toHaveClass(typographyStyles.numeric)
   })
 
   it('renders a reusable heading, search and actions in the table surface', async () => {

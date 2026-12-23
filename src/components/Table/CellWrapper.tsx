@@ -12,16 +12,6 @@ export type CellWrapperProps<D extends RowData> = CellProps & {
   selectedColumnValuesRef?: RefObject<(string | undefined)[][]>
 }
 
-const isNumericValue = (value: unknown): boolean => {
-  if (typeof value === 'number') {
-    return true
-  }
-  if (React.isValidElement<{ children?: React.ReactNode }>(value) && (typeof value.type === 'string' || value.type === React.Fragment)) {
-    return isNumericValue(value.props.children)
-  }
-  return false
-}
-
 export const CellWrapper = <D extends object>(props: CellWrapperProps<D>) => {
   const { selectable, cell, selectedColumnValuesRef, onClickSelection, onMouseEnterSelection, selectionStartedRef, ...rest } = props
 
@@ -51,7 +41,7 @@ export const CellWrapper = <D extends object>(props: CellWrapperProps<D>) => {
       onClickSelection={isSelectable ? onClickSelection : undefined}
       selectionStartedRef={isSelectable ? selectionStartedRef : undefined}
       onMouseEnterSelection={isSelectable ? onMouseEnterSelection : undefined}
-      numeric={cell.column.columnDef.meta?.numeric ?? isNumericValue(cell.getValue())}
+      numeric={cell.column.columnDef.meta?.numeric}
       {...rest}
     >
       {flexRender(cell.column.columnDef.cell, cell.getContext())}

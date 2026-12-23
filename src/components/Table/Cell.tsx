@@ -8,6 +8,7 @@ import { useOpenCloseState } from '../../hooks'
 import { CellCopyablePopover } from './features/columnsSelection'
 
 import styles from './Cell.module.css'
+import typographyStyles from './numericTypography.module.css'
 
 export type CellWarningProps = {
   align: 'left' | 'right'
@@ -53,7 +54,7 @@ export type CellProps = {
 
 export const Cell = ({
   align = 'left',
-  numeric,
+  numeric = true,
   warning,
   colSpan,
   children,
@@ -102,7 +103,8 @@ export const Cell = ({
             [styles.alignLeft]: align === 'left',
             [styles.alignRight]: align === 'right',
             [styles.alignCenter]: align === 'center',
-            [styles.numeric]: numeric,
+            [styles.text]: !numeric,
+            [typographyStyles.numeric]: numeric,
             [styles.selectable]: onClickSelection,
             [styles.selected]: selected,
           },

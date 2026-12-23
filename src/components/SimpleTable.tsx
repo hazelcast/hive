@@ -2,6 +2,7 @@ import React, { HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react
 import cls from 'classnames'
 
 import styles from './SimpleTable.module.css'
+import typographyStyles from './Table/numericTypography.module.css'
 
 type TableVariant = 'surface' | 'ghost'
 type TableAlign = 'start' | 'center' | 'end' | 'baseline'
@@ -63,7 +64,7 @@ SimpleTable.Row = function SimpleTableRow({ className, align, ...rest }: SimpleT
 }
 
 SimpleTable.Cell = function SimpleTableCell({ className, justify, ...rest }: SimpleTableCellProps) {
-  return <td className={cls(justifyClass(justify), className)} {...rest} />
+  return <td className={cls(typographyStyles.numeric, justifyClass(justify), className)} {...rest} />
 }
 
 SimpleTable.ColumnHeaderCell = function SimpleTableColumnHeaderCell({ className, justify, ...rest }: SimpleTableColumnHeaderCellProps) {
@@ -71,5 +72,5 @@ SimpleTable.ColumnHeaderCell = function SimpleTableColumnHeaderCell({ className,
 }
 
 SimpleTable.RowHeaderCell = function SimpleTableRowHeaderCell({ className, justify, ...rest }: SimpleTableRowHeaderCellProps) {
-  return <th scope="row" className={cls(styles.rowHeaderCell, justifyClass(justify), className)} {...rest} />
+  return <th scope="row" className={cls(styles.rowHeaderCell, typographyStyles.numeric, justifyClass(justify), className)} {...rest} />
 }

@@ -28,6 +28,7 @@ export type ColumnCoreType<D extends RowData = object, V = any> = {
   Cell?: Renderable<CellType<D, V>>
   canHide?: boolean // true by default{
   align?: 'left' | 'center' | 'right'
+  /** Use table numeric typography for data and footer cells. Defaults to true; set false to use the text font. */
   numeric?: boolean
   disableResizing?: boolean
   disableSortBy?: boolean
