@@ -1,6 +1,11 @@
 @font-face {
   font-family: 'HIVE Table Mono';
-  src: url('../../../styles/typography/fonts/FiraCode-Regular.woff2') format('woff2');
+  src:
+    local('Menlo-Regular'),
+    local('Menlo Regular'),
+    local('Consolas'),
+    local('Consolas Regular'),
+    url('../../../styles/typography/fonts/FiraCode-Regular.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;

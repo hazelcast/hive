@@ -237,6 +237,26 @@ export const OnSurfaces: Story = {
     await expect(getComputedStyle(surface).colorScheme).toBe(getComputedStyle(document.documentElement).colorScheme)
     await expect(Math.abs(numeralHeight(cells[0]) - numeralHeight(cells[1]))).toBeLessThan(0.5)
     await expect([...document.fonts].some((font) => font.family === 'HIVE Table Mono' && font.status === 'loaded')).toBe(true)
+    const localFont = new FontFace(
+      'HIVE Table Local Probe',
+      "local('Menlo-Regular'), local('Menlo Regular'), local('Consolas'), local('Consolas Regular')",
+    )
+    try {
+      await localFont.load()
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'NetworkError')) throw error
+    }
+    if (localFont.status === 'loaded') {
+      document.fonts.add(localFont)
+      try {
+        context.font = `100px ${getComputedStyle(cells[1]).fontFamily}`
+        const numericWidth = context.measureText('0123456789A@%').width
+        context.font = '100px "HIVE Table Local Probe"'
+        await expect(context.measureText('0123456789A@%').width).toBeCloseTo(numericWidth, 3)
+      } finally {
+        document.fonts.delete(localFont)
+      }
+    }
     context.font = `100px ${getComputedStyle(cells[1]).fontFamily}`
     context.fillText('0', 10, 110)
     const zero = context.measureText('0')
@@ -246,7 +266,7 @@ export const OnSurfaces: Story = {
     const height = zero.actualBoundingBoxAscent + zero.actualBoundingBoxDescent
     for (const [x, y] of [
       [0.6, 0.3],
-      [0.4, 0.7],
+      [0.4, 0.6],
     ]) {
       await expect(context.getImageData(Math.round(left + width * x), Math.round(top + height * y), 1, 1).data[3]).toBeGreaterThan(80)
     }
