@@ -2,6 +2,7 @@ import React, { HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react
 import cls from 'classnames'
 
 import styles from './SimpleTable.module.css'
+import './Table/tableFont.css'
 
 type TableVariant = 'surface' | 'ghost'
 type TableAlign = 'start' | 'center' | 'end' | 'baseline'

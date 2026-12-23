@@ -39,34 +39,6 @@ jest.mock('../../../src/components/Table/utils', () => ({
 }))
 
 describe('Table', () => {
-  it('uses numeric typography for numbers and explicit numeric columns', () => {
-    render(
-      <Table
-        columns={[
-          { Header: 'Count', accessor: 'count' },
-          { Header: 'Formatted', accessor: 'formatted', numeric: true },
-          {
-            Header: 'Wrapped',
-            accessor: ({ wrapped }) => (
-              <span>
-                <span>{wrapped}</span>
-              </span>
-            ),
-          },
-          { Header: 'Code', accessor: ({ code }) => <span>{code}</span>, numeric: false },
-          { Header: 'Name', accessor: 'name' },
-        ]}
-        data={[{ count: 0, formatted: '1,200', wrapped: 10, code: 123, name: 'Group' }]}
-        hidePagination
-      />,
-    )
-    expect(screen.getByText('0').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
-    expect(screen.getByText('1,200').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
-    expect(screen.getByText('10').closest('[role="cell"]')).toHaveClass(cellStyles.numeric)
-    expect(screen.getByText('123').closest('[role="cell"]')).not.toHaveClass(cellStyles.numeric)
-    expect(screen.getByText('Group').closest('[role="cell"]')).not.toHaveClass(cellStyles.numeric)
-  })
-
   it('renders a reusable heading, search and actions in the table surface', async () => {
     const onAction = jest.fn()
     const columns = [{ Header: 'Name', accessor: 'name' as const }]

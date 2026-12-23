@@ -20,10 +20,22 @@
 
 .root th,
 .root td {
+  font-family: 'HIVE Table Mono', var(--hive-font-family-monospace);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-ligatures: none;
+  letter-spacing: normal;
   text-align: left;
   vertical-align: top;
   padding: calc(var(--hive-grid) * 2) calc(var(--hive-grid) * 3);
   box-sizing: border-box;
+}
+
+.root th a,
+.root td a {
+  font-family: inherit;
+  font-variant-numeric: inherit;
+  font-variant-ligatures: inherit;
+  letter-spacing: inherit;
 }
 
 /* ─── Header ─────────────────────────────────────────────────────────────── */

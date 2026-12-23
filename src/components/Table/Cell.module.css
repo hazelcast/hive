@@ -1,16 +1,3 @@
-@font-face {
-  font-family: 'HIVE Table Mono';
-  src:
-    local('Menlo-Regular'),
-    local('Menlo Regular'),
-    local('Consolas'),
-    local('Consolas Regular'),
-    url('../../../styles/typography/fonts/FiraCode-Regular.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
 .td {
   position: relative;
   display: flex;
@@ -24,10 +11,20 @@
   flex-grow: 1;
   flex-basis: auto;
   flex-shrink: 0;
-  font-family: var(--hive-font-family-text);
+  font-family: 'HIVE Table Mono', var(--hive-font-family-monospace);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-ligatures: none;
+  letter-spacing: normal;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+
+  & a {
+    font-family: inherit;
+    font-variant-numeric: inherit;
+    font-variant-ligatures: inherit;
+    letter-spacing: inherit;
+  }
 
   &.alignLeft {
     justify-content: flex-start;
@@ -39,13 +36,6 @@
 
   &.alignCenter {
     justify-content: center;
-  }
-
-  &.numeric {
-    font-family: 'HIVE Table Mono', var(--hive-font-family-monospace);
-    font-variant-numeric: tabular-nums slashed-zero;
-    font-variant-ligatures: none;
-    letter-spacing: normal;
   }
 
   &.selected {
