@@ -41,14 +41,23 @@
     padding-right: calc(var(--hive-grid) * 3);
     color: var(--hive-color-text-secondary-v4);
     box-sizing: border-box;
-    font-family: var(--hive-font-family-text);
+    font-family: 'HIVE Table Mono', var(--hive-font-family-monospace);
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-variant-ligatures: none;
     font-size: var(--hive-font-size-body-small);
-    letter-spacing: var(--hive-letter-spacing-body-small);
+    letter-spacing: normal;
     line-height: var(--hive-line-height-body-small);
     font-weight: var(--hive-font-weight-text-bold);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+
+    & a {
+      font-family: inherit;
+      font-variant-numeric: inherit;
+      font-variant-ligatures: inherit;
+      letter-spacing: inherit;
+    }
 
     .sortingIcon {
       --hive-icon-size-small: calc(var(--hive-grid) * 3);

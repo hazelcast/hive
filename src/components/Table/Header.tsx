@@ -6,6 +6,7 @@ import { Icon } from '../Icon'
 import { keyIsOneOf } from '../../utils/keyboard'
 
 import styles from './Header.module.css'
+import './tableFont.css'
 
 export type HeaderProps = {
   /**

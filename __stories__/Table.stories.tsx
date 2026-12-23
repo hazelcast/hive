@@ -70,37 +70,61 @@ export const ConsistentZeros: Story = {
     <>
       <Table
         columns={[
-          { Header: 'Address', accessor: 'address', Footer: 'Total 0' },
+          { Header: 'Address 0', accessor: 'address', Footer: 'Total 0' },
           { Header: 'Size', accessor: 'size' },
           { Header: 'Latency', accessor: 'latency' },
           { Header: 'Count', accessor: 'count' },
           { Header: 'Link', accessor: 'link', Cell: ({ value }) => <Link href="#member">{value}</Link> },
-          { Header: 'Text font', accessor: 'text', numeric: false },
+          { Header: 'Text', accessor: 'text' },
         ]}
         data={[{ address: '10.0.0.1', size: '0 B', latency: '0ms', count: 0, link: '10.0.0.2', text: 'Text 0' }]}
         hidePagination
       />
       <SimpleTable>
+        <SimpleTable.Header>
+          <SimpleTable.Row>
+            <SimpleTable.ColumnHeaderCell>Simple header 0</SimpleTable.ColumnHeaderCell>
+            <SimpleTable.ColumnHeaderCell>Value</SimpleTable.ColumnHeaderCell>
+          </SimpleTable.Row>
+        </SimpleTable.Header>
         <SimpleTable.Body>
           <SimpleTable.Row>
             <SimpleTable.RowHeaderCell>Member 0</SimpleTable.RowHeaderCell>
             <SimpleTable.Cell>10.0.0.3</SimpleTable.Cell>
           </SimpleTable.Row>
         </SimpleTable.Body>
+        <SimpleTable.Footer>
+          <SimpleTable.Row>
+            <SimpleTable.Cell>Simple footer 0</SimpleTable.Cell>
+            <SimpleTable.Cell />
+          </SimpleTable.Row>
+        </SimpleTable.Footer>
       </SimpleTable>
     </>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await document.fonts.ready
-    const values = ['10.0.0.1', '0 B', '0ms', '0', '10.0.0.2', 'Total 0', 'Member 0', '10.0.0.3']
+    const values = [
+      'Address 0',
+      '10.0.0.1',
+      '0 B',
+      '0ms',
+      '0',
+      '10.0.0.2',
+      'Text 0',
+      'Total 0',
+      'Simple header 0',
+      'Member 0',
+      '10.0.0.3',
+      'Simple footer 0',
+    ]
     const reference = getComputedStyle(canvas.getByText(values[0]))
     for (const value of values) {
       const style = getComputedStyle(canvas.getByText(value))
       await expect(style.fontFamily).toBe(reference.fontFamily)
       await expect(style.fontVariantNumeric).toContain('slashed-zero')
     }
-    await expect(getComputedStyle(canvas.getByText('Text 0')).fontFamily).not.toBe(reference.fontFamily)
   },
 }
 

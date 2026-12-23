@@ -28,8 +28,6 @@ export type ColumnCoreType<D extends RowData = object, V = any> = {
   Cell?: Renderable<CellType<D, V>>
   canHide?: boolean // true by default{
   align?: 'left' | 'center' | 'right'
-  /** Use table numeric typography for data and footer cells. Defaults to true; set false to use the text font. */
-  numeric?: boolean
   disableResizing?: boolean
   disableSortBy?: boolean
   filterable?: boolean
@@ -92,6 +90,5 @@ declare module '@tanstack/react-table' {
   // eslint-disable-next-line
   interface ColumnMeta<TData, TValue> {
     align?: 'center' | 'left' | 'right'
-    numeric?: boolean
   }
 }

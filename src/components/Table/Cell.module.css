@@ -11,9 +11,20 @@
   flex-grow: 1;
   flex-basis: auto;
   flex-shrink: 0;
+  font-family: 'HIVE Table Mono', var(--hive-font-family-monospace);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-ligatures: none;
+  letter-spacing: normal;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+
+  & a {
+    font-family: inherit;
+    font-variant-numeric: inherit;
+    font-variant-ligatures: inherit;
+    letter-spacing: inherit;
+  }
 
   &.alignLeft {
     justify-content: flex-start;
@@ -30,10 +41,6 @@
   &.selected {
     background: var(--hive-color-table-selection-v4) !important;
   }
-}
-
-.text {
-  font-family: var(--hive-font-family-text);
 }
 
 .warningIcon {

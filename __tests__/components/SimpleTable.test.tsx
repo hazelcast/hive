@@ -4,7 +4,6 @@ import { render } from '@testing-library/react'
 import { SimpleTable } from '../../src'
 
 import styles from '../../src/components/SimpleTable.module.css'
-import typographyStyles from '../../src/components/Table/numericTypography.module.css'
 
 describe('SimpleTable', () => {
   it('renders default ghost table', () => {
@@ -47,7 +46,6 @@ describe('SimpleTable', () => {
         <SimpleTable.Body>
           <SimpleTable.Row>
             <SimpleTable.RowHeaderCell>Bob</SimpleTable.RowHeaderCell>
-            <SimpleTable.Cell>10.0.0.1</SimpleTable.Cell>
           </SimpleTable.Row>
         </SimpleTable.Body>
       </SimpleTable>,
@@ -56,7 +54,5 @@ describe('SimpleTable', () => {
     const ths = container.querySelectorAll('th')
     expect(ths).toHaveLength(2)
     expect(ths[1]).toHaveAttribute('scope', 'row')
-    expect(ths[1]).toHaveClass(typographyStyles.numeric)
-    expect(container.querySelector('td')).toHaveClass(typographyStyles.numeric)
   })
 })

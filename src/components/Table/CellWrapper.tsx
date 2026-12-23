@@ -41,7 +41,6 @@ export const CellWrapper = <D extends object>(props: CellWrapperProps<D>) => {
       onClickSelection={isSelectable ? onClickSelection : undefined}
       selectionStartedRef={isSelectable ? selectionStartedRef : undefined}
       onMouseEnterSelection={isSelectable ? onMouseEnterSelection : undefined}
-      numeric={cell.column.columnDef.meta?.numeric}
       {...rest}
     >
       {flexRender(cell.column.columnDef.cell, cell.getContext())}

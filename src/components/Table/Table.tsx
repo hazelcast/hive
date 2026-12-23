@@ -610,7 +610,6 @@ export const Table = <D extends RowData & { subRows?: D[] }>({
                             key={footerKey}
                             colSpan={1}
                             align={columnDef.meta?.align}
-                            numeric={columnDef.meta?.numeric}
                             style={getCellStyle({ size: column.getSize(), maxSize: columnDef.maxSize, minSize: columnDef.minSize })}
                             role="cell"
                           >

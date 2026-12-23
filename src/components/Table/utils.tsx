@@ -62,7 +62,6 @@ export const getColumnDef = <D extends RowData>({
   Footer,
   Cell,
   align,
-  numeric,
   filterable,
   disableSortBy,
   disableResizing,
@@ -77,7 +76,7 @@ export const getColumnDef = <D extends RowData>({
     enableHiding,
     sortDescFirst: false,
     enableSorting: true,
-    meta: { align, numeric },
+    meta: { align },
     enableResizing: !disableResizing,
   }
 
